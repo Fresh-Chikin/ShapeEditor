@@ -105,11 +105,7 @@ void Shape::moveBy(qreal dx, qreal dy)
     update();
 }
 
-void Shape::moveAnchor(const QPointF &newAnchor)
-{
-    QPointF delta = newAnchor - m_anchorPoint;
-    moveBy(delta.x(), delta.y());
-}
+
 
 void Shape::moveVertex(int index, const QPointF &newPos)
 {

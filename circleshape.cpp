@@ -62,14 +62,20 @@ void CircleShape::moveBy(qreal dx, qreal dy)
 {
     prepareGeometryChange();
     m_anchorPoint += QPointF(dx, dy);
-    m_points[0] += QPointF(dx, dy);
+    m_points[0] += QPointF(dx, dy); // центр тоже смещается
     update();
 }
 
 void CircleShape::moveAnchor(const QPointF &newAnchor)
 {
-    QPointF delta = newAnchor - m_anchorPoint;
-    moveBy(delta.x(), delta.y());
+    QPointF oldAnchor = m_anchorPoint;
+    QPointF center = oldAnchor + m_centerOffset; // абсолютный центр (не меняется)
+    prepareGeometryChange();
+    m_anchorPoint = newAnchor;
+    m_centerOffset = center - newAnchor; // новое смещение
+    m_points[0] = center; // центр остаётся на месте
+    updateRelativePoints();
+    update();
 }
 
 void CircleShape::moveVertex(int index, const QPointF &newPos)

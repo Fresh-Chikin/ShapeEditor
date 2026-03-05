@@ -13,6 +13,8 @@ public:
     explicit Shape(QGraphicsItem *parent = nullptr);
     virtual ~Shape();
 
+
+    
     // Чисто виртуальные методы, которые должны реализовать потомки
     virtual void draw(QPainter *painter) = 0;          // рисование самой фигуры
     virtual int sideCount() const = 0;     

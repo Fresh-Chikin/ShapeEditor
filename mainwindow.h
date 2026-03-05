@@ -50,6 +50,7 @@ private:
     void addShape(Shape *shape);
     void updatePropertyValues();
     void finishPolylineAndAskName(); // завершает рисование ломаной и запрашивает имя
+    
 
     QGraphicsScene *m_scene;
     QGraphicsView *m_view;
