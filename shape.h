@@ -1,0 +1,70 @@
+#ifndef SHAPE_H
+#define SHAPE_H
+
+#include <QGraphicsObject>
+#include <QPainter>
+#include <QVector>
+
+// Базовый абстрактный класс фигуры
+class Shape : public QGraphicsObject
+{
+    Q_OBJECT
+public:
+    explicit Shape(QGraphicsItem *parent = nullptr);
+    virtual ~Shape();
+
+    // Чисто виртуальные методы, которые должны реализовать потомки
+    virtual void draw(QPainter *painter) = 0;          // рисование самой фигуры
+    virtual int sideCount() const = 0;     
+                // количество 
+    virtual qreal sideLength(int index) const { return 0; }
+virtual qreal vertexAngle(int index) const { return 0; }
+virtual void setSideLength(int index, qreal newLength) { Q_UNUSED(index); Q_UNUSED(newLength); }
+virtual void setVertexAngle(int index, qreal newAngle) { Q_UNUSED(index); Q_UNUSED(newAngle); }            
+
+    // Проверки на попадание в различные области
+    virtual bool hitTest(const QPointF &point) const;  // попадание внутрь фигуры
+    virtual int hitTestVertex(const QPointF &point) const; // попадание в вершину (индекс или -1)
+    virtual bool hitTestAnchor(const QPointF &point) const; // попадание в точку привязки
+
+    // Операции с фигурой
+    virtual void moveBy(qreal dx, qreal dy);
+    virtual void moveAnchor(const QPointF &newAnchor); // переместить якорь
+    virtual void moveVertex(int index, const QPointF &newPos); // переместить вершину
+    virtual void updateRelativePoints(); // пересчёт относительных координат
+
+    // Геттеры/сеттеры
+    void setSelected(bool sel);
+    bool isSelected() const { return m_selected; }
+    QPointF anchorPoint() const { return m_anchorPoint; }
+    QPointF center() const; // центр масс (среднее вершин)
+
+    // Свойства сторон (цвет и толщина)
+    QVector<QColor> edgeColors;
+    QVector<int> edgeWidths;
+
+    // Заливка
+    bool fill;
+    QColor fillColor;
+
+    // Доступ к точкам
+    const QVector<QPointF>& points() const { return m_points; }
+    const QVector<QPointF>& relativePoints() const { return m_relativePoints; }
+
+protected:
+    QRectF boundingRect() const override;
+    void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
+
+    void drawResizeHandles(QPainter *painter);   // рисует квадратики на вершинах
+    void drawAnchorHandle(QPainter *painter);    // рисует красную точку-якорь
+    void drawVirtualBounds(QPainter *painter);   // рисует бледный контур виртуальной фигуры (bounding rect)
+
+    QPointF m_anchorPoint;           // точка привязки (абсолютные координаты)
+    QVector<QPointF> m_points;        // абсолютные координаты вершин
+    QVector<QPointF> m_relativePoints;// координаты вершин относительно точки привязки
+    bool m_selected;
+
+    static const int HANDLE_SIZE = 8; // размер маркеров вершин
+};
+
+#endif // SHAPE_H

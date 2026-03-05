@@ -1,0 +1,19 @@
+#ifndef CUSTOMSHAPE_H
+#define CUSTOMSHAPE_H
+
+#include "polygonshape.h"
+
+// Пользовательская фигура — просто многоугольник с именем
+class CustomShape : public PolygonShape
+{
+public:
+    CustomShape(const QPointF &center, const QVector<QPointF> &vertices, const QString &name);
+
+    QString getName() const { return m_name; }
+
+private:
+    QString m_name;
+    void setName(const QString &name) { m_name = name; }
+};
+
+#endif // CUSTOMSHAPE_H

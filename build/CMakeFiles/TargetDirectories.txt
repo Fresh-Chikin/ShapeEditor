@@ -1,0 +1,5 @@
+/home/liza/ShapeEditor/build/CMakeFiles/ShapeEditor.dir
+/home/liza/ShapeEditor/build/CMakeFiles/edit_cache.dir
+/home/liza/ShapeEditor/build/CMakeFiles/rebuild_cache.dir
+/home/liza/ShapeEditor/build/CMakeFiles/ShapeEditor_autogen_timestamp_deps.dir
+/home/liza/ShapeEditor/build/CMakeFiles/ShapeEditor_autogen.dir

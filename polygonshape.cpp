@@ -1,0 +1,196 @@
+#include "polygonshape.h"
+#include <QPainter>
+#include <QPolygonF>
+#include <QPainterPath>
+#include <QtMath>
+#include <QLineF>
+#include <QPolygonF>
+#include <QLineF>
+#include <QtMath>
+
+qreal PolygonShape::sideLength(int index) const
+{
+    int n = m_points.size();
+    if (n < 2 || index < 0 || index >= n) return 0;
+    int next = (index + 1) % n;
+    return QLineF(m_points[index], m_points[next]).length();
+}
+
+qreal PolygonShape::vertexAngle(int index) const
+{
+    int n = m_points.size();
+    if (n < 3) return 0;
+    int prev = (index - 1 + n) % n;
+    int next = (index + 1) % n;
+    QLineF line1(m_points[prev], m_points[index]);
+    QLineF line2(m_points[index], m_points[next]);
+    return line1.angleTo(line2); // угол от line1 к line2 (0-360)
+}
+
+void PolygonShape::setSideLength(int index, qreal newLength)
+{
+    int n = m_points.size();
+    if (n < 2 || index < 0 || index >= n) return;
+    int next = (index + 1) % n;
+    QLineF line(m_points[index], m_points[next]);
+    qreal current = line.length();
+    if (qFuzzyCompare(current, newLength)) return;
+    QPointF dir = (m_points[next] - m_points[index]) / current;
+    QPointF newNext = m_points[index] + dir * newLength;
+    prepareGeometryChange();
+    m_points[next] = newNext;
+    updateRelativePoints();
+    update();
+}
+
+void PolygonShape::setVertexAngle(int index, qreal newAngle)
+{
+    int n = m_points.size();
+    if (n < 3 || index < 0 || index >= n) return;
+    int prev = (index - 1 + n) % n;
+    int next = (index + 1) % n;
+    QLineF line1(m_points[prev], m_points[index]);
+    QLineF line2(m_points[index], m_points[next]);
+    qreal currentAngle = line1.angleTo(line2);
+    if (qFuzzyCompare(currentAngle, newAngle)) return;
+    // Поворачиваем линию line2 вокруг точки index на разницу углов
+    qreal delta = newAngle - currentAngle;
+    QLineF rotated = line2;
+    rotated.setAngle(rotated.angle() + delta);
+    QPointF newNext = rotated.p2();
+    prepareGeometryChange();
+    m_points[next] = newNext;
+    updateRelativePoints();
+    update();
+}
+
+// Возвращает единичную нормаль, повёрнутую на 90° влево (против часовой стрелки)
+static QPointF leftNormal(const QPointF &v)
+{
+    qreal len = qSqrt(v.x()*v.x() + v.y()*v.y());
+    if (qFuzzyIsNull(len)) return QPointF();
+    return QPointF(-v.y() / len, v.x() / len);
+}
+
+// Находит точку пересечения двух прямых: p1 + t * d1  и  p2 + u * d2
+static bool intersectLines(const QPointF &p1, const QPointF &d1,
+                           const QPointF &p2, const QPointF &d2,
+                           QPointF &result)
+{
+    qreal det = d1.x() * d2.y() - d1.y() * d2.x();
+    if (qFuzzyIsNull(det)) return false; // параллельны
+
+    QPointF v = p2 - p1;
+    qreal t = (v.x() * d2.y() - v.y() * d2.x()) / det;
+    result = p1 + t * d1;
+    return true;
+}
+
+PolygonShape::PolygonShape(const QPointF &center, const QVector<QPointF> &vertices)
+{
+    m_anchorPoint = center;
+
+    // Преобразуем локальные координаты в абсолютные
+    m_points.resize(vertices.size());
+    for (int i = 0; i < vertices.size(); ++i) {
+        m_points[i] = center + vertices[i];
+    }
+
+    updateRelativePoints();
+
+    // Инициализация цветов и толщин по умолчанию
+    edgeColors.fill(Qt::black, vertices.size());
+    edgeWidths.fill(2, vertices.size());
+    fill = false;
+    fillColor = Qt::white;
+}
+
+
+void PolygonShape::draw(QPainter *painter)
+{
+    int n = m_points.size();
+    if (n < 3) return; // нужен хотя бы треугольник
+
+    // Сначала заливка (если включена)
+    if (fill) {
+        QPainterPath path;
+        path.addPolygon(QPolygonF(m_points));
+        painter->fillPath(path, QBrush(fillColor));
+    }
+
+    // Векторы для хранения внешних и внутренних угловых точек
+    QVector<QPointF> outer(n);
+    QVector<QPointF> inner(n);
+
+    // Вычислим для каждой вершины точки пересечения смежных сторон, смещённых на половину толщины
+    for (int i = 0; i < n; ++i) {
+        int prev = (i - 1 + n) % n;
+        int next = (i + 1) % n;
+
+        QPointF p = m_points[i];
+        QPointF pPrev = m_points[prev];
+        QPointF pNext = m_points[next];
+
+        // Векторы сторон, входящей в i и исходящей из i
+        QPointF vIn = p - pPrev;
+        QPointF vOut = pNext - p;
+
+        qreal lenIn = QLineF(pPrev, p).length();
+        qreal lenOut = QLineF(p, pNext).length();
+
+        if (lenIn < 1e-6 || lenOut < 1e-6) {
+            // Вырожденный случай – используем просто смещение по нормали
+            outer[i] = p;
+            inner[i] = p;
+            continue;
+        }
+
+        // Единичные векторы направлений
+        QPointF dirIn = vIn / lenIn;
+        QPointF dirOut = vOut / lenOut;
+
+        // Левые нормали (поворот на 90° против часовой стрелки)
+        QPointF normIn(-dirIn.y(), dirIn.x());
+        QPointF normOut(-dirOut.y(), dirOut.x());
+
+        // Толщины сторон (индекс стороны – это вершина, из которой она выходит)
+        qreal wIn = edgeWidths[prev]; // сторона от prev к i
+        qreal wOut = edgeWidths[i];   // сторона от i к next
+
+        // Смещённые точки на внешней и внутренней сторонах
+        QPointF outerIn = p + normIn * (wIn / 2);
+        QPointF outerOut = p + normOut * (wOut / 2);
+        QPointF innerIn = p - normIn * (wIn / 2);
+        QPointF innerOut = p - normOut * (wOut / 2);
+
+        // Находим пересечение линий, проходящих через outerIn вдоль dirIn и через outerOut вдоль dirOut
+        QPointF intersectOuter;
+        QLineF lineOuterIn(outerIn, outerIn + dirIn);
+        QLineF lineOuterOut(outerOut, outerOut + dirOut);
+        if (lineOuterIn.intersect(lineOuterOut, &intersectOuter) == QLineF::NoIntersection) {
+            // Параллельны – берём среднюю точку
+            intersectOuter = (outerIn + outerOut) / 2;
+        }
+        outer[i] = intersectOuter;
+
+        // Аналогично для внутренних
+        QPointF intersectInner;
+        QLineF lineInnerIn(innerIn, innerIn + dirIn);
+        QLineF lineInnerOut(innerOut, innerOut + dirOut);
+        if (lineInnerIn.intersect(lineInnerOut, &intersectInner) == QLineF::NoIntersection) {
+            intersectInner = (innerIn + innerOut) / 2;
+        }
+        inner[i] = intersectInner;
+    }
+
+    // Теперь рисуем каждый сегмент как четырёхугольник
+    for (int i = 0; i < n; ++i) {
+        int next = (i + 1) % n;
+        QPolygonF poly;
+        poly << outer[i] << outer[next] << inner[next] << inner[i];
+
+        painter->setBrush(QBrush(edgeColors[i]));
+        painter->setPen(Qt::NoPen);
+        painter->drawPolygon(poly);
+    }
+}

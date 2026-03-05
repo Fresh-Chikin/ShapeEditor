@@ -1,0 +1,23 @@
+#ifndef POLYGONSHAPE_H
+#define POLYGONSHAPE_H
+
+#include "shape.h"
+
+// Класс для любого многоугольника (задаётся списком вершин)
+class PolygonShape : public Shape
+{
+public:
+    // Конструктор принимает центр и список вершин (в локальных координатах)
+    PolygonShape(const QPointF &center, const QVector<QPointF> &vertices);
+    
+
+qreal sideLength(int index) const override;
+qreal vertexAngle(int index) const override;
+void setSideLength(int index, qreal newLength) override;
+void setVertexAngle(int index, qreal newAngle) override;
+
+    void draw(QPainter *painter) override;
+    int sideCount() const override { return m_points.size(); }
+};
+
+#endif // POLYGONSHAPE_H
