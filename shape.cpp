@@ -143,3 +143,10 @@ void Shape::setSelected(bool sel)
     m_selected = sel;
     update();
 }
+void Shape::moveAnchor(const QPointF &newAnchor)
+{
+    prepareGeometryChange();
+    m_anchorPoint = newAnchor;
+    updateRelativePoints(); // пересчитываем относительные координаты
+    update();
+}

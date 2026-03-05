@@ -10,9 +10,12 @@
 #include <QPushButton>
 #include <QMap>
 #include <QGraphicsLineItem>
+#include <QMenu>
+#include <QToolButton>
 
 #include "shape.h"
 #include "polylineshape.h"
+#include "customshape.h"
 
 class QToolBar;
 class QDockWidget;
@@ -31,12 +34,14 @@ protected:
     void mouseDoubleClickEvent(QMouseEvent *event) override;
 
 private slots:
-    void createStandardShape(int id);
+    
+    void createShapeFromMenu();
     void showProperties();
     void updatePropertiesPanel();
     void deleteSelectedShape();
     void applyAnchorPoint();
     void mergeSelectedShapes();
+    void addUserShapeToMenu(CustomShape *shape); // добавляет новую пользовательскую фигуру в меню
 
 private:
     void setupUi();
@@ -44,16 +49,18 @@ private:
     void createDockWindows();
     void addShape(Shape *shape);
     void updatePropertyValues();
+    void finishPolylineAndAskName(); // завершает рисование ломаной и запрашивает имя
 
     QGraphicsScene *m_scene;
     QGraphicsView *m_view;
     QDockWidget *m_propertiesDock;
     QWidget *m_propertiesPanel;
-    
-    QButtonGroup *m_shapeButtons;
+    QToolButton *m_shapeMenuButton;
+    QMenu *m_shapeMenu;
+    QMap<QString, std::function<Shape*(const QPointF&)>> m_shapeCreators; // фабрика фигур по имени
 
     Shape *m_currentShape;
-    QVector<Shape*> m_selectedShapes;          // для множественного выделения
+    QVector<Shape*> m_selectedShapes;
 
     bool m_isDragging;
     bool m_isResizing;
@@ -74,7 +81,6 @@ private:
     QLabel *m_centerCoordsLabel;
     QCheckBox *m_fillCheck;
     QPushButton *m_fillColorBtn;
-
 };
 
 #endif // MAINWINDOW_H

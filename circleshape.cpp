@@ -1,15 +1,14 @@
 #include "circleshape.h"
 #include <QPainter>
+#include <QPainterPath>
+#include <QLineF>
 
 CircleShape::CircleShape(const QPointF &center, qreal radius)
     : m_radius(radius), m_centerOffset(0, 0)
 {
     m_anchorPoint = center;
-
-    // Для круга у нас одна "вершина" — центр (используется для маркера)
-    m_points.resize(1);
+    m_points.resize(1); // одна точка - центр
     m_points[0] = center;
-
     updateRelativePoints();
 
     edgeColors.fill(Qt::black, 1);
@@ -18,29 +17,80 @@ CircleShape::CircleShape(const QPointF &center, qreal radius)
     fillColor = Qt::white;
 }
 
+QRectF CircleShape::boundingRect() const
+{
+    QPointF center = m_anchorPoint + m_centerOffset;
+    return QRectF(center.x() - m_radius, center.y() - m_radius,
+                  2 * m_radius, 2 * m_radius);
+}
+
 void CircleShape::draw(QPainter *painter)
 {
+    QPointF center = m_anchorPoint + m_centerOffset;
     QPen pen(edgeColors[0]);
     pen.setWidth(edgeWidths[0]);
     painter->setPen(pen);
+    painter->setBrush(fill ? QBrush(fillColor) : Qt::NoBrush);
+    painter->drawEllipse(center, m_radius, m_radius);
+}
 
-    QPointF absoluteCenter = m_anchorPoint + m_centerOffset;
-    painter->drawEllipse(absoluteCenter, m_radius, m_radius);
+bool CircleShape::hitTest(const QPointF &point) const
+{
+    QPointF center = m_anchorPoint + m_centerOffset;
+    qreal dist = QLineF(center, point).length();
+    return dist <= m_radius + 2; // допуск для удобства выделения
+}
 
-    if (fill) {
-        painter->setBrush(QBrush(fillColor));
-        painter->drawEllipse(absoluteCenter, m_radius, m_radius);
-    }
+int CircleShape::hitTestVertex(const QPointF &point) const
+{
+    QPointF center = m_anchorPoint + m_centerOffset;
+    qreal dist = QLineF(center, point).length();
+    if (dist <= HANDLE_SIZE)
+        return 0; // одна "вершина" - центр
+    return -1;
+}
+
+bool CircleShape::hitTestAnchor(const QPointF &point) const
+{
+    QRectF anchorRect(m_anchorPoint.x() - HANDLE_SIZE/2,
+                      m_anchorPoint.y() - HANDLE_SIZE/2,
+                      HANDLE_SIZE, HANDLE_SIZE);
+    return anchorRect.contains(point);
+}
+
+void CircleShape::moveBy(qreal dx, qreal dy)
+{
+    prepareGeometryChange();
+    m_anchorPoint += QPointF(dx, dy);
+    m_points[0] += QPointF(dx, dy);
+    update();
+}
+
+void CircleShape::moveAnchor(const QPointF &newAnchor)
+{
+    QPointF delta = newAnchor - m_anchorPoint;
+    moveBy(delta.x(), delta.y());
 }
 
 void CircleShape::moveVertex(int index, const QPointF &newPos)
 {
     if (index != 0) return;
-    // Изменяем радиус: расстояние от центра до новой позиции
     QPointF center = m_anchorPoint + m_centerOffset;
     qreal newRadius = QLineF(center, newPos).length();
     if (newRadius > 1) {
-        m_radius = newRadius;
-        update();
+        setRadius(newRadius);
     }
+}
+
+void CircleShape::setRadius(qreal r)
+{
+    prepareGeometryChange();
+    m_radius = r;
+    update();
+}
+
+void CircleShape::updateRelativePoints()
+{
+    m_relativePoints.clear();
+    m_relativePoints.append(m_centerOffset);
 }
