@@ -78,6 +78,7 @@ void PolylineShape::updateRelativePoints()
     for (const QPointF &p : m_points)
         m_relativePoints.append(p - m_anchorPoint);
 }
+
 Shape* PolylineShape::clone(const QPointF &newCenter) const
 {
     // Вычисляем смещение от текущего центра

@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Включаем автоматическую обработку Qt (moc)
 set(CMAKE_AUTOMOC ON)
+set(CMAKE_BUILD_TYPE Debug)
 
 # Находим библиотеки Qt5
 find_package(Qt5 REQUIRED COMPONENTS Widgets)

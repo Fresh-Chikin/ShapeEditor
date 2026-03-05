@@ -23,6 +23,7 @@
 #include <QScreen>
 #include <QCursor>
 #include <QGuiApplication>
+#include <QDebug>
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -161,19 +162,17 @@ void MainWindow::createToolBars()
     QPushButton *polylineBtn = new QPushButton("Ломаная");
     polylineBtn->setCheckable(true);
     shapeBar->addWidget(polylineBtn);
-    connect(polylineBtn, &QPushButton::toggled, [this](bool checked)
-            {
-        m_drawingPolyline = checked;
-        if (!checked && m_tempPolyline) {
-            m_scene->removeItem(m_tempPolyline);
-            delete m_tempPolyline;
-            m_tempPolyline = nullptr;
-            if (m_tempLine) {
-                m_scene->removeItem(m_tempLine);
-                delete m_tempLine;
-                m_tempLine = nullptr;
-            }
-        } });
+    connect(polylineBtn, &QPushButton::toggled, [this](bool checked) {
+    m_drawingPolyline = checked;
+    if (!checked) {
+        // Просто выходим из режима, не удаляем ломаную
+        if (m_tempLine) {
+            m_scene->removeItem(m_tempLine);
+            delete m_tempLine;
+            m_tempLine = nullptr;
+        }
+    }
+});
 
     shapeBar->addSeparator();
 
@@ -532,8 +531,16 @@ void MainWindow::mouseDoubleClickEvent(QMouseEvent *event)
 
 void MainWindow::finishPolylineAndAskName()
 {
+    qDebug() << "finishPolylineAndAskName called";
+
+    if (!m_tempPolyline) {
+        qDebug() << "m_tempPolyline is null, returning";
+        return;
+    }
+
     m_drawingPolyline = false;
-    // сброс кнопки "Ломаная"
+
+    // Сброс кнопки "Ломаная"
     QList<QPushButton*> btns = findChildren<QPushButton*>();
     for (QPushButton *btn : btns) {
         if (btn->text() == "Ломаная") {
@@ -541,12 +548,12 @@ void MainWindow::finishPolylineAndAskName()
             break;
         }
     }
+
     if (m_tempLine) {
         m_scene->removeItem(m_tempLine);
         delete m_tempLine;
         m_tempLine = nullptr;
     }
-    if (!m_tempPolyline) return;
 
     // Замыкаем ломаную
     if (m_tempPolyline->points().size() >= 2) {
@@ -563,19 +570,22 @@ void MainWindow::finishPolylineAndAskName()
 
     QString name = QInputDialog::getText(this, "Имя фигуры",
                                          "Введите название новой фигуры (или оставьте пустым для обычной ломаной):");
+    qDebug() << "Name entered:" << name;
+
     if (name.isEmpty()) {
-        // оставляем как обычную ломаную
+        // Оставляем как обычную ломаную
+        qDebug() << "Keeping as polyline";
         if (m_currentShape)
             m_currentShape->setSelected(false);
         m_currentShape = m_tempPolyline;
         m_currentShape->setSelected(true);
         m_propertiesDock->show();
         updatePropertiesPanel();
-        m_tempPolyline = nullptr;
+        m_tempPolyline = nullptr; // больше не временная
         return;
     }
 
-    // преобразуем в пользовательскую фигуру
+    // Преобразуем в пользовательскую фигуру
     QPointF center(0,0);
     for (const QPointF &p : points) center += p;
     center /= points.size();
@@ -585,12 +595,18 @@ void MainWindow::finishPolylineAndAskName()
 
     CustomShape *newShape = new CustomShape(center, localVerts, name);
 
+    // Если m_currentShape указывает на удаляемую ломаную, обнуляем
+    if (m_currentShape == m_tempPolyline)
+        m_currentShape = nullptr;
+
     m_scene->removeItem(m_tempPolyline);
     delete m_tempPolyline;
     m_tempPolyline = nullptr;
 
     addShape(newShape);
     addShapeToMenu(newShape);
+
+    qDebug() << "Custom shape created";
 }
 
 void MainWindow::addShape(Shape *shape)
