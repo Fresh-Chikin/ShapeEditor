@@ -330,7 +330,7 @@ CMakeFiles/ShapeEditor.dir/main.cpp.o: /home/liza/ShapeEditor/main.cpp \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qactiongroup.h \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QToolButton \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qtoolbutton.h \
- /home/liza/ShapeEditor/shape.h \
+ /home/liza/ShapeEditor/groupshape.h /home/liza/ShapeEditor/shape.h \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QGraphicsObject \
  /usr/include/x86_64-linux-gnu/qt5/QtGui/QPainter \
  /usr/include/x86_64-linux-gnu/qt5/QtGui/qpainter.h \

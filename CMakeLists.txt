@@ -20,6 +20,7 @@ add_executable(ShapeEditor
     customshape.h customshape.cpp
     createdialog.h createdialog.cpp
     polylineshape.h polylineshape.cpp
+    groupshape.h groupshape.cpp 
 )
 
 # Линкуем с Qt

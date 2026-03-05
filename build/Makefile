@@ -251,6 +251,30 @@ customshape.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/customshape.cpp.s
 .PHONY : customshape.cpp.s
 
+groupshape.o: groupshape.cpp.o
+.PHONY : groupshape.o
+
+# target to build an object file
+groupshape.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/groupshape.cpp.o
+.PHONY : groupshape.cpp.o
+
+groupshape.i: groupshape.cpp.i
+.PHONY : groupshape.i
+
+# target to preprocess a source file
+groupshape.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/groupshape.cpp.i
+.PHONY : groupshape.cpp.i
+
+groupshape.s: groupshape.cpp.s
+.PHONY : groupshape.s
+
+# target to generate assembly for a file
+groupshape.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/groupshape.cpp.s
+.PHONY : groupshape.cpp.s
+
 main.o: main.cpp.o
 .PHONY : main.o
 
@@ -394,6 +418,9 @@ help:
 	@echo "... customshape.o"
 	@echo "... customshape.i"
 	@echo "... customshape.s"
+	@echo "... groupshape.o"
+	@echo "... groupshape.i"
+	@echo "... groupshape.s"
 	@echo "... main.o"
 	@echo "... main.i"
 	@echo "... main.s"

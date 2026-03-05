@@ -146,3 +146,42 @@ void Shape::moveAnchor(const QPointF &newAnchor)
     updateRelativePoints(); // пересчитываем относительные координаты
     update();
 }
+
+Shape::Handle Shape::hitTestHandle(const QPointF &point) const
+{
+    QRectF rect = boundingRect();
+    QPointF tl = rect.topLeft();
+    QPointF tr = rect.topRight();
+    QPointF br = rect.bottomRight();
+    QPointF bl = rect.bottomLeft();
+
+    // Проверяем углы (как раньше)
+    QRectF handleRect(point.x() - HANDLE_SIZE/2, point.y() - HANDLE_SIZE/2,
+                      HANDLE_SIZE, HANDLE_SIZE);
+    if (handleRect.contains(tl)) return HandleTopLeft;
+    if (handleRect.contains(tr)) return HandleTopRight;
+    if (handleRect.contains(br)) return HandleBottomRight;
+    if (handleRect.contains(bl)) return HandleBottomLeft;
+
+    // Проверяем стороны (приблизительно по границе)
+    const int threshold = 5; // пикселей
+    if (qAbs(point.x() - tl.x()) < threshold && point.y() > tl.y() && point.y() < bl.y())
+        return HandleLeft;
+    if (qAbs(point.x() - tr.x()) < threshold && point.y() > tr.y() && point.y() < br.y())
+        return HandleRight;
+    if (qAbs(point.y() - tl.y()) < threshold && point.x() > tl.x() && point.x() < tr.x())
+        return HandleTop;
+    if (qAbs(point.y() - bl.y()) < threshold && point.x() > bl.x() && point.x() < br.x())
+        return HandleBottom;
+
+    return HandleNone;
+}
+
+void Shape::scaleBySide(Handle side, const QPointF &from, const QPointF &to, bool keepProportion)
+{
+    Q_UNUSED(side);
+    Q_UNUSED(from);
+    Q_UNUSED(to);
+    Q_UNUSED(keepProportion);
+    // Базовая версия ничего не делает
+}

@@ -2,6 +2,7 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QLineF>
+#include "shape.h"
 
 CircleShape::CircleShape(const QPointF &center, qreal radius)
     : m_radius(radius), m_centerOffset(0, 0)
@@ -99,4 +100,26 @@ void CircleShape::updateRelativePoints()
 {
     m_relativePoints.clear();
     m_relativePoints.append(m_centerOffset);
+}
+
+void CircleShape::scaleBySide(Handle /*side*/, const QPointF &from, const QPointF &to, bool /*keepProportion*/)
+{
+    QPointF center = m_anchorPoint + m_centerOffset;
+    qreal startDist = QLineF(center, from).length();
+    qreal newDist = QLineF(center, to).length();
+    if (startDist > 0) {
+        qreal factor = newDist / startDist;
+        setRadius(m_radius * factor);
+    }
+}
+
+Shape* CircleShape::clone(const QPointF &newCenter) const
+{
+    CircleShape *c = new CircleShape(newCenter, m_radius);
+    c->edgeColors = edgeColors;
+    c->edgeWidths = edgeWidths;
+    c->fill = fill;
+    c->fillColor = fillColor;
+    c->m_centerOffset = m_centerOffset;
+    return c;
 }

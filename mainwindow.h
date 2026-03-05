@@ -13,6 +13,7 @@
 #include <QMenu>
 #include <QToolButton>
 
+#include "groupshape.h" 
 #include "shape.h"
 #include "polylineshape.h"
 #include "customshape.h"
@@ -41,7 +42,10 @@ private slots:
     void deleteSelectedShape();
     void applyAnchorPoint();
     void mergeSelectedShapes();
-    void addUserShapeToMenu(CustomShape *shape); // добавляет новую пользовательскую фигуру в меню
+    void addShapeToMenu(Shape *shape);
+
+    void groupSelectedShapes();
+    void ungroupSelectedShape();
 
 private:
     void setupUi();
@@ -69,6 +73,9 @@ private:
     int m_activeVertex;
     QPointF m_lastMousePos;
     QPointF m_resizeStartPos;
+
+    Shape::Handle m_resizeSide;
+bool m_isResizingSide;
 
     // Для рисования ломаной
     bool m_drawingPolyline;

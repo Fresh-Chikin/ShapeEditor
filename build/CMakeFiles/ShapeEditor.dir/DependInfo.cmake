@@ -13,6 +13,7 @@ set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/liza/ShapeEditor/circleshape.cpp" "CMakeFiles/ShapeEditor.dir/circleshape.cpp.o" "gcc" "CMakeFiles/ShapeEditor.dir/circleshape.cpp.o.d"
   "/home/liza/ShapeEditor/createdialog.cpp" "CMakeFiles/ShapeEditor.dir/createdialog.cpp.o" "gcc" "CMakeFiles/ShapeEditor.dir/createdialog.cpp.o.d"
   "/home/liza/ShapeEditor/customshape.cpp" "CMakeFiles/ShapeEditor.dir/customshape.cpp.o" "gcc" "CMakeFiles/ShapeEditor.dir/customshape.cpp.o.d"
+  "/home/liza/ShapeEditor/groupshape.cpp" "CMakeFiles/ShapeEditor.dir/groupshape.cpp.o" "gcc" "CMakeFiles/ShapeEditor.dir/groupshape.cpp.o.d"
   "/home/liza/ShapeEditor/main.cpp" "CMakeFiles/ShapeEditor.dir/main.cpp.o" "gcc" "CMakeFiles/ShapeEditor.dir/main.cpp.o.d"
   "/home/liza/ShapeEditor/mainwindow.cpp" "CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o" "gcc" "CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o.d"
   "/home/liza/ShapeEditor/polygonshape.cpp" "CMakeFiles/ShapeEditor.dir/polygonshape.cpp.o" "gcc" "CMakeFiles/ShapeEditor.dir/polygonshape.cpp.o.d"

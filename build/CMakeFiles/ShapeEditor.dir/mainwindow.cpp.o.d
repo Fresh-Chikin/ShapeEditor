@@ -323,7 +323,7 @@ CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o: \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qactiongroup.h \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QToolButton \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qtoolbutton.h \
- /home/liza/ShapeEditor/shape.h \
+ /home/liza/ShapeEditor/groupshape.h /home/liza/ShapeEditor/shape.h \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QGraphicsObject \
  /usr/include/x86_64-linux-gnu/qt5/QtGui/QPainter \
  /usr/include/x86_64-linux-gnu/qt5/QtGui/qpainter.h \
@@ -408,6 +408,8 @@ CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o: \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/QSizeF \
  /usr/include/x86_64-linux-gnu/qt5/QtGui/QTransform \
  /usr/include/x86_64-linux-gnu/qt5/QtGui/qtransform.h \
+ /usr/include/x86_64-linux-gnu/qt5/QtGui/QCursor \
+ /usr/include/x86_64-linux-gnu/qt5/QtGui/qcursor.h \
  /usr/include/x86_64-linux-gnu/qt5/QtGui/QGuiApplication \
  /usr/include/x86_64-linux-gnu/qt5/QtGui/qguiapplication.h \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/qcoreapplication.h \

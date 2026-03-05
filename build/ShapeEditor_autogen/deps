@@ -10,6 +10,8 @@ ShapeEditor_autogen/timestamp: \
 	/home/liza/ShapeEditor/createdialog.h \
 	/home/liza/ShapeEditor/customshape.cpp \
 	/home/liza/ShapeEditor/customshape.h \
+	/home/liza/ShapeEditor/groupshape.cpp \
+	/home/liza/ShapeEditor/groupshape.h \
 	/home/liza/ShapeEditor/main.cpp \
 	/home/liza/ShapeEditor/mainwindow.cpp \
 	/home/liza/ShapeEditor/mainwindow.h \

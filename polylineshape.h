@@ -5,14 +5,18 @@
 
 class PolylineShape : public Shape
 {
+    Q_OBJECT
 public:
-    PolylineShape(const QPointF &startPoint);
+    explicit PolylineShape(const QPointF &startPoint);
     void addPoint(const QPointF &point);
-    void closePolyline(); // замыкает (добавляет отрезок от последней к первой)
+    void closePolyline(); // замыкает ломаную
 
     void draw(QPainter *painter) override;
     int sideCount() const override { return m_closed ? m_points.size() : m_points.size() - 1; }
     bool isClosed() const { return m_closed; }
+    const QVector<QPointF>& points() const { return m_points; }
+
+    Shape* clone(const QPointF &newCenter) const override;
 
 protected:
     void updateRelativePoints() override;

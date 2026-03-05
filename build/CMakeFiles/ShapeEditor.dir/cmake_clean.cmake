@@ -10,6 +10,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/ShapeEditor.dir/createdialog.cpp.o.d"
   "CMakeFiles/ShapeEditor.dir/customshape.cpp.o"
   "CMakeFiles/ShapeEditor.dir/customshape.cpp.o.d"
+  "CMakeFiles/ShapeEditor.dir/groupshape.cpp.o"
+  "CMakeFiles/ShapeEditor.dir/groupshape.cpp.o.d"
   "CMakeFiles/ShapeEditor.dir/main.cpp.o"
   "CMakeFiles/ShapeEditor.dir/main.cpp.o.d"
   "CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o"

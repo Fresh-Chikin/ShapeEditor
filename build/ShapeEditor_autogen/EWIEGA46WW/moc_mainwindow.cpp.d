@@ -1,6 +1,7 @@
 /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/moc_mainwindow.cpp: /home/liza/ShapeEditor/mainwindow.h \
   /home/liza/ShapeEditor/build/ShapeEditor_autogen/moc_predefs.h \
   /home/liza/ShapeEditor/customshape.h \
+  /home/liza/ShapeEditor/groupshape.h \
   /home/liza/ShapeEditor/polygonshape.h \
   /home/liza/ShapeEditor/polylineshape.h \
   /home/liza/ShapeEditor/shape.h \

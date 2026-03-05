@@ -194,3 +194,46 @@ void PolygonShape::draw(QPainter *painter)
         painter->drawPolygon(poly);
     }
 }
+void PolygonShape::scaleBySide(Handle side, const QPointF &from, const QPointF &to, bool keepProportion)
+{
+    Q_UNUSED(from); // начальная точка не используется в текущей реализации
+
+    QRectF rect = boundingRect();
+    QPointF center = rect.center();
+
+    qreal sx = 1.0, sy = 1.0;
+    switch (side) {
+    case HandleTop:
+        sy = (rect.bottom() - to.y()) / rect.height();
+        if (keepProportion) sx = sy;
+        break;
+    case HandleBottom:
+        sy = (to.y() - rect.top()) / rect.height();
+        if (keepProportion) sx = sy;
+        break;
+    case HandleLeft:
+        sx = (rect.right() - to.x()) / rect.width();
+        if (keepProportion) sy = sx;
+        break;
+    case HandleRight:
+        sx = (to.x() - rect.left()) / rect.width();
+        if (keepProportion) sy = sx;
+        break;
+    default:
+        return;
+    }
+
+    prepareGeometryChange();
+    for (QPointF &p : m_points) {
+        p = center + QPointF((p.x() - center.x()) * sx, (p.y() - center.y()) * sy);
+    }
+    m_anchorPoint = center + QPointF((m_anchorPoint.x() - center.x()) * sx,
+                                     (m_anchorPoint.y() - center.y()) * sy);
+    updateRelativePoints();
+    update();
+}
+
+Shape* PolygonShape::clone(const QPointF &newCenter) const
+{
+    return new PolygonShape(newCenter, m_relativePoints);
+}

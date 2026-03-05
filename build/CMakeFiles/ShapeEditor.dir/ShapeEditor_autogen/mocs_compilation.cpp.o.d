@@ -302,6 +302,8 @@ CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o: \
  /usr/include/x86_64-linux-gnu/qt5/QtGui/qkeysequence.h \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/QPointF \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/qpoint.h \
+ /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/moc_groupshape.cpp \
+ /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../groupshape.h \
  /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/moc_mainwindow.cpp \
  /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../mainwindow.h \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QMainWindow \
@@ -339,8 +341,11 @@ CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o: \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qactiongroup.h \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QToolButton \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qtoolbutton.h \
+ /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../groupshape.h \
  /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../polylineshape.h \
  /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../customshape.h \
  /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../polygonshape.h \
+ /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/moc_polylineshape.cpp \
+ /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../polylineshape.h \
  /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/moc_shape.cpp \
  /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../shape.h

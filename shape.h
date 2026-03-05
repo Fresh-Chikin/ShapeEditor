@@ -5,11 +5,21 @@
 #include <QPainter>
 #include <QVector>
 
+
+
 // Базовый абстрактный класс фигуры
 class Shape : public QGraphicsObject
 {
     Q_OBJECT
 public:
+
+enum Handle { 
+    HandleNone, 
+    HandleTopLeft, HandleTopRight, HandleBottomRight, HandleBottomLeft,
+    HandleTop, HandleRight, HandleBottom, HandleLeft,   // стороны
+    HandleVertex  // существующие вершины (для многоугольников)
+};
+
     explicit Shape(QGraphicsItem *parent = nullptr);
     virtual ~Shape();
 
@@ -28,12 +38,19 @@ virtual void setVertexAngle(int index, qreal newAngle) { Q_UNUSED(index); Q_UNUS
     virtual bool hitTest(const QPointF &point) const;  // попадание внутрь фигуры
     virtual int hitTestVertex(const QPointF &point) const; // попадание в вершину (индекс или -1)
     virtual bool hitTestAnchor(const QPointF &point) const; // попадание в точку привязки
+    virtual Handle hitTestHandle(const QPointF &point) const;
 
     // Операции с фигурой
     virtual void moveBy(qreal dx, qreal dy);
     virtual void moveAnchor(const QPointF &newAnchor); // переместить якорь
     virtual void moveVertex(int index, const QPointF &newPos); // переместить вершину
     virtual void updateRelativePoints(); // пересчёт относительных координат
+    virtual void scaleBySide(Handle side, const QPointF &from, const QPointF &to, bool keepProportion);
+
+   virtual  QRectF boundingRect() const override;
+   virtual Shape* clone(const QPointF &newCenter) const = 0;
+
+    
 
     // Геттеры/сеттеры
     void setSelected(bool sel);
@@ -54,7 +71,7 @@ virtual void setVertexAngle(int index, qreal newAngle) { Q_UNUSED(index); Q_UNUS
     const QVector<QPointF>& relativePoints() const { return m_relativePoints; }
 
 protected:
-    QRectF boundingRect() const override;
+   
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
 
     void drawResizeHandles(QPainter *painter);   // рисует квадратики на вершинах

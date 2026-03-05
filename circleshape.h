@@ -21,6 +21,10 @@ public:
     void moveVertex(int index, const QPointF &newPos) override;
     void updateRelativePoints() override;
 
+    void scaleBySide(Handle side, const QPointF &from, const QPointF &to, bool keepProportion) override;
+
+Shape* clone(const QPointF &newCenter) const override;
+
     // Специфические методы
     qreal radius() const { return m_radius; }
     void setRadius(qreal r);
