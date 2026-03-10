@@ -43,6 +43,7 @@ private slots:
     void applyAnchorPoint();
     void mergeSelectedShapes();
     void addShapeToMenu(Shape *shape);
+    void createRegularPolygon();
 
     void groupSelectedShapes();
     void ungroupSelectedShape();

@@ -10,6 +10,7 @@ public:
     // Конструктор принимает центр и список вершин (в локальных координатах)
     PolygonShape(const QPointF &center, const QVector<QPointF> &vertices);
     
+    
 
 qreal sideLength(int index) const override;
 qreal vertexAngle(int index) const override;

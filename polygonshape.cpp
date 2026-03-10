@@ -22,9 +22,20 @@ qreal PolygonShape::vertexAngle(int index) const
     if (n < 3) return 0;
     int prev = (index - 1 + n) % n;
     int next = (index + 1) % n;
-    QLineF line1(m_points[prev], m_points[index]);
-    QLineF line2(m_points[index], m_points[next]);
-    return line1.angleTo(line2); // угол от line1 к line2 (0-360)
+
+    QPointF v1 = m_points[prev] - m_points[index];
+    QPointF v2 = m_points[next] - m_points[index];
+
+    qreal dot = QPointF::dotProduct(v1, v2);
+    qreal len1 = std::sqrt(v1.x()*v1.x() + v1.y()*v1.y());
+    qreal len2 = std::sqrt(v2.x()*v2.x() + v2.y()*v2.y());
+
+    if (len1 == 0 || len2 == 0) return 0;
+
+    qreal cos = dot / (len1 * len2);
+    cos = qBound<qreal>(-1.0, cos, 1.0);
+    qreal angle = std::acos(cos) * 180.0 / M_PI; // в градусах
+    return angle;
 }
 
 void PolygonShape::setSideLength(int index, qreal newLength)

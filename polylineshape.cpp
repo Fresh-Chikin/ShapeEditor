@@ -1,6 +1,8 @@
 #include "polylineshape.h"
 #include <QPainter>
 #include <QPainterPath>
+#include <QLineF>
+#include <QtMath>
 
 PolylineShape::PolylineShape(const QPointF &startPoint)
     : m_closed(false)
@@ -97,4 +99,23 @@ Shape* PolylineShape::clone(const QPointF &newCenter) const
     clone->fillColor = fillColor;
     clone->updateRelativePoints();
     return clone;
+}
+
+qreal PolylineShape::vertexAngle(int index) const
+{
+    int n = m_points.size();
+    if (n < 2 || index <= 0 || index >= n-1) return 0;
+
+    QPointF v1 = m_points[index-1] - m_points[index];
+    QPointF v2 = m_points[index+1] - m_points[index];
+
+    qreal dot = QPointF::dotProduct(v1, v2);
+    qreal len1 = std::sqrt(v1.x()*v1.x() + v1.y()*v1.y());
+    qreal len2 = std::sqrt(v2.x()*v2.x() + v2.y()*v2.y());
+
+    if (len1 == 0 || len2 == 0) return 0;
+
+    qreal cos = dot / (len1 * len2);
+    cos = qBound<qreal>(-1.0, cos, 1.0);
+    return std::acos(cos) * 180.0 / M_PI;
 }

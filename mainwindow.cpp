@@ -158,6 +158,9 @@ void MainWindow::createToolBars()
     addStandardShape("Трапеция", [](const QPointF &c)
                      { return new PolygonShape(c, {QPointF(-40, -40), QPointF(40, -40), QPointF(60, 40), QPointF(-60, 40)}); });
 
+                     m_shapeMenu->addSeparator();
+QAction *regularPolyAction = m_shapeMenu->addAction("Правильный многоугольник...");
+connect(regularPolyAction, &QAction::triggered, this, &MainWindow::createRegularPolygon);
     // Кнопка "Ломаная"
     QPushButton *polylineBtn = new QPushButton("Ломаная");
     polylineBtn->setCheckable(true);
@@ -489,6 +492,11 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
                     m_activeVertex = -1;
                     if (m_propertiesDock->isVisible())
                         updatePropertiesPanel();
+                        if (m_currentShape && !m_currentShape->hitTest(m_currentShape->anchorPoint())) {
+                QPointF center = m_currentShape->center();
+                m_currentShape->moveAnchor(center);
+                updatePropertiesPanel(); // обновить панель после изменения якоря
+            }
                     return true;
                 }
             }
@@ -1040,4 +1048,25 @@ void MainWindow::groupSelectedShapes()
     updatePropertiesPanel();
 
     addShapeToMenu(group);  // <-- добавили группу в меню
+}
+
+void MainWindow::createRegularPolygon()
+{
+    bool ok;
+    int sides = QInputDialog::getInt(this, "Правильный многоугольник",
+                                      "Количество сторон (3-20):", 6, 3, 20, 1, &ok);
+    if (!ok) return;
+
+    double radius = QInputDialog::getDouble(this, "Правильный многоугольник",
+                                            "Радиус (в пикселях):", 100, 10, 500, 1, &ok);
+    if (!ok) return;
+
+    QPointF center = m_scene->sceneRect().center();
+    QVector<QPointF> verts;
+    for (int i = 0; i < sides; ++i) {
+        double angle = 2 * M_PI * i / sides - M_PI / 2; // первая вершина сверху
+        verts.append(QPointF(radius * cos(angle), radius * sin(angle)));
+    }
+    PolygonShape *shape = new PolygonShape(center, verts);
+    addShape(shape);
 }

@@ -57,8 +57,9 @@ void GroupShape::moveBy(qreal dx, qreal dy)
 
 void GroupShape::moveAnchor(const QPointF &newAnchor)
 {
-    QPointF delta = newAnchor - m_anchorPoint;
-    moveBy(delta.x(), delta.y());
+    prepareGeometryChange();
+    m_anchorPoint = newAnchor;
+    update();
 }
 
 void GroupShape::updateRelativePoints()

@@ -16,6 +16,8 @@ public:
     bool isClosed() const { return m_closed; }
     const QVector<QPointF>& points() const { return m_points; }
 
+    qreal vertexAngle(int index) const override;
+
     Shape* clone(const QPointF &newCenter) const override;
 
 protected:
