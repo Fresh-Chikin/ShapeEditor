@@ -244,7 +244,13 @@ void PolygonShape::scaleBySide(Handle side, const QPointF &from, const QPointF &
     update();
 }
 
+
 Shape* PolygonShape::clone(const QPointF &newCenter) const
 {
-    return new PolygonShape(newCenter, m_relativePoints);
+    PolygonShape *p = new PolygonShape(newCenter, m_relativePoints);
+    p->edgeColors = edgeColors;          // копируем цвета сторон
+    p->edgeWidths = edgeWidths;          // копируем толщины
+    p->fill = fill;                      // копируем заливку
+    p->fillColor = fillColor;            // копируем цвет заливки
+    return p;
 }

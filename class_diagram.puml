@@ -1,0 +1,113 @@
+@startuml
+class MainWindow {
+  - QGraphicsScene* m_scene
+  - QGraphicsView* m_view
+  - QDockWidget* m_propertiesDock
+  - QWidget* m_propertiesPanel
+  - QMenu* m_shapeMenu
+  - Shape* m_currentShape
+  - QVector<Shape*> m_selectedShapes
+  - bool m_drawingPolyline
+  - PolylineShape* m_tempPolyline
+  + MainWindow(QWidget* parent)
+  + ~MainWindow()
+  + bool eventFilter(QObject*, QEvent*)
+  + void keyPressEvent(QKeyEvent*)
+  + void mouseDoubleClickEvent(QMouseEvent*)
+  - void createToolBars()
+  - void createDockWindows()
+  - void addShape(Shape*)
+  - void updatePropertiesPanel()
+  - void updatePropertyValues()
+  - void applyAnchorPoint()
+  - void deleteSelectedShape()
+  - void mergeSelectedShapes()
+  - void groupSelectedShapes()
+  - void ungroupSelectedShape()
+  - void finishPolylineAndAskName()
+  - void addShapeToMenu(Shape*)
+  - void createRegularPolygon()
+  - void createShapeFromMenu()
+}
+
+class Shape {
+  - QPointF m_anchorPoint
+  - QVector<QPointF> m_points
+  - QVector<QPointF> m_relativePoints
+  - bool m_selected
+  + QVector<QColor> edgeColors
+  + QVector<int> edgeWidths
+  + bool fill
+  + QColor fillColor
+  + Shape(QGraphicsItem* parent)
+  + virtual ~Shape()
+  + virtual void draw(QPainter*) = 0
+  + virtual int sideCount() const = 0
+  + virtual QRectF boundingRect() const
+  + virtual bool hitTest(const QPointF&) const
+  + virtual int hitTestVertex(const QPointF&) const
+  + virtual bool hitTestAnchor(const QPointF&) const
+  + virtual Handle hitTestHandle(const QPointF&) const
+  + virtual void moveBy(qreal, qreal)
+  + virtual void moveAnchor(const QPointF&)
+  + virtual void moveVertex(int, const QPointF&)
+  + virtual void scaleBySide(Handle, const QPointF&, const QPointF&, bool)
+  + virtual void updateRelativePoints()
+  + virtual Shape* clone(const QPointF&) const = 0
+  + void setSelected(bool)
+  + bool isSelected() const
+  + QPointF anchorPoint() const
+  + QPointF center() const
+  + const QVector<QPointF>& points() const
+  + const QVector<QPointF>& relativePoints() const
+}
+
+
+class CircleShape {
+  - qreal m_radius
+  - QPointF m_centerOffset
+  + CircleShape(const QPointF& center, qreal radius)
+  + void draw(QPainter*) override
+  + int sideCount() const override
+  + QRectF boundingRect() const override
+  + bool hitTest(const QPointF&) const override
+  + int hitTestVertex(const QPointF&) const override
+  + bool hitTestAnchor(const QPointF&) const override
+  + void moveBy(qreal, qreal) override
+  + void moveAnchor(const QPointF&) override
+  + void moveVertex(int, const QPointF&) override
+  + void scaleBySide(Handle, const QPointF&, const QPointF&, bool) override
+  + void updateRelativePoints() override
+  + Shape* clone(const QPointF&) const override
+  + qreal radius() const
+  + void setRadius(qreal)
+  + QPointF centerOffset() const
+}
+
+class GroupShape {
+  - QVector<Shape*> m_children
+  - QString m_name
+  + GroupShape(const QPointF& center, const QVector<Shape*>& children, const QString& name)
+  + ~GroupShape()
+  + void draw(QPainter*) override
+  + int sideCount() const override
+  + QRectF boundingRect() const override
+  + bool hitTest(const QPointF&) const override
+  + int hitTestVertex(const QPointF&) const override
+  + bool hitTestAnchor(const QPointF&) const override
+  + void moveBy(qreal, qreal) override
+  + void moveAnchor(const QPointF&) override
+  + void updateRelativePoints() override
+  + Shape* childAt(const QPointF&) const
+  + QString getName() const
+  + const QVector<Shape*>& children() const
+  + QVector<Shape*> takeChildren()
+  + Shape* clone(const QPointF&) const override
+}
+
+MainWindow --> Shape : использует
+CircleShape --|> Shape
+GroupShape --|> Shape
+GroupShape --> Shape : содержит
+
+@enduml

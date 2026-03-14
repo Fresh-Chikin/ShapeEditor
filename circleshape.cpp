@@ -1,28 +1,30 @@
 #include "circleshape.h"
 #include <QPainter>
-#include <QPainterPath>
 #include <QLineF>
-#include "shape.h"
 
 CircleShape::CircleShape(const QPointF &center, qreal radius)
     : m_radius(radius), m_centerOffset(0, 0)
 {
     m_anchorPoint = center;
-    m_points.resize(1); // одна точка - центр
-    m_points[0] = center;
-    updateRelativePoints();
-
     edgeColors.fill(Qt::black, 1);
     edgeWidths.fill(2, 1);
     fill = false;
     fillColor = Qt::white;
+    // Не вызываем prepareGeometryChange в конструкторе, т.к. объект только создаётся
+    updateRelativePoints();
 }
 
 QRectF CircleShape::boundingRect() const
-{
+{ 
     QPointF center = m_anchorPoint + m_centerOffset;
-    return QRectF(center.x() - m_radius, center.y() - m_radius,
-                  2 * m_radius, 2 * m_radius);
+    qreal penWidth = edgeWidths.isEmpty() ? 2.0 : edgeWidths[0];
+    penWidth += 17;
+    qreal offset = penWidth / 2.0;
+    // Левый верхний угол и размер как в C# примере
+    qreal left = center.x() - m_radius - offset;
+    qreal top = center.y() - m_radius - offset;
+    qreal size = 2 * m_radius + penWidth;
+    return QRectF(left, top, size, size);
 }
 
 void CircleShape::draw(QPainter *painter)
@@ -39,15 +41,14 @@ bool CircleShape::hitTest(const QPointF &point) const
 {
     QPointF center = m_anchorPoint + m_centerOffset;
     qreal dist = QLineF(center, point).length();
-    return dist <= m_radius + 2; // допуск для удобства выделения
+    return dist <= m_radius + edgeWidths[0] + 1; // допуск для удобства выделения
 }
 
 int CircleShape::hitTestVertex(const QPointF &point) const
 {
     QPointF center = m_anchorPoint + m_centerOffset;
     qreal dist = QLineF(center, point).length();
-    if (dist <= HANDLE_SIZE)
-        return 0; // одна "вершина" - центр
+    if (dist <= HANDLE_SIZE) return 0;
     return -1;
 }
 
@@ -59,22 +60,34 @@ bool CircleShape::hitTestAnchor(const QPointF &point) const
     return anchorRect.contains(point);
 }
 
+Shape::Handle CircleShape::hitTestHandle(const QPointF &point) const
+{
+    QRectF rect = boundingRect();
+    qreal handleSize = HANDLE_SIZE;
+    if (QRectF(rect.topLeft() - QPointF(handleSize/2, handleSize/2), QSizeF(handleSize, handleSize)).contains(point))
+        return HandleTopLeft;
+    if (QRectF(rect.topRight() - QPointF(handleSize/2, handleSize/2), QSizeF(handleSize, handleSize)).contains(point))
+        return HandleTopRight;
+    if (QRectF(rect.bottomRight() - QPointF(handleSize/2, handleSize/2), QSizeF(handleSize, handleSize)).contains(point))
+        return HandleBottomRight;
+    if (QRectF(rect.bottomLeft() - QPointF(handleSize/2, handleSize/2), QSizeF(handleSize, handleSize)).contains(point))
+        return HandleBottomLeft;
+    return HandleNone;
+}
+
 void CircleShape::moveBy(qreal dx, qreal dy)
 {
     prepareGeometryChange();
     m_anchorPoint += QPointF(dx, dy);
-    m_points[0] += QPointF(dx, dy); // центр тоже смещается
     update();
 }
 
 void CircleShape::moveAnchor(const QPointF &newAnchor)
 {
-    QPointF oldAnchor = m_anchorPoint;
-    QPointF center = oldAnchor + m_centerOffset; // абсолютный центр (не меняется)
+    QPointF center = m_anchorPoint + m_centerOffset; // старый центр
     prepareGeometryChange();
     m_anchorPoint = newAnchor;
-    m_centerOffset = center - newAnchor; // новое смещение
-    m_points[0] = center; // центр остаётся на месте
+    m_centerOffset = center - newAnchor;
     updateRelativePoints();
     update();
 }
@@ -91,15 +104,18 @@ void CircleShape::moveVertex(int index, const QPointF &newPos)
 
 void CircleShape::setRadius(qreal r)
 {
+    if (qFuzzyCompare(m_radius, r)) return;
     prepareGeometryChange();
     m_radius = r;
     update();
 }
 
-void CircleShape::updateRelativePoints()
+void CircleShape::setLineWidth(int width)
 {
-    m_relativePoints.clear();
-    m_relativePoints.append(m_centerOffset);
+    if (edgeWidths.isEmpty() || edgeWidths[0] == width) return;
+    prepareGeometryChange();  // обязательно! иначе boundingRect не обновится
+    edgeWidths[0] = width;
+    update();
 }
 
 void CircleShape::scaleBySide(Handle /*side*/, const QPointF &from, const QPointF &to, bool /*keepProportion*/)
@@ -111,6 +127,12 @@ void CircleShape::scaleBySide(Handle /*side*/, const QPointF &from, const QPoint
         qreal factor = newDist / startDist;
         setRadius(m_radius * factor);
     }
+}
+
+void CircleShape::updateRelativePoints()
+{
+    m_relativePoints.clear();
+    m_relativePoints.append(m_centerOffset);
 }
 
 Shape* CircleShape::clone(const QPointF &newCenter) const

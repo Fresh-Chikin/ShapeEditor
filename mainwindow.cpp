@@ -24,6 +24,8 @@
 #include <QCursor>
 #include <QGuiApplication>
 #include <QDebug>
+#include <QMenu> 
+#include <QContextMenuEvent>
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -82,7 +84,12 @@ static QVector<QPointF> convexHull(QVector<QPointF> points)
 }
 
 MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent), m_scene(new QGraphicsScene(this)), m_view(new QGraphicsView(m_scene, this)), m_currentShape(nullptr), m_isDragging(false), m_isResizing(false), m_isDraggingAnchor(false), m_activeVertex(-1), m_drawingPolyline(false), m_tempPolyline(nullptr), m_tempLine(nullptr), m_resizeSide(Shape::HandleNone), m_isResizingSide(false)
+    : QMainWindow(parent), m_scene(new QGraphicsScene(this)), m_view(new QGraphicsView(m_scene, this)), 
+    m_currentShape(nullptr), m_isDragging(false), m_isResizing(false), m_isDraggingAnchor(false), 
+    m_activeVertex(-1), m_drawingPolyline(false), m_tempPolyline(nullptr), m_tempLine(nullptr), 
+    m_resizeSide(Shape::HandleNone), m_isResizingSide(false)
+    , m_rubberBandActive(false)
+, m_rubberBandRect(nullptr)
 {
     setupUi();
     createToolBars();
@@ -109,6 +116,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     m_view->viewport()->installEventFilter(this);
     m_view->setMouseTracking(true);
+    
 
     m_view->setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
 }
@@ -158,8 +166,9 @@ void MainWindow::createToolBars()
     addStandardShape("Трапеция", [](const QPointF &c)
                      { return new PolygonShape(c, {QPointF(-40, -40), QPointF(40, -40), QPointF(60, 40), QPointF(-60, 40)}); });
 
-                     m_shapeMenu->addSeparator();
+                     
 QAction *regularPolyAction = m_shapeMenu->addAction("Правильный многоугольник...");
+m_shapeMenu->addSeparator();
 connect(regularPolyAction, &QAction::triggered, this, &MainWindow::createRegularPolygon);
     // Кнопка "Ломаная"
     QPushButton *polylineBtn = new QPushButton("Ломаная");
@@ -221,6 +230,7 @@ void MainWindow::createShapeFromMenu()
     addShape(newShape);
 }
 
+
 void MainWindow::createDockWindows()
 {
     m_propertiesDock = new QDockWidget("Свойства фигуры", this);
@@ -238,6 +248,7 @@ void MainWindow::createDockWindows()
     m_propertiesDock->hide();
 }
 
+/*
 bool MainWindow::eventFilter(QObject *obj, QEvent *event)
 {
     if (obj == m_view->viewport())
@@ -283,114 +294,162 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
             }
 
             // Обычный клик левой кнопкой
+            
             if (me->button() == Qt::LeftButton)
+{
+    QGraphicsItem *item = m_scene->itemAt(scenePos, m_view->transform());
+    Shape *clickedShape = dynamic_cast<Shape *>(item);
+
+    if (clickedShape)
+    {
+        // Проверяем, является ли кликнутая фигура группой или находится внутри группы
+        GroupShape *group = dynamic_cast<GroupShape *>(clickedShape);
+        if (!group) {
+            // Если кликнутая фигура не группа, возможно она внутри группы
+            // Ищем родительскую группу через сцену
+            QList<QGraphicsItem*> allItems = m_scene->items(scenePos);
+            for (QGraphicsItem *it : allItems) {
+                group = dynamic_cast<GroupShape *>(it);
+                if (group) break; // нашли группу, содержащую эту точку
+            }
+        }
+
+        if (group)
+{
+    // Если это группа или фигура в группе, при одиночном клике выбираем всю группу
+    if (m_currentShape)
+        m_currentShape->setSelected(false);
+
+    // Снимаем выделение со всех дочерних фигур
+    for (Shape *child : group->children()) {
+        child->setSelected(false);
+    }
+
+    m_currentShape = group;
+    m_currentShape->setSelected(true);
+
+    // Сбрасываем множественное выделение
+    for (Shape *s : m_selectedShapes)
+        s->setSelected(false);
+    m_selectedShapes.clear();
+    m_selectedShapes.append(group);
+
+    m_propertiesDock->show();
+    updatePropertiesPanel();
+
+    // Определяем, за что именно зацепились: вершина, якорь или тело
+    m_activeVertex = group->hitTestVertex(scenePos);
+    if (m_activeVertex >= 0) {
+        m_isResizing = true;
+        m_resizeStartPos = scenePos;
+    } else if (group->hitTestAnchor(scenePos)) {
+        m_isDraggingAnchor = true;
+        m_lastMousePos = scenePos;
+    } else {
+        // Проверяем хендлы изменения размера (если есть)
+        Shape::Handle side = group->hitTestHandle(scenePos);
+        if (side != Shape::HandleNone) {
+            m_resizeSide = side;
+            m_isResizingSide = true;
+            m_resizeStartPos = scenePos;
+        } else {
+            // Обычное перемещение группы
+            m_isDragging = true;
+            m_lastMousePos = scenePos;
+        }
+    }
+    return true;
+}
+        else
+        {
+            // Обычная фигура (не группа) – существующая логика
+            // Множественное выделение с Shift
+            if (me->modifiers() & Qt::ShiftModifier)
             {
-                QGraphicsItem *item = m_scene->itemAt(scenePos, m_view->transform());
-                Shape *clickedShape = dynamic_cast<Shape *>(item);
-
-                // Если кликнули на группу, проверяем, не попали ли в дочернюю фигуру
-                if (clickedShape)
+                if (m_selectedShapes.contains(clickedShape))
                 {
-                    GroupShape *group = dynamic_cast<GroupShape *>(clickedShape);
-                    if (group)
-                    {
-                        Shape *child = group->childAt(scenePos);
-                        if (child)
-                            clickedShape = child; // выбираем дочернюю фигуру
-                    }
-                }
-
-                if (clickedShape)
-                {
-                    // Множественное выделение с зажатым Shift
-                    if (me->modifiers() & Qt::ShiftModifier)
-                    {
-                        if (m_selectedShapes.contains(clickedShape))
-                        {
-                            m_selectedShapes.removeOne(clickedShape);
-                            clickedShape->setSelected(false);
-                        }
-                        else
-                        {
-                            m_selectedShapes.append(clickedShape);
-                            clickedShape->setSelected(true);
-                        }
-                        // Если есть выделенные, делаем первую текущей для панели свойств
-                        if (!m_selectedShapes.isEmpty())
-                        {
-                            if (m_currentShape)
-                                m_currentShape->setSelected(false);
-                            m_currentShape = m_selectedShapes.first();
-                            m_currentShape->setSelected(true);
-                        }
-                        else
-                        {
-                            m_currentShape = nullptr;
-                        }
-                    }
-                    else
-                    {
-                        // Обычный клик – сбрасываем множественное выделение
-                        for (Shape *s : m_selectedShapes)
-                            s->setSelected(false);
-                        m_selectedShapes.clear();
-
-                        if (m_currentShape)
-                            m_currentShape->setSelected(false);
-                        m_currentShape = clickedShape;
-                        m_currentShape->setSelected(true);
-                        m_selectedShapes.append(clickedShape);
-                    }
-
-                    m_propertiesDock->show();
-                    updatePropertiesPanel();
-
-                    // Определяем, за что именно зацепились: вершина, якорь или сторона
-                    m_activeVertex = m_currentShape->hitTestVertex(scenePos);
-                    if (m_activeVertex >= 0)
-                    {
-                        m_isResizing = true;
-                        m_resizeStartPos = scenePos;
-                    }
-                    else if (m_currentShape->hitTestAnchor(scenePos))
-                    {
-                        m_isDraggingAnchor = true;
-                        m_lastMousePos = scenePos;
-                    }
-                    else
-                    {
-                        // Проверяем, не попали ли на хендл масштабирования стороны
-                        Shape::Handle side = m_currentShape->hitTestHandle(scenePos);
-                        if (side != Shape::HandleNone)
-                        {
-                            m_resizeSide = side;
-                            m_isResizingSide = true;
-                            m_resizeStartPos = scenePos;
-                        }
-                        else
-                        {
-                            m_isDragging = true;
-                            m_lastMousePos = scenePos;
-                        }
-                    }
-                    return true;
+                    m_selectedShapes.removeOne(clickedShape);
+                    clickedShape->setSelected(false);
                 }
                 else
                 {
-                    // Клик по пустому месту – снимаем выделение
-                    for (Shape *s : m_selectedShapes)
-                        s->setSelected(false);
-                    m_selectedShapes.clear();
+                    m_selectedShapes.append(clickedShape);
+                    clickedShape->setSelected(true);
+                }
+                if (!m_selectedShapes.isEmpty())
+                {
                     if (m_currentShape)
-                    {
                         m_currentShape->setSelected(false);
-                        m_currentShape = nullptr;
-                        m_propertiesDock->hide();
-                    }
-                    return false;
+                    m_currentShape = m_selectedShapes.first();
+                    m_currentShape->setSelected(true);
+                }
+                else
+                {
+                    m_currentShape = nullptr;
                 }
             }
-            break;
+            else
+            {
+                // Обычный клик – сбрасываем множественное выделение
+                for (Shape *s : m_selectedShapes)
+                    s->setSelected(false);
+                m_selectedShapes.clear();
+
+                if (m_currentShape)
+                    m_currentShape->setSelected(false);
+                m_currentShape = clickedShape;
+                m_currentShape->setSelected(true);
+                m_selectedShapes.append(clickedShape);
+            }
+            m_propertiesDock->show();
+            updatePropertiesPanel();
+
+            m_activeVertex = m_currentShape->hitTestVertex(scenePos);
+            if (m_activeVertex >= 0)
+            {
+                m_isResizing = true;
+                m_resizeStartPos = scenePos;
+            }
+            else if (m_currentShape->hitTestAnchor(scenePos))
+            {
+                m_isDraggingAnchor = true;
+                m_lastMousePos = scenePos;
+            }
+            else
+            {
+                // Проверяем хендлы
+                Shape::Handle side = m_currentShape->hitTestHandle(scenePos);
+                if (side != Shape::HandleNone)
+                {
+                    m_resizeSide = side;
+                    m_isResizingSide = true;
+                    m_resizeStartPos = scenePos;
+                }
+                else
+                {
+                    m_isDragging = true;
+                    m_lastMousePos = scenePos;
+                }
+            }
+            return true;
+        }
+    }
+    else
+    {
+        // Клик по пустому месту – снимаем выделение
+        for (Shape *s : m_selectedShapes)
+            s->setSelected(false);
+        m_selectedShapes.clear();
+        if (m_currentShape)
+        {
+            m_currentShape->setSelected(false);
+            m_currentShape = nullptr;
+            m_propertiesDock->hide();
+        }
+        return false;
+    }
+}
+                   
 
         case QEvent::MouseMove:
         {
@@ -508,6 +567,104 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
     }
     return false;
 }
+*/
+
+bool MainWindow::eventFilter(QObject *obj, QEvent *event)
+{
+    if (obj != m_view->viewport())
+        return false;
+
+    QMouseEvent *me = dynamic_cast<QMouseEvent*>(event);
+    if (!me) return false;
+
+    QPointF scenePos = m_view->mapToScene(me->pos());
+
+    switch (event->type()) {
+    case QEvent::MouseButtonPress:
+        if (me->button() == Qt::LeftButton) {
+            // Режим рисования ломаной
+            if (m_drawingPolyline) {
+                handlePolylinePress(scenePos);
+                return true;
+            }
+
+            // Ищем фигуру под курсором
+            QGraphicsItem *item = m_scene->itemAt(scenePos, m_view->transform());
+            Shape *clickedShape = dynamic_cast<Shape*>(item);
+
+            if (clickedShape) {
+                // Определяем, является ли кликнутый объект группой или частью группы
+                GroupShape *group = nullptr;
+                // Если кликнули не на группе, возможно, это дочерняя фигура
+                if (!dynamic_cast<GroupShape*>(clickedShape)) {
+                    // Ищем группу, содержащую эту точку
+                    QList<QGraphicsItem*> allItems = m_scene->items(scenePos);
+                    for (QGraphicsItem *it : allItems) {
+                        group = dynamic_cast<GroupShape*>(it);
+                        if (group) break;
+                    }
+                } else {
+                    group = static_cast<GroupShape*>(clickedShape);
+                }
+
+                if (group) {
+                    // Обработка группы: при одиночном клике выбирается вся группа
+                    handleGroupSelection(group, scenePos, me->modifiers());
+                    return true;
+                } else {
+                    // Обычная фигура (не группа)
+                    handleShapeSelection(clickedShape, scenePos, me->modifiers());
+                    return true;
+                }
+            } else {
+                // Клик по пустому месту – начинаем резиновое выделение
+                startRubberBand(me->pos(), me->modifiers());
+                return true;
+            }
+        }
+        break;
+
+    case QEvent::MouseMove:
+        // Обновление резинового выделения
+        if (m_rubberBandActive) {
+            updateRubberBand(me->pos());
+            return true;
+        }
+        // Изменение курсора при наведении на хендлы
+        if (!(me->buttons() & Qt::LeftButton) && m_currentShape && m_currentShape->isSelected()) {
+            updateCursor(scenePos);
+        } else {
+            unsetCursor();
+        }
+        // Рисование ломаной
+        if (m_drawingPolyline && m_tempPolyline) {
+            handlePolylineMove(scenePos);
+            return true;
+        }
+        // Остальные операции (перемещение, масштабирование и т.д.)
+        handleMoveOperations(me, scenePos);
+        break;
+
+    case QEvent::MouseButtonRelease:
+        if (me->button() == Qt::LeftButton) {
+            // Завершение резинового выделения
+            if (m_rubberBandActive) {
+                finishRubberBand(me->modifiers());
+                return true;
+            }
+            // Завершение операций перемещения/изменения
+            if (m_isResizing || m_isDragging || m_isDraggingAnchor || m_isResizingSide) {
+                finishTransform();
+                return true;
+            }
+        }
+        break;
+
+    default:
+        break;
+    }
+    return false;
+}
 
 void MainWindow::keyPressEvent(QKeyEvent *event)
 {
@@ -525,17 +682,56 @@ void MainWindow::keyPressEvent(QKeyEvent *event)
     }
     QMainWindow::keyPressEvent(event);
 }
-
 void MainWindow::mouseDoubleClickEvent(QMouseEvent *event)
 {
-    if (m_drawingPolyline && m_tempPolyline)
-    {
+    if (m_drawingPolyline && m_tempPolyline) {
         finishPolylineAndAskName();
         return;
     }
+
+    QPointF scenePos = m_view->mapToScene(event->pos());
+    QList<QGraphicsItem*> items = m_scene->items(scenePos);
+    Shape *clickedShape = nullptr;
+    GroupShape *group = nullptr;
+
+    // Ищем группу среди объектов под курсором
+    for (QGraphicsItem *item : items) {
+        group = dynamic_cast<GroupShape*>(item);
+        if (group) break;
+    }
+
+    if (group) {
+        // Если нашли группу, ищем дочернюю фигуру в этой точке
+        Shape *child = group->childAt(scenePos);
+        if (child) {
+            // Выделяем дочернюю фигуру
+            clearSelection();
+            m_selectedShapes.append(child);
+            child->setSelected(true);
+            m_currentShape = child;
+            m_propertiesDock->show();
+            updatePropertiesPanel();
+            return;
+        }
+    } else {
+        // Если не группа, ищем любую фигуру
+        for (QGraphicsItem *item : items) {
+            clickedShape = dynamic_cast<Shape*>(item);
+            if (clickedShape) break;
+        }
+        if (clickedShape) {
+            clearSelection();
+            m_selectedShapes.append(clickedShape);
+            clickedShape->setSelected(true);
+            m_currentShape = clickedShape;
+            m_propertiesDock->show();
+            updatePropertiesPanel();
+            return;
+        }
+    }
+
     QMainWindow::mouseDoubleClickEvent(event);
 }
-
 
 void MainWindow::finishPolylineAndAskName()
 {
@@ -748,12 +944,11 @@ void MainWindow::updatePropertiesPanel()
 
             // Толщина линии
             QSpinBox *widthSpin = new QSpinBox;
-            widthSpin->setRange(1, 30);
-            widthSpin->setValue(circle->edgeWidths[0]);
-            connect(widthSpin, QOverload<int>::of(&QSpinBox::valueChanged), [circle](int val)
-                    {
-            circle->edgeWidths[0] = val;
-            circle->update(); });
+widthSpin->setRange(1, 30);
+widthSpin->setValue(circle->edgeWidths[0]);
+connect(widthSpin, QOverload<int>::of(&QSpinBox::valueChanged), [circle](int val) {
+    circle->setLineWidth(val);
+});
             sideLayout->addRow("Толщина:", widthSpin);
 
             // Цвет линии
@@ -1051,6 +1246,7 @@ void MainWindow::groupSelectedShapes()
 }
 
 void MainWindow::createRegularPolygon()
+
 {
     bool ok;
     int sides = QInputDialog::getInt(this, "Правильный многоугольник",
@@ -1069,4 +1265,378 @@ void MainWindow::createRegularPolygon()
     }
     PolygonShape *shape = new PolygonShape(center, verts);
     addShape(shape);
+}
+
+// Начать резиновое выделение
+void MainWindow::startRubberBand(const QPoint &pos, Qt::KeyboardModifiers modifiers)
+{
+    m_rubberBandActive = true;
+    m_rubberBandStart = m_view->mapToScene(pos);
+    if (!(modifiers & Qt::ShiftModifier)) {
+        // Если Shift не нажат, сбрасываем текущее выделение
+        clearSelection();
+    }
+    // Создаём прямоугольник
+    if (!m_rubberBandRect) {
+        m_rubberBandRect = new QGraphicsRectItem();
+        m_rubberBandRect->setPen(QPen(Qt::blue, 1, Qt::DashLine));
+        m_rubberBandRect->setBrush(QBrush(QColor(0, 0, 255, 50))); // полупрозрачный голубой
+        m_scene->addItem(m_rubberBandRect);
+    }
+    m_rubberBandRect->setRect(QRectF(m_rubberBandStart, m_rubberBandStart));
+    m_rubberBandRect->show();
+}
+
+// Обновить прямоугольник
+void MainWindow::updateRubberBand(const QPoint &pos)
+{
+    QPointF current = m_view->mapToScene(pos);
+    QRectF rect(m_rubberBandStart, current);
+    m_rubberBandRect->setRect(rect.normalized());
+}
+
+// Завершить резиновое выделение
+void MainWindow::finishRubberBand(Qt::KeyboardModifiers modifiers)
+{
+    m_rubberBandActive = false;
+    if (m_rubberBandRect) {
+        QRectF rect = m_rubberBandRect->rect();
+        m_rubberBandRect->hide();
+        // Находим все фигуры, пересекающие прямоугольник
+        QList<QGraphicsItem*> items = m_scene->items(rect, Qt::IntersectsItemBoundingRect);
+        QVector<Shape*> shapesInRect;
+        for (QGraphicsItem *item : items) {
+            Shape *shape = dynamic_cast<Shape*>(item);
+            if (shape) shapesInRect.append(shape);
+        }
+
+        if (!(modifiers & Qt::ShiftModifier)) {
+            // Без Shift – заменяем выделение
+            clearSelection();
+        }
+        // Добавляем найденные фигуры к выделению
+        for (Shape *shape : shapesInRect) {
+            if (!m_selectedShapes.contains(shape)) {
+                m_selectedShapes.append(shape);
+                shape->setSelected(true);
+            }
+        }
+        if (!m_selectedShapes.isEmpty()) {
+            m_currentShape = m_selectedShapes.first();
+            m_propertiesDock->show();
+            updatePropertiesPanel();
+        } else {
+            m_currentShape = nullptr;
+            m_propertiesDock->hide();
+        }
+
+        delete m_rubberBandRect;
+        m_rubberBandRect = nullptr;
+    }
+}
+
+// Обработка выбора группы
+void MainWindow::handleGroupSelection(GroupShape *group, const QPointF &scenePos, Qt::KeyboardModifiers modifiers)
+{
+    if (modifiers & Qt::ShiftModifier) {
+        // Множественное выделение с Shift
+        if (m_selectedShapes.contains(group)) {
+            m_selectedShapes.removeOne(group);
+            group->setSelected(false);
+        } else {
+            m_selectedShapes.append(group);
+            group->setSelected(true);
+        }
+        updateCurrentFromSelection();
+    } else {
+        // Обычный клик – выделяем группу
+        clearSelection();
+        m_selectedShapes.append(group);
+        group->setSelected(true);
+        m_currentShape = group;
+    }
+    m_propertiesDock->show();
+    updatePropertiesPanel();
+
+    // Определяем операцию (перемещение, изменение размера и т.д.)
+    m_activeVertex = group->hitTestVertex(scenePos);
+    if (m_activeVertex >= 0) {
+        m_isResizing = true;
+        m_resizeStartPos = scenePos;
+    } else if (group->hitTestAnchor(scenePos)) {
+        m_isDraggingAnchor = true;
+        m_lastMousePos = scenePos;
+    } else {
+        Shape::Handle side = group->hitTestHandle(scenePos);
+        if (side != Shape::HandleNone) {
+            m_resizeSide = side;
+            m_isResizingSide = true;
+            m_resizeStartPos = scenePos;
+        } else {
+            m_isDragging = true;
+            m_lastMousePos = scenePos;
+        }
+    }
+}
+
+// Обработка выбора обычной фигуры (не группы)
+void MainWindow::handleShapeSelection(Shape *shape, const QPointF &scenePos, Qt::KeyboardModifiers modifiers)
+{
+    if (modifiers & Qt::ShiftModifier) {
+        if (m_selectedShapes.contains(shape)) {
+            m_selectedShapes.removeOne(shape);
+            shape->setSelected(false);
+        } else {
+            m_selectedShapes.append(shape);
+            shape->setSelected(true);
+        }
+        updateCurrentFromSelection();
+    } else {
+        clearSelection();
+        m_selectedShapes.append(shape);
+        shape->setSelected(true);
+        m_currentShape = shape;
+    }
+    m_propertiesDock->show();
+    updatePropertiesPanel();
+
+    m_activeVertex = shape->hitTestVertex(scenePos);
+    if (m_activeVertex >= 0) {
+        m_isResizing = true;
+        m_resizeStartPos = scenePos;
+    } else if (shape->hitTestAnchor(scenePos)) {
+        m_isDraggingAnchor = true;
+        m_lastMousePos = scenePos;
+    } else {
+        Shape::Handle side = shape->hitTestHandle(scenePos);
+        if (side != Shape::HandleNone) {
+            m_resizeSide = side;
+            m_isResizingSide = true;
+            m_resizeStartPos = scenePos;
+        } else {
+            m_isDragging = true;
+            m_lastMousePos = scenePos;
+        }
+    }
+}
+
+// Очистка выделения
+void MainWindow::clearSelection()
+{
+    for (Shape *s : m_selectedShapes)
+        s->setSelected(false);
+    m_selectedShapes.clear();
+    if (m_currentShape) {
+        m_currentShape->setSelected(false);
+        m_currentShape = nullptr;
+    }
+}
+
+// Обновить m_currentShape на основе m_selectedShapes
+void MainWindow::updateCurrentFromSelection()
+{
+    if (m_selectedShapes.isEmpty()) {
+        m_currentShape = nullptr;
+        m_propertiesDock->hide();
+    } else {
+        if (m_currentShape)
+            m_currentShape->setSelected(false);
+        m_currentShape = m_selectedShapes.first();
+        m_currentShape->setSelected(true);
+        m_propertiesDock->show();
+        updatePropertiesPanel();
+    }
+}
+
+// Завершение трансформации
+void MainWindow::finishTransform()
+{
+    if (m_currentShape)
+        m_currentShape->updateRelativePoints();
+    m_isResizing = false;
+    m_isDragging = false;
+    m_isDraggingAnchor = false;
+    m_isResizingSide = false;
+    m_resizeSide = Shape::HandleNone;
+    m_activeVertex = -1;
+    if (m_propertiesDock->isVisible())
+        updatePropertiesPanel();
+}
+
+// Обновление курсора при наведении на хендлы
+void MainWindow::updateCursor(const QPointF &scenePos)
+{
+    Shape::Handle h = m_currentShape->hitTestHandle(scenePos);
+    switch (h) {
+    case Shape::HandleTopLeft:
+    case Shape::HandleBottomRight:
+        setCursor(Qt::SizeFDiagCursor);
+        break;
+    case Shape::HandleTopRight:
+    case Shape::HandleBottomLeft:
+        setCursor(Qt::SizeBDiagCursor);
+        break;
+    case Shape::HandleTop:
+    case Shape::HandleBottom:
+        setCursor(Qt::SizeVerCursor);
+        break;
+    case Shape::HandleLeft:
+    case Shape::HandleRight:
+        setCursor(Qt::SizeHorCursor);
+        break;
+    default:
+        unsetCursor();
+        break;
+    }
+}
+
+// Обработка операций перемещения/масштабирования в MouseMove
+void MainWindow::handleMoveOperations(QMouseEvent *me, const QPointF &scenePos)
+{
+    if (m_isResizing && m_currentShape && m_activeVertex >= 0) {
+        m_currentShape->moveVertex(m_activeVertex, scenePos);
+    } else if (m_isDraggingAnchor && m_currentShape) {
+        m_currentShape->moveAnchor(scenePos);
+        m_lastMousePos = scenePos;
+    } else if (m_isResizingSide && m_currentShape && m_resizeSide != Shape::HandleNone) {
+        bool keepAspect = me->modifiers() & Qt::ShiftModifier;
+        m_currentShape->scaleBySide(m_resizeSide, m_resizeStartPos, scenePos, keepAspect);
+    } else if (m_isDragging && m_currentShape) {
+        QPointF delta = scenePos - m_lastMousePos;
+        m_currentShape->moveBy(delta.x(), delta.y());
+        m_lastMousePos = scenePos;
+    }
+}
+
+// Обработка нажатия при рисовании ломаной
+void MainWindow::handlePolylinePress(const QPointF &scenePos)
+{
+    if (!m_tempPolyline) {
+        m_tempPolyline = new PolylineShape(scenePos);
+        m_scene->addItem(m_tempPolyline);
+    } else {
+        m_tempPolyline->addPoint(scenePos);
+        if (m_currentShape)
+            m_currentShape->setSelected(false);
+        m_currentShape = m_tempPolyline;
+        m_currentShape->setSelected(true);
+        m_propertiesDock->show();
+        updatePropertiesPanel();
+    }
+    if (m_tempLine) {
+        m_scene->removeItem(m_tempLine);
+        delete m_tempLine;
+        m_tempLine = nullptr;
+    }
+}
+
+// Обработка движения мыши при рисовании ломаной
+void MainWindow::handlePolylineMove(const QPointF &scenePos)
+{
+    QPointF last = m_tempPolyline->points().last();
+    if (!m_tempLine) {
+        m_tempLine = m_scene->addLine(QLineF(last, scenePos),
+                                      QPen(Qt::gray, 1, Qt::DashLine));
+    } else {
+        m_tempLine->setLine(QLineF(last, scenePos));
+    }
+}
+
+void MainWindow::contextMenuEvent(QContextMenuEvent *event)
+{
+    QPointF scenePos = m_view->mapToScene(event->pos());
+    QGraphicsItem *item = m_scene->itemAt(scenePos, m_view->transform());
+    Shape *clickedShape = dynamic_cast<Shape*>(item);
+    if (!clickedShape) return;
+
+    QMenu menu(this);
+    QAction *toFront = menu.addAction("На передний план");
+    QAction *toBack = menu.addAction("На задний план");
+    QAction *forward = menu.addAction("Вперед");
+    QAction *backward = menu.addAction("Назад");
+
+    connect(toFront, &QAction::triggered, this, &MainWindow::bringToFront);
+    connect(toBack, &QAction::triggered, this, &MainWindow::sendToBack);
+    connect(forward, &QAction::triggered, this, &MainWindow::bringForward);
+    connect(backward, &QAction::triggered, this, &MainWindow::sendBackward);
+
+    menu.exec(event->globalPos());
+}
+
+void MainWindow::bringToFront()
+{
+    if (!m_currentShape) return;
+    qreal maxZ = 0;
+    for (QGraphicsItem *item : m_scene->items()) {
+        if (item->zValue() > maxZ) maxZ = item->zValue();
+    }
+    m_currentShape->setZValue(maxZ + 1);
+}
+
+void MainWindow::sendToBack()
+{
+    if (!m_currentShape) return;
+    qreal minZ = 0;
+    for (QGraphicsItem *item : m_scene->items()) {
+        if (item->zValue() < minZ) minZ = item->zValue();
+    }
+    m_currentShape->setZValue(minZ - 1);
+}
+
+void MainWindow::bringForward()
+{
+    if (!m_currentShape) return;
+    qreal currentZ = m_currentShape->zValue();
+    qreal nextZ = currentZ + 1;
+    // Ищем фигуру с Z между currentZ и nextZ
+    qreal minGap = 1;
+    for (QGraphicsItem *item : m_scene->items()) {
+        qreal z = item->zValue();
+        if (z > currentZ && z - currentZ < minGap) {
+            minGap = z - currentZ;
+            nextZ = z;
+        }
+    }
+    if (nextZ > currentZ + 0.1) {
+        // Меняем Z местами с найденной фигурой
+        QGraphicsItem *other = nullptr;
+        for (QGraphicsItem *item : m_scene->items()) {
+            if (qAbs(item->zValue() - nextZ) < 0.001) {
+                other = item;
+                break;
+            }
+        }
+        if (other) {
+            other->setZValue(currentZ);
+        }
+    }
+    m_currentShape->setZValue(nextZ);
+}
+
+void MainWindow::sendBackward()
+{
+    if (!m_currentShape) return;
+    qreal currentZ = m_currentShape->zValue();
+    qreal prevZ = currentZ - 1;
+    qreal maxGap = -1;
+    for (QGraphicsItem *item : m_scene->items()) {
+        qreal z = item->zValue();
+        if (z < currentZ && z > prevZ) {
+            prevZ = z;
+            maxGap = currentZ - z;
+        }
+    }
+    if (prevZ < currentZ - 0.1) {
+        QGraphicsItem *other = nullptr;
+        for (QGraphicsItem *item : m_scene->items()) {
+            if (qAbs(item->zValue() - prevZ) < 0.001) {
+                other = item;
+                break;
+            }
+        }
+        if (other) {
+            other->setZValue(currentZ);
+        }
+    }
+    m_currentShape->setZValue(prevZ);
 }

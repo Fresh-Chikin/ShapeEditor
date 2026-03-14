@@ -33,6 +33,7 @@ protected:
     bool eventFilter(QObject *obj, QEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
     void mouseDoubleClickEvent(QMouseEvent *event) override;
+    void contextMenuEvent(QContextMenuEvent *event) override;
 
 private slots:
     
@@ -44,11 +45,29 @@ private slots:
     void mergeSelectedShapes();
     void addShapeToMenu(Shape *shape);
     void createRegularPolygon();
+    void bringToFront();
+void sendToBack();
+void bringForward();
+void sendBackward();
 
     void groupSelectedShapes();
     void ungroupSelectedShape();
 
 private:
+
+void startRubberBand(const QPoint &pos, Qt::KeyboardModifiers modifiers);
+void updateRubberBand(const QPoint &pos);
+void finishRubberBand(Qt::KeyboardModifiers modifiers);
+void handleGroupSelection(GroupShape *group, const QPointF &scenePos, Qt::KeyboardModifiers modifiers);
+void handleShapeSelection(Shape *shape, const QPointF &scenePos, Qt::KeyboardModifiers modifiers);
+void clearSelection();
+void updateCurrentFromSelection();
+void finishTransform();
+void updateCursor(const QPointF &scenePos);
+void handleMoveOperations(QMouseEvent *me, const QPointF &scenePos);
+void handlePolylinePress(const QPointF &scenePos);
+void handlePolylineMove(const QPointF &scenePos);
+
     void setupUi();
     void createToolBars();
     void createDockWindows();
@@ -56,6 +75,9 @@ private:
     void updatePropertyValues();
     void finishPolylineAndAskName(); // завершает рисование ломаной и запрашивает имя
     
+bool m_rubberBandActive;           // активен ли режим резинового выделения
+QPointF m_rubberBandStart;         // начальная точка прямоугольника
+QGraphicsRectItem *m_rubberBandRect; // сам прямоугольник
 
     QGraphicsScene *m_scene;
     QGraphicsView *m_view;

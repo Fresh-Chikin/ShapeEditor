@@ -1,5 +1,8 @@
 #include "groupshape.h"
 #include <QPainter>
+#include "groupshape.h"
+#include <QPainter>
+#include <QLineF>
 
 GroupShape::GroupShape(const QPointF &center, const QVector<Shape*> &children, const QString &name)
     : m_children(children), m_name(name)
@@ -95,4 +98,70 @@ Shape* GroupShape::clone(const QPointF &newCenter) const
     g->fill = fill;
     g->fillColor = fillColor;
     return g;
+}
+
+
+Shape::Handle GroupShape::hitTestHandle(const QPointF &point) const
+{
+    QRectF rect = boundingRect();
+    qreal handleSize = HANDLE_SIZE; // предположим, что HANDLE_SIZE определён в Shape
+
+    // Проверка углов
+    if (QRectF(rect.topLeft() - QPointF(handleSize/2, handleSize/2), QSizeF(handleSize, handleSize)).contains(point))
+        return HandleTopLeft;
+    if (QRectF(rect.topRight() - QPointF(handleSize/2, handleSize/2), QSizeF(handleSize, handleSize)).contains(point))
+        return HandleTopRight;
+    if (QRectF(rect.bottomRight() - QPointF(handleSize/2, handleSize/2), QSizeF(handleSize, handleSize)).contains(point))
+        return HandleBottomRight;
+    if (QRectF(rect.bottomLeft() - QPointF(handleSize/2, handleSize/2), QSizeF(handleSize, handleSize)).contains(point))
+        return HandleBottomLeft;
+
+    // Проверка сторон (можно добавить позже)
+    return HandleNone;
+}
+
+void GroupShape::scaleBySide(Handle side, const QPointF &from, const QPointF &to, bool keepProportion)
+{
+    QRectF rect = boundingRect();
+    QPointF center = rect.center();
+
+    qreal sx = 1.0, sy = 1.0;
+    switch (side) {
+    case HandleTopLeft:
+        sx = (rect.right() - to.x()) / rect.width();
+        sy = (rect.bottom() - to.y()) / rect.height();
+        break;
+    case HandleTopRight:
+        sx = (to.x() - rect.left()) / rect.width();
+        sy = (rect.bottom() - to.y()) / rect.height();
+        break;
+    case HandleBottomRight:
+        sx = (to.x() - rect.left()) / rect.width();
+        sy = (to.y() - rect.top()) / rect.height();
+        break;
+    case HandleBottomLeft:
+        sx = (rect.right() - to.x()) / rect.width();
+        sy = (to.y() - rect.top()) / rect.height();
+        break;
+    default:
+        return;
+    }
+
+    if (keepProportion) {
+        qreal f = qMin(sx, sy);
+        sx = f; sy = f;
+    }
+
+    prepareGeometryChange();
+    for (Shape *child : m_children) {
+        QPointF childCenter = child->boundingRect().center();
+        QPointF newPos = center + QPointF((childCenter.x() - center.x()) * sx,
+                                          (childCenter.y() - center.y()) * sy);
+        child->moveBy(newPos.x() - childCenter.x(), newPos.y() - childCenter.y());
+        // Если нужно также масштабировать сами дочерние фигуры, можно вызвать child->scaleBySide(...)
+        // но для простоты пока оставим только перемещение.
+    }
+    m_anchorPoint = center + QPointF((m_anchorPoint.x() - center.x()) * sx,
+                                     (m_anchorPoint.y() - center.y()) * sy);
+    update();
 }

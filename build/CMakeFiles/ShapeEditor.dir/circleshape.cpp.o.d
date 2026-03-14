@@ -288,7 +288,5 @@ CMakeFiles/ShapeEditor.dir/circleshape.cpp.o: \
  /usr/include/x86_64-linux-gnu/qt5/QtGui/qfontmetrics.h \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/QVector \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/qvector.h \
- /usr/include/x86_64-linux-gnu/qt5/QtGui/QPainterPath \
- /usr/include/x86_64-linux-gnu/qt5/QtGui/qpainterpath.h \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/QLineF \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/qline.h
