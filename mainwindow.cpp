@@ -650,11 +650,25 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
             // Завершение резинового выделения
             if (m_rubberBandActive) {
                 finishRubberBand(me->modifiers());
+                // Если точка привязки оказалась за пределами фигуры – перемещаем её в центр
+if (m_currentShape && !m_currentShape->hitTest(m_currentShape->anchorPoint())) {
+    QPointF center = m_currentShape->center();
+    m_currentShape->moveAnchor(center);
+    // Обновляем панель свойств ещё раз, чтобы отобразить новое положение якоря
+    updatePropertiesPanel();
+}
                 return true;
             }
             // Завершение операций перемещения/изменения
             if (m_isResizing || m_isDragging || m_isDraggingAnchor || m_isResizingSide) {
                 finishTransform();
+                // Если точка привязки оказалась за пределами фигуры – перемещаем её в центр
+if (m_currentShape && !m_currentShape->hitTest(m_currentShape->anchorPoint())) {
+    QPointF center = m_currentShape->center();
+    m_currentShape->moveAnchor(center);
+    // Обновляем панель свойств ещё раз, чтобы отобразить новое положение якоря
+    updatePropertiesPanel();
+}
                 return true;
             }
         }
@@ -1087,19 +1101,189 @@ void MainWindow::applyAnchorPoint()
         QMessageBox::warning(this, "Ошибка", "Точка привязки должна находиться внутри фигуры.");
     }
 }
+/*
+void MainWindow::deleteSelectedShape()
+{
+    if (!m_currentShape) return;
+
+    // Проверяем, находится ли фигура внутри группы
+    GroupShape *parentGroup = nullptr;
+    for (QGraphicsItem *item : m_scene->items()) {
+        GroupShape *group = dynamic_cast<GroupShape*>(item);
+        if (group && group->contains(m_currentShape)) {
+            parentGroup = group;
+            break;
+        }
+    }
+
+    if (parentGroup) {
+        // Фигура внутри группы – показываем диалог выбора
+        QMessageBox msgBox;
+        msgBox.setWindowTitle("Удаление");
+        msgBox.setText("Фигура находится в группе. Что сделать?");
+        QPushButton *removeFromGroupBtn = msgBox.addButton("Удалить из группы", QMessageBox::ActionRole);
+        QPushButton *deleteFromSceneBtn = msgBox.addButton("Удалить с холста", QMessageBox::ActionRole);
+        msgBox.addButton(QMessageBox::Cancel);
+
+        msgBox.exec();
+
+        if (msgBox.clickedButton() == removeFromGroupBtn) {
+    // Убираем фигуру из группы
+    qDebug() << "parentGroup:" << parentGroup << "m_currentShape:" << m_currentShape;
+    parentGroup->removeChild(m_currentShape);
+
+    // Важно: фигура могла быть удалена со сцены ранее, поэтому добавляем её обратно
+    m_scene->addItem(m_currentShape);
+
+    // Обновляем прототип группы в меню (после изменения состава)
+    QString groupName = parentGroup->getName();
+    if (m_shapeCreators.contains(groupName)) {
+        Shape *newPrototype = parentGroup->clone(parentGroup->anchorPoint());
+        m_shapeCreators[groupName] = [newPrototype](const QPointF &c) {
+            return newPrototype->clone(c);
+        };
+    }
+
+    // Снимаем выделение со всех объектов
+    clearSelection();
+
+    // Выделяем только эту фигуру
+    m_selectedShapes.append(m_currentShape);
+    m_currentShape->setSelected(true);
+
+    m_propertiesDock->show();
+    updatePropertiesPanel();
+    return;
+}
+        else if (msgBox.clickedButton() == deleteFromSceneBtn) {
+            // Удаляем фигуру с холста и из группы
+            if (parentGroup) {
+                parentGroup->removeChild(m_currentShape);
+            }
+            // Убираем фигуру из выделения
+            m_selectedShapes.removeOne(m_currentShape);
+            m_scene->removeItem(m_currentShape);
+            delete m_currentShape;
+            m_currentShape = nullptr;
+
+            // Сбрасываем выделение
+            clearSelection();
+
+            // Выделяем группу
+            if (parentGroup) {
+                m_selectedShapes.append(parentGroup);
+                parentGroup->setSelected(true);
+                m_currentShape = parentGroup;
+                m_propertiesDock->show();
+                updatePropertiesPanel();
+            } else {
+                m_propertiesDock->hide();
+            }
+            return;
+        }
+        else {
+            // Отмена
+            return;
+        }
+    }
+
+    // Обычное удаление (фигура не в группе)
+    m_scene->removeItem(m_currentShape);
+    delete m_currentShape;
+    m_currentShape = nullptr;
+    m_selectedShapes.clear();
+    m_propertiesDock->hide();
+}
+*/
 
 void MainWindow::deleteSelectedShape()
 {
-    if (m_currentShape)
-    {
-        m_scene->removeItem(m_currentShape);
-        delete m_currentShape;
-        m_currentShape = nullptr;
-        m_selectedShapes.clear();
-        m_propertiesDock->hide();
-    }
-}
+    if (!m_currentShape) return;
 
+    // Проверяем, находится ли фигура внутри группы
+    GroupShape *parentGroup = nullptr;
+    for (QGraphicsItem *item : m_scene->items()) {
+        GroupShape *group = dynamic_cast<GroupShape*>(item);
+        if (group && group->contains(m_currentShape)) {
+            parentGroup = group;
+            break;
+        }
+    }
+
+    if (parentGroup) {
+        // Фигура внутри группы – показываем диалог выбора
+        QMessageBox msgBox;
+        msgBox.setWindowTitle("Удаление");
+        msgBox.setText("Фигура находится в группе. Что сделать?");
+        QPushButton *removeFromGroupBtn = msgBox.addButton("Удалить из группы", QMessageBox::ActionRole);
+        QPushButton *deleteFromSceneBtn = msgBox.addButton("Удалить с холста", QMessageBox::ActionRole);
+        msgBox.addButton(QMessageBox::Cancel);
+
+        msgBox.exec();
+
+        if (msgBox.clickedButton() == removeFromGroupBtn) {
+            // Убираем фигуру из группы, но оставляем на сцене
+            parentGroup->removeChild(m_currentShape);
+
+            // Возвращаем фигуру на сцену как самостоятельный объект
+            m_scene->addItem(m_currentShape);
+
+            // Обновляем прототип группы в меню, если она там есть
+            QString groupName = parentGroup->getName();
+            if (m_shapeCreators.contains(groupName)) {
+                Shape *newPrototype = parentGroup->clone(parentGroup->anchorPoint());
+                m_shapeCreators[groupName] = [newPrototype](const QPointF &c) {
+                    return newPrototype->clone(c);
+                };
+            }
+
+            // Сбрасываем выделение со всех объектов
+            clearSelection();
+
+            // Выделяем только эту фигуру
+            m_selectedShapes.append(m_currentShape);
+            m_currentShape->setSelected(true);
+            m_propertiesDock->show();
+            updatePropertiesPanel();
+            return;
+        }
+        else if (msgBox.clickedButton() == deleteFromSceneBtn) {
+            // Удаляем фигуру с холста и из группы
+            parentGroup->removeChild(m_currentShape);
+            m_scene->removeItem(m_currentShape);
+            delete m_currentShape;
+            m_currentShape = nullptr;
+
+            
+
+            // Сбрасываем выделение
+            clearSelection();
+
+            // Выделяем группу
+            if (parentGroup) {
+                m_selectedShapes.append(parentGroup);
+                parentGroup->setSelected(true);
+                m_currentShape = parentGroup;
+                m_propertiesDock->show();
+                updatePropertiesPanel();
+            } else {
+                m_propertiesDock->hide();
+            }
+            return;
+        }
+        else {
+            // Отмена
+            return;
+        }
+    }
+
+    // Обычное удаление (фигура не в группе)
+    m_scene->removeItem(m_currentShape);
+    delete m_currentShape;
+    m_currentShape = nullptr;
+    m_selectedShapes.clear();
+    m_propertiesDock->hide();
+}
 void MainWindow::addShapeToMenu(Shape *shape)
 {
     QString name;
@@ -1108,14 +1292,17 @@ void MainWindow::addShapeToMenu(Shape *shape)
     else if (GroupShape *gs = dynamic_cast<GroupShape*>(shape))
         name = gs->getName();
     else
-        return; // другие типы не добавляем
+        return;
+
+    // Создаём клон для сохранения в меню (прототип)
+    Shape *prototype = shape->clone(shape->anchorPoint());
 
     QAction *action = m_shapeMenu->addAction(name);
     connect(action, &QAction::triggered, this, &MainWindow::createShapeFromMenu);
 
-    // Сохраняем фабрику, использующую clone
-    m_shapeCreators[name] = [shape](const QPointF &c) -> Shape* {
-        return shape->clone(c);
+    // Сохраняем прототип в фабрику
+    m_shapeCreators[name] = [prototype](const QPointF &c) -> Shape* {
+        return prototype->clone(c);
     };
 }
 
@@ -1211,6 +1398,101 @@ void MainWindow::ungroupSelectedShape()
 }
 
 void MainWindow::groupSelectedShapes()
+{
+    if (m_selectedShapes.size() < 2) {
+        QMessageBox::warning(this, "Группировка", "Выделите как минимум две фигуры.");
+        return;
+    }
+
+    // Проверяем, есть ли среди выделенных группа
+    GroupShape *existingGroup = nullptr;
+    QVector<Shape*> otherShapes;
+    for (Shape *shape : m_selectedShapes) {
+        GroupShape *g = dynamic_cast<GroupShape*>(shape);
+        if (g) {
+            existingGroup = g;
+        } else {
+            otherShapes.append(shape);
+        }
+    }
+
+    if (existingGroup && !otherShapes.isEmpty()) {
+        // Есть группа и другие фигуры – предлагаем добавить в группу или создать новую
+        QMessageBox msgBox;
+        msgBox.setWindowTitle("Группировка");
+        msgBox.setText("Выделены группа и другие фигуры. Что сделать?");
+        QPushButton *addBtn = msgBox.addButton("Добавить в группу", QMessageBox::ActionRole);
+        QPushButton *newGroupBtn = msgBox.addButton("Создать новую группу", QMessageBox::ActionRole);
+        QPushButton *cancelBtn = msgBox.addButton(QMessageBox::Cancel);
+
+        msgBox.exec();
+
+        if (msgBox.clickedButton() == addBtn) {
+            // Добавляем фигуры в существующую группу
+            for (Shape *shape : otherShapes) {
+                existingGroup->addChild(shape);
+                m_scene->removeItem(shape); // убираем со сцены как отдельные объекты
+            }
+            // Обновляем прототип группы в меню (фабрику)
+            QString name = existingGroup->getName();
+            if (m_shapeCreators.contains(name)) {
+                // Создаём новый прототип (клон обновлённой группы) и заменяем им старый
+                Shape *newPrototype = existingGroup->clone(existingGroup->anchorPoint());
+                m_shapeCreators[name] = [newPrototype](const QPointF &c) -> Shape* {
+                    return newPrototype->clone(c);
+                };
+            }
+            // Выделяем обновлённую группу
+            clearSelection();
+            m_selectedShapes.append(existingGroup);
+            existingGroup->setSelected(true);
+            m_currentShape = existingGroup;
+            m_propertiesDock->show();
+            updatePropertiesPanel();
+            return;
+        } else if (msgBox.clickedButton() == newGroupBtn) {
+            // Создаём новую группу (существующая логика)
+            createNewGroupFromSelected();
+            return;
+        } else {
+            return;
+        }
+    }
+
+    // Иначе создаём новую группу из всех выделенных
+    createNewGroupFromSelected();
+}
+
+void MainWindow::createNewGroupFromSelected()
+{
+    if (m_selectedShapes.size() < 2) return;
+
+    QPointF center(0,0);
+    for (Shape *shape : m_selectedShapes)
+        center += shape->boundingRect().center();
+    center /= m_selectedShapes.size();
+
+    QString name = QInputDialog::getText(this, "Имя группы", "Введите название новой группы:");
+    if (name.isEmpty()) return;
+
+    QVector<Shape*> selected = m_selectedShapes;
+    for (Shape *shape : selected)
+        m_scene->removeItem(shape);
+
+    GroupShape *group = new GroupShape(center, selected, name);
+    m_scene->addItem(group);
+
+    clearSelection();
+    m_selectedShapes.append(group);
+    group->setSelected(true);
+    m_currentShape = group;
+    m_propertiesDock->show();
+    updatePropertiesPanel();
+
+    addShapeToMenu(group);
+}
+
+void MainWindow::createGroupFromSelection()
 {
     if (m_selectedShapes.size() < 2) {
         QMessageBox::warning(this, "Группировка", "Выделите как минимум две фигуры (с Shift).");
@@ -1421,7 +1703,7 @@ void MainWindow::handleShapeSelection(Shape *shape, const QPointF &scenePos, Qt:
 }
 
 // Очистка выделения
-void MainWindow::clearSelection()
+/*void MainWindow::clearSelection()
 {
     for (Shape *s : m_selectedShapes)
         s->setSelected(false);
@@ -1430,8 +1712,13 @@ void MainWindow::clearSelection()
         m_currentShape->setSelected(false);
         m_currentShape = nullptr;
     }
+}*/
+void MainWindow::clearSelection()
+{
+    for (Shape *s : m_selectedShapes)
+        s->setSelected(false);
+    m_selectedShapes.clear();
 }
-
 // Обновить m_currentShape на основе m_selectedShapes
 void MainWindow::updateCurrentFromSelection()
 {
@@ -1639,4 +1926,17 @@ void MainWindow::sendBackward()
         }
     }
     m_currentShape->setZValue(prevZ);
+}
+
+
+
+GroupShape* MainWindow::findParentGroup(Shape *shape) const
+{
+    QList<QGraphicsItem*> allItems = m_scene->items();
+    for (QGraphicsItem *item : allItems) {
+        GroupShape *group = dynamic_cast<GroupShape*>(item);
+        if (group && group->contains(shape))
+            return group;
+    }
+    return nullptr;
 }

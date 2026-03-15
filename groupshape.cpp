@@ -165,3 +165,51 @@ void GroupShape::scaleBySide(Handle side, const QPointF &from, const QPointF &to
                                      (m_anchorPoint.y() - center.y()) * sy);
     update();
 }
+
+void GroupShape::addShape(Shape *shape)
+{
+    if (m_children.contains(shape)) return;
+    prepareGeometryChange();
+    m_children.append(shape);
+    // Предполагается, что фигура уже удалена со сцены до вызова этого метода
+    update();
+}
+
+void GroupShape::removeShape(Shape *shape)
+{
+    int idx = m_children.indexOf(shape);
+    if (idx == -1) return;
+    prepareGeometryChange();
+    m_children.remove(idx);
+    update();
+}
+
+void GroupShape::addChild(Shape *shape)
+{
+    if (!shape || m_children.contains(shape)) return;
+    prepareGeometryChange();
+    m_children.append(shape);
+    updateAnchorAfterCompositionChange();
+    update();
+}
+
+void GroupShape::removeChild(Shape *shape)
+{
+    int index = m_children.indexOf(shape);
+    if (index == -1) return;
+    prepareGeometryChange();
+    m_children.remove(index);
+    updateAnchorAfterCompositionChange();
+    update();
+}
+
+
+
+void GroupShape::updateAnchorAfterCompositionChange()
+{
+    QRectF rect = boundingRect();
+    if (!rect.contains(m_anchorPoint)) {
+        m_anchorPoint = rect.center();
+        // Обновление относительных точек не требуется, т.к. дети не зависят от якоря группы
+    }
+}

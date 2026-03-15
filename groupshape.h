@@ -11,6 +11,10 @@ public:
     GroupShape(const QPointF &center, const QVector<Shape*> &children, const QString &name);
     ~GroupShape();
 
+void addShape(Shape *shape); // добавляет фигуру в группу (фигура удаляется со сцены)
+void removeShape(Shape *shape); // удаляет фигуру из группы (фигура возвращается на сцену)
+bool contains(Shape *shape) const { return m_children.contains(shape); }
+
     void draw(QPainter *painter) override;
     int sideCount() const override { return 0; }
     QRectF boundingRect() const override;
@@ -29,6 +33,10 @@ public:
     QString getName() const { return m_name; }
     const QVector<Shape*>& children() const { return m_children; }
     QVector<Shape*> takeChildren(); // забирает детей, очищая список
+
+void removeChild(Shape *shape);
+void addChild(Shape *shape);
+void updateAnchorAfterCompositionChange();
 
    Handle hitTestHandle(const QPointF &point) const override;
 void scaleBySide(Handle side, const QPointF &from, const QPointF &to, bool keepProportion) override;

@@ -51,10 +51,16 @@ void bringForward();
 void sendBackward();
 
     void groupSelectedShapes();
+    void createGroupFromSelection();
     void ungroupSelectedShape();
+    void createNewGroupFromSelected();
+
+    
 
 private:
 
+QMap<QString, QAction*> m_menuActions;
+GroupShape* findParentGroup(Shape *shape) const;
 void startRubberBand(const QPoint &pos, Qt::KeyboardModifiers modifiers);
 void updateRubberBand(const QPoint &pos);
 void finishRubberBand(Qt::KeyboardModifiers modifiers);
