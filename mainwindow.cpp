@@ -1171,7 +1171,7 @@ void MainWindow::updatePropertiesPanel()
         circleLayout->addRow("Длина окр.:", circumSpin);
 
         circleWidthSpin = new QSpinBox;
-        circleWidthSpin->setRange(1, 30);
+        circleWidthSpin->setRange(1, 100);
         circleWidthSpin->setValue(circle->edgeWidths[0]);
         circleLayout->addRow("Толщина:", circleWidthSpin);
 
@@ -1214,7 +1214,7 @@ void MainWindow::updatePropertiesPanel()
 
             // Толщина
             QSpinBox *widthSpin = new QSpinBox;
-            widthSpin->setRange(1, 30);
+            widthSpin->setRange(1, 100);
             widthSpin->setValue(m_currentShape->edgeWidths[i]);
             sideLayout->addRow("Толщина:", widthSpin);
 

@@ -116,7 +116,7 @@ PolygonShape::PolygonShape(const QPointF &center, const QVector<QPointF> &vertic
     fillColor = Qt::white;
 }
 
-
+/*
 void PolygonShape::draw(QPainter *painter)
 {
     int n = m_points.size();
@@ -205,6 +205,7 @@ void PolygonShape::draw(QPainter *painter)
         painter->drawPolygon(poly);
     }
 }
+*/
 void PolygonShape::scaleBySide(Handle side, const QPointF &from, const QPointF &to, bool keepProportion)
 {
     Q_UNUSED(from); // начальная точка не используется в текущей реализации
@@ -273,39 +274,6 @@ QRectF PolygonShape::boundingRect() const
 }
 */
 
-QRectF PolygonShape::boundingRect() const
-{
-    if (m_points.isEmpty())
-        return QRectF();
-
-    // Создаём путь по вершинам
-    QPainterPath path;
-    path.addPolygon(QPolygonF(m_points));
-    path.closeSubpath(); // для замкнутой фигуры
-
-    // Определяем максимальную толщину среди всех сторон
-    qreal maxWidth = 0;
-    for (int w : edgeWidths) {
-        if (w > maxWidth)
-            maxWidth = w;
-            if ( maxWidth == 2)
-            maxWidth = 10;
-    }
-
-    // Используем QPainterPathStroker для получения контура с учётом пера
-    QPainterPathStroker stroker;
-    stroker.setWidth(maxWidth);
-    stroker.setJoinStyle(Qt::MiterJoin);   // важно для острых углов
-    stroker.setCapStyle(Qt::FlatCap);
-
-    QPainterPath outline = stroker.createStroke(path);
-    QRectF rect = outline.boundingRect();
-
-    // Небольшой запас для сглаживания (0.5 пикселя)
-    rect.adjust(-3, -3, 3, 3);
-
-    return rect;
-}
 
 Shape* PolygonShape::clone(const QPointF &newCenter) const
 {
@@ -324,4 +292,95 @@ void PolygonShape::setEdgeWidth(int index, int width)
     prepareGeometryChange();  // Уведомляем сцену об изменении геометрии
     edgeWidths[index] = width;
     update();
+}
+
+
+//////////////////////////////////////
+
+QRectF PolygonShape::boundingRect() const
+{
+    if (m_points.isEmpty()) return QRectF();
+
+    qreal minX = m_points[0].x();
+    qreal minY = m_points[0].y();
+    qreal maxX = minX;
+    qreal maxY = minY;
+
+    for (const QPointF &p : m_points) {
+        if (p.x() < minX) minX = p.x();
+        if (p.x() > maxX) maxX = p.x();
+        if (p.y() < minY) minY = p.y();
+        if (p.y() > maxY) maxY = p.y();
+    }
+
+    const qreal extra = 9; // минимальный запас на сглаживание
+    return QRectF(minX - extra, minY - extra,
+                  maxX - minX + 2 * extra,
+                  maxY - minY + 2 * extra);
+}
+
+void PolygonShape::draw(QPainter *painter)
+{
+    int n = m_points.size();
+    if (n < 2) return;
+
+    // Заливка всей фигуры (если включена)
+    if (fill) {
+        QPainterPath path;
+        path.addPolygon(QPolygonF(m_points));
+        painter->fillPath(path, QBrush(fillColor));
+    }
+
+    // Вычисляем внутренние точки для каждой вершины
+    QVector<QPointF> innerPoints(n);
+
+    for (int i = 0; i < n; ++i) {
+        int prev = (i - 1 + n) % n;
+        int next = (i + 1) % n;
+
+        QPointF A = m_points[i];
+        QPointF B = m_points[prev]; // предыдущая вершина
+        QPointF C = m_points[next]; // следующая вершина
+
+        // Направления сторон (от начала к концу)
+        QPointF dirPrev = A - B;
+        QPointF dirCurr = C - A;
+
+        qreal lenPrev = std::sqrt(dirPrev.x()*dirPrev.x() + dirPrev.y()*dirPrev.y());
+        qreal lenCurr = std::sqrt(dirCurr.x()*dirCurr.x() + dirCurr.y()*dirCurr.y());
+
+        if (lenPrev > 0) dirPrev /= lenPrev;
+        if (lenCurr > 0) dirCurr /= lenCurr;
+
+        // Левая нормаль (поворот на +90°), направленная внутрь при обходе против часовой стрелки
+        QPointF normPrev(-dirPrev.y(), dirPrev.x());  // левая нормаль
+        QPointF normCurr(-dirCurr.y(), dirCurr.x());
+
+        qreal halfPrev = edgeWidths[prev] / 2.0;
+        qreal halfCurr = edgeWidths[i] / 2.0;
+
+        // Точки, смещённые внутрь вдоль нормалей
+        QPointF innerPrev = A + normPrev * halfPrev;
+        QPointF innerCurr = A + normCurr * halfCurr;
+
+        // Находим пересечение линий, идущих через эти точки вдоль направлений сторон
+        QPointF intersect;
+        if (intersectLines(innerPrev, dirPrev, innerCurr, dirCurr, intersect)) {
+            innerPoints[i] = intersect;
+        } else {
+            // Если стороны параллельны (редкий случай) – берём среднее
+            innerPoints[i] = (innerPrev + innerCurr) / 2.0;
+        }
+    }
+
+    // Рисуем каждую сторону как четырёхугольник
+    for (int i = 0; i < n; ++i) {
+        int next = (i + 1) % n;
+        QPolygonF quad;
+        quad << m_points[i] << m_points[next] << innerPoints[next] << innerPoints[i];
+
+        painter->setBrush(QBrush(edgeColors[i]));
+        painter->setPen(Qt::NoPen);
+        painter->drawPolygon(quad);
+    }
 }
