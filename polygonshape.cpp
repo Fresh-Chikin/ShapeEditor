@@ -243,7 +243,69 @@ void PolygonShape::scaleBySide(Handle side, const QPointF &from, const QPointF &
     updateRelativePoints();
     update();
 }
+/*
+QRectF PolygonShape::boundingRect() const
+{
+    if (m_points.isEmpty()) return QRectF();
 
+    qreal minX = m_points[0].x();
+    qreal minY = m_points[0].y();
+    qreal maxX = minX;
+    qreal maxY = minY;
+
+    for (const QPointF &p : m_points) {
+        if (p.x() < minX) minX = p.x();
+        if (p.x() > maxX) maxX = p.x();
+        if (p.y() < minY) minY = p.y();
+        if (p.y() > maxY) maxY = p.y();
+    }
+
+    // максимальная толщина среди всех сторон
+    qreal maxPenWidth = 17;
+    for (int w : edgeWidths) {
+        if (w > maxPenWidth) maxPenWidth = w;
+    }
+    qreal extra = maxPenWidth / 2.0 + 0.5; // запас на сглаживание
+
+    return QRectF(minX - extra, minY - extra,
+                  maxX - minX + 2 * extra,
+                  maxY - minY + 2 * extra);
+}
+*/
+
+QRectF PolygonShape::boundingRect() const
+{
+    if (m_points.isEmpty())
+        return QRectF();
+
+    // Создаём путь по вершинам
+    QPainterPath path;
+    path.addPolygon(QPolygonF(m_points));
+    path.closeSubpath(); // для замкнутой фигуры
+
+    // Определяем максимальную толщину среди всех сторон
+    qreal maxWidth = 0;
+    for (int w : edgeWidths) {
+        if (w > maxWidth)
+            maxWidth = w;
+            if ( maxWidth == 2)
+            maxWidth = 10;
+    }
+
+    // Используем QPainterPathStroker для получения контура с учётом пера
+    QPainterPathStroker stroker;
+    stroker.setWidth(maxWidth);
+    stroker.setJoinStyle(Qt::MiterJoin);   // важно для острых углов
+    stroker.setCapStyle(Qt::FlatCap);
+
+    QPainterPath outline = stroker.createStroke(path);
+    QRectF rect = outline.boundingRect();
+
+    // Небольшой запас для сглаживания (0.5 пикселя)
+    rect.adjust(-3, -3, 3, 3);
+
+    return rect;
+}
 
 Shape* PolygonShape::clone(const QPointF &newCenter) const
 {
@@ -253,4 +315,13 @@ Shape* PolygonShape::clone(const QPointF &newCenter) const
     p->fill = fill;                      // копируем заливку
     p->fillColor = fillColor;            // копируем цвет заливки
     return p;
+}
+
+void PolygonShape::setEdgeWidth(int index, int width)
+{
+    if (index < 0 || index >= edgeWidths.size()) return;
+    if (edgeWidths[index] == width) return;
+    prepareGeometryChange();  // Уведомляем сцену об изменении геометрии
+    edgeWidths[index] = width;
+    update();
 }

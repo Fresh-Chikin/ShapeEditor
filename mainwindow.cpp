@@ -107,7 +107,6 @@ MainWindow::MainWindow(QWidget *parent)
         m_propertiesPanel->setAutoFillBackground(true);
     }
 
-    showFullScreen();
 
     // m_scene->setSceneRect(0, 0, 800, 600);
     m_view->setRenderHint(QPainter::Antialiasing);
@@ -119,6 +118,11 @@ MainWindow::MainWindow(QWidget *parent)
     
 
     m_view->setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
+    // Убираем заголовок и рамки окна
+setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
+
+
+    showFullScreen();
 }
 
 MainWindow::~MainWindow() {}
@@ -851,7 +855,7 @@ void MainWindow::showProperties()
             updatePropertiesPanel();
     }
 }
-
+/*
 void MainWindow::updatePropertiesPanel()
 {
     if (!m_currentShape || !m_propertiesPanel)
@@ -988,6 +992,7 @@ connect(widthSpin, QOverload<int>::of(&QSpinBox::valueChanged), [circle](int val
         }
         else
         {
+            
             // Для остальных фигур (многоугольников)
             // Толщина
             QSpinBox *widthSpin = new QSpinBox;
@@ -1055,12 +1060,299 @@ connect(widthSpin, QOverload<int>::of(&QSpinBox::valueChanged), [circle](int val
             coordLabel->setMinimumWidth(200);
             coordLabel->setAlignment(Qt::AlignLeft | Qt::AlignTop);
             sideLayout->addRow("Вершины:", coordLabel);
+
+            updateGeometry();
         }
 
         sideBox->setLayout(sideLayout);
         mainLayout->addWidget(sideBox);
     }
     mainLayout->addStretch();
+}
+*/
+
+void MainWindow::updatePropertiesPanel()
+{
+    if (!m_currentShape || !m_propertiesPanel) return;
+
+    // Полностью удаляем все старые виджеты
+    qDeleteAll(m_propertiesPanel->children());
+
+    QVBoxLayout *mainLayout = new QVBoxLayout(m_propertiesPanel);
+    m_propertiesPanel->setLayout(mainLayout);
+
+    // -------------------- Точка привязки --------------------
+    QGroupBox *anchorBox = new QGroupBox("Точка привязки");
+    QVBoxLayout *anchorLayout = new QVBoxLayout;
+
+    QLabel *anchorCoordsLabel = new QLabel(QString("Текущая: X=%1  Y=%2")
+        .arg(m_currentShape->anchorPoint().x(), 0, 'f', 0)
+        .arg(m_currentShape->anchorPoint().y(), 0, 'f', 0));
+    anchorLayout->addWidget(anchorCoordsLabel);
+
+    QPointF center = m_currentShape->center();
+    QLabel *centerCoordsLabel = new QLabel(QString("Центр: X=%1  Y=%2")
+        .arg(center.x(), 0, 'f', 0)
+        .arg(center.y(), 0, 'f', 0));
+    anchorLayout->addWidget(centerCoordsLabel);
+
+    QHBoxLayout *spinLayout = new QHBoxLayout;
+    QSpinBox *anchorXSpin = new QSpinBox;
+    QSpinBox *anchorYSpin = new QSpinBox;
+    anchorXSpin->setRange(-10000, 10000);
+    anchorYSpin->setRange(-10000, 10000);
+    anchorXSpin->setValue(m_currentShape->anchorPoint().x());
+    anchorYSpin->setValue(m_currentShape->anchorPoint().y());
+    spinLayout->addWidget(new QLabel("X:"));
+    spinLayout->addWidget(anchorXSpin);
+    spinLayout->addWidget(new QLabel("Y:"));
+    spinLayout->addWidget(anchorYSpin);
+    anchorLayout->addLayout(spinLayout);
+
+    anchorBox->setLayout(anchorLayout);
+    mainLayout->addWidget(anchorBox);
+
+    // -------------------- Заливка --------------------
+    QGroupBox *fillBox = new QGroupBox("Заливка");
+    QVBoxLayout *fillLayout = new QVBoxLayout;
+
+    QCheckBox *fillCheck = new QCheckBox("Включить заливку");
+    fillCheck->setChecked(m_currentShape->fill);
+    fillLayout->addWidget(fillCheck);
+
+    QHBoxLayout *colorLayout = new QHBoxLayout;
+    colorLayout->addWidget(new QLabel("Цвет:"));
+    QPushButton *fillColorBtn = new QPushButton;
+    fillColorBtn->setFixedSize(60, 25);
+    fillColorBtn->setStyleSheet(QString("background-color: %1").arg(m_currentShape->fillColor.name()));
+    QObject::connect(fillColorBtn, &QPushButton::clicked, [fillColorBtn]() {
+        QColor c = QColorDialog::getColor(fillColorBtn->palette().color(QPalette::Button), nullptr, "Цвет заливки");
+        if (c.isValid()) {
+            fillColorBtn->setStyleSheet(QString("background-color: %1").arg(c.name()));
+        }
+    });
+    colorLayout->addWidget(fillColorBtn);
+    colorLayout->addStretch();
+    fillLayout->addLayout(colorLayout);
+
+    fillBox->setLayout(fillLayout);
+    mainLayout->addWidget(fillBox);
+
+    // -------------------- Определяем тип фигуры и создаём соответствующие поля --------------------
+    CircleShape *circle = dynamic_cast<CircleShape*>(m_currentShape);
+    struct SideWidgets {
+        int index;
+        QSpinBox *widthSpin;
+        QPushButton *colorBtn;
+        QDoubleSpinBox *lengthSpin;
+        QDoubleSpinBox *angleSpin;
+    };
+    QVector<SideWidgets> sideWidgets;
+
+    // Переменные для круга
+    QDoubleSpinBox *radiusSpin = nullptr;
+    QSpinBox *circleWidthSpin = nullptr;
+    QPushButton *circleColorBtn = nullptr;
+
+    if (circle) {
+        // -------------------- Круг --------------------
+        QGroupBox *circleBox = new QGroupBox("Параметры круга");
+        QFormLayout *circleLayout = new QFormLayout;
+
+        radiusSpin = new QDoubleSpinBox;
+        radiusSpin->setRange(1, 10000);
+        radiusSpin->setValue(circle->radius());
+        circleLayout->addRow("Радиус:", radiusSpin);
+
+        QDoubleSpinBox *circumSpin = new QDoubleSpinBox;
+        circumSpin->setRange(1, 10000);
+        circumSpin->setValue(2 * M_PI * circle->radius());
+        circumSpin->setReadOnly(true);
+        circleLayout->addRow("Длина окр.:", circumSpin);
+
+        circleWidthSpin = new QSpinBox;
+        circleWidthSpin->setRange(1, 30);
+        circleWidthSpin->setValue(circle->edgeWidths[0]);
+        circleLayout->addRow("Толщина:", circleWidthSpin);
+
+        circleColorBtn = new QPushButton;
+        circleColorBtn->setFixedSize(60, 25);
+        circleColorBtn->setStyleSheet(QString("background-color: %1").arg(circle->edgeColors[0].name()));
+        QObject::connect(circleColorBtn, &QPushButton::clicked, [circleColorBtn]() {
+            QColor c = QColorDialog::getColor(circleColorBtn->palette().color(QPalette::Button), nullptr, "Цвет линии");
+            if (c.isValid()) {
+                circleColorBtn->setStyleSheet(QString("background-color: %1").arg(c.name()));
+            }
+        });
+        circleLayout->addRow("Цвет:", circleColorBtn);
+
+        // Координаты центра (информация)
+        QPointF center = circle->anchorPoint() + circle->centerOffset();
+        QLabel *centerLabel = new QLabel(QString("Центр: (%1, %2)")
+                                             .arg(center.x(), 0, 'f', 0)
+                                             .arg(center.y(), 0, 'f', 0));
+        circleLayout->addRow("Позиция:", centerLabel);
+
+        circleBox->setLayout(circleLayout);
+        mainLayout->addWidget(circleBox);
+    }
+    else {
+        // -------------------- Многоугольник --------------------
+        int sides = m_currentShape->sideCount();
+        // Сохраняем текущие значения для последующего сравнения
+        QVector<qreal> oldLengths(sides);
+        QVector<qreal> oldAngles(sides);
+        for (int i = 0; i < sides; ++i) {
+            oldLengths[i] = m_currentShape->sideLength(i);
+            int n = m_currentShape->sideCount();
+            oldAngles[i] = m_currentShape->vertexAngle((i + 1) % n);
+        }
+
+        for (int i = 0; i < sides; ++i) {
+            QGroupBox *sideBox = new QGroupBox(QString("Сторона %1").arg(i + 1));
+            QFormLayout *sideLayout = new QFormLayout;
+
+            // Толщина
+            QSpinBox *widthSpin = new QSpinBox;
+            widthSpin->setRange(1, 30);
+            widthSpin->setValue(m_currentShape->edgeWidths[i]);
+            sideLayout->addRow("Толщина:", widthSpin);
+
+            // Цвет
+            QPushButton *colorBtn = new QPushButton;
+            colorBtn->setFixedSize(60, 25);
+            colorBtn->setStyleSheet(QString("background-color: %1").arg(m_currentShape->edgeColors[i].name()));
+            QObject::connect(colorBtn, &QPushButton::clicked, [colorBtn]() {
+                QColor c = QColorDialog::getColor(colorBtn->palette().color(QPalette::Button), nullptr, "Цвет стороны");
+                if (c.isValid()) {
+                    colorBtn->setStyleSheet(QString("background-color: %1").arg(c.name()));
+                }
+            });
+            sideLayout->addRow("Цвет:", colorBtn);
+
+            // Длина
+            QDoubleSpinBox *lengthSpin = new QDoubleSpinBox;
+            lengthSpin->setRange(1, 10000);
+            lengthSpin->setValue(oldLengths[i]);
+            sideLayout->addRow("Длина:", lengthSpin);
+
+            // Угол при следующей вершине
+            int n = m_currentShape->sideCount();
+            QDoubleSpinBox *angleSpin = new QDoubleSpinBox;
+            angleSpin->setRange(0, 360);
+            angleSpin->setValue(oldAngles[i]);
+            sideLayout->addRow("Угол при вершине:", angleSpin);
+
+            // Координаты вершин (информация)
+            int next = (i + 1) % sides;
+            QString coordStr = QString("V%1: (%2, %3)   V%4: (%5, %6)")
+                                   .arg(i + 1)
+                                   .arg(m_currentShape->points()[i].x(), 0, 'f', 0)
+                                   .arg(m_currentShape->points()[i].y(), 0, 'f', 0)
+                                   .arg(next + 1)
+                                   .arg(m_currentShape->points()[next].x(), 0, 'f', 0)
+                                   .arg(m_currentShape->points()[next].y(), 0, 'f', 0);
+            QLabel *coordLabel = new QLabel(coordStr);
+            coordLabel->setWordWrap(true);
+            coordLabel->setMinimumWidth(200);
+            coordLabel->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+            sideLayout->addRow("Вершины:", coordLabel);
+
+            sideBox->setLayout(sideLayout);
+            mainLayout->addWidget(sideBox);
+
+            sideWidgets.append({i, widthSpin, colorBtn, lengthSpin, angleSpin});
+        }
+    }
+
+    // -------------------- Кнопка "Применить" --------------------
+QPushButton *applyBtn = new QPushButton("Применить");
+applyBtn->setStyleSheet("QPushButton { background-color: lightgreen; font-weight: bold; }");
+QObject::connect(applyBtn, &QPushButton::clicked,
+    [this, circle, radiusSpin, circleWidthSpin, circleColorBtn,
+     anchorXSpin, anchorYSpin, fillCheck, fillColorBtn,
+     sideWidgets]()
+{
+    if (!m_currentShape) return;
+
+    // ---- Применить точку привязки (только если изменилась) ----
+    QPointF newAnchor(anchorXSpin->value(), anchorYSpin->value());
+    if (newAnchor != m_currentShape->anchorPoint()) {
+        if (m_currentShape->hitTest(newAnchor)) {
+            m_currentShape->moveAnchor(newAnchor);
+        } else {
+            QMessageBox::warning(this, "Ошибка", "Точка привязки должна находиться внутри фигуры.");
+        }
+    }
+
+    // ---- Применить заливку (только если изменилась) ----
+    bool fillChanged = fillCheck->isChecked() != m_currentShape->fill;
+    QColor newFillColor = fillColorBtn->palette().color(QPalette::Button);
+    bool fillColorChanged = newFillColor != m_currentShape->fillColor;
+    if (fillChanged || fillColorChanged) {
+        m_currentShape->fill = fillCheck->isChecked();
+        m_currentShape->fillColor = newFillColor;
+        m_currentShape->update();
+    }
+
+    // ---- Применить параметры в зависимости от типа ----
+    if (circle) {
+        // Круг
+        bool changed = false;
+        if (radiusSpin && !qFuzzyCompare(radiusSpin->value(), circle->radius())) {
+            circle->setRadius(radiusSpin->value());
+            changed = true;
+        }
+        if (circleWidthSpin && circleWidthSpin->value() != circle->edgeWidths[0]) {
+            circle->setLineWidth(circleWidthSpin->value());
+            changed = true;
+        }
+        if (circleColorBtn) {
+            QColor newColor = circleColorBtn->palette().color(QPalette::Button);
+            if (newColor != circle->edgeColors[0]) {
+                circle->edgeColors[0] = newColor;
+                changed = true;
+            }
+        }
+        if (changed) circle->update();
+    }
+    else {
+        // Многоугольник – применяем только реально изменившиеся параметры
+        for (const auto &sw : sideWidgets) {
+            // Толщина
+            if (sw.widthSpin->value() != m_currentShape->edgeWidths[sw.index]) {
+                m_currentShape->setEdgeWidth(sw.index, sw.widthSpin->value());
+            }
+
+            // Цвет
+            QColor newColor = sw.colorBtn->palette().color(QPalette::Button);
+            if (newColor != m_currentShape->edgeColors[sw.index]) {
+                m_currentShape->edgeColors[sw.index] = newColor;
+            }
+
+            // Длина (допуск 0.01, чтобы избежать дребезга)
+            qreal newLen = sw.lengthSpin->value();
+            qreal oldLen = m_currentShape->sideLength(sw.index);
+            if (qAbs(newLen - oldLen) > 0.01) {
+                m_currentShape->setSideLength(sw.index, newLen);
+            }
+
+            // Угол (допуск 0.01)
+            int n = m_currentShape->sideCount();
+            qreal newAng = sw.angleSpin->value();
+            qreal oldAng = m_currentShape->vertexAngle((sw.index + 1) % n);
+            if (qAbs(newAng - oldAng) > 0.01) {
+                m_currentShape->setVertexAngle((sw.index + 1) % n, newAng);
+            }
+        }
+    }
+
+    // Пересоздать панель свойств, чтобы отобразить новые значения
+    updatePropertiesPanel();
+});
+
+mainLayout->addWidget(applyBtn);
+mainLayout->addStretch();
 }
 
 void MainWindow::updatePropertyValues()

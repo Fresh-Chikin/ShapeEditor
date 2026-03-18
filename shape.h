@@ -50,7 +50,7 @@ virtual void setVertexAngle(int index, qreal newAngle) { Q_UNUSED(index); Q_UNUS
    virtual  QRectF boundingRect() const override;
    virtual Shape* clone(const QPointF &newCenter) const = 0;
 
-    
+    virtual void setEdgeWidth(int index, int width);
 
     // Геттеры/сеттеры
     void setSelected(bool sel);

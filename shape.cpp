@@ -185,3 +185,8 @@ void Shape::scaleBySide(Handle side, const QPointF &from, const QPointF &to, boo
     Q_UNUSED(keepProportion);
     // Базовая версия ничего не делает
 }
+
+void Shape::setEdgeWidth(int /*index*/, int /*width*/)
+{
+    // Ничего не делаем по умолчанию
+}

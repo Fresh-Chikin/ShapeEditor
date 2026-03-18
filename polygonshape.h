@@ -11,12 +11,13 @@ public:
     PolygonShape(const QPointF &center, const QVector<QPointF> &vertices);
     
     
-
+QRectF boundingRect() const override;
 qreal sideLength(int index) const override;
 qreal vertexAngle(int index) const override;
 void setSideLength(int index, qreal newLength) override;
 void setVertexAngle(int index, qreal newAngle) override;
 void scaleBySide(Handle side, const QPointF &from, const QPointF &to, bool keepProportion) override;
+void setEdgeWidth(int index, int width) override;
 
 Shape* clone(const QPointF &newCenter) const override;
 
