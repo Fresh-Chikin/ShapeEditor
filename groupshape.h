@@ -3,6 +3,7 @@
 
 #include "shape.h"
 #include <QVector>
+#include <QTextStream>
 
 class GroupShape : public Shape
 {
@@ -30,7 +31,7 @@ bool contains(Shape *shape) const { return m_children.contains(shape); }
 
     Shape* clone(const QPointF &newCenter) const override;
     Shape* childAt(const QPointF &point) const;
-    QString getName() const { return m_name; }
+   // QString getName() const { return m_name; }
     const QVector<Shape*>& children() const { return m_children; }
     QVector<Shape*> takeChildren(); // забирает детей, очищая список
 
@@ -40,6 +41,12 @@ void updateAnchorAfterCompositionChange();
 
    Handle hitTestHandle(const QPointF &point) const override;
 void scaleBySide(Handle side, const QPointF &from, const QPointF &to, bool keepProportion) override;
+
+void save(QTextStream &out) const override;
+void load(QTextStream &in) override;
+QString itemType() const override { return "GroupShape"; }
+void setName(const QString &name) { m_name = name; }
+QString getName() const { return m_name; }
 
 private:
     QVector<Shape*> m_children;

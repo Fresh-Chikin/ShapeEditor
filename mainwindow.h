@@ -12,11 +12,14 @@
 #include <QGraphicsLineItem>
 #include <QMenu>
 #include <QToolButton>
+#include <QListWidget>
+#include <QTextStream> 
 
 #include "groupshape.h" 
 #include "shape.h"
 #include "polylineshape.h"
 #include "customshape.h"
+
 
 class QToolBar;
 class QDockWidget;
@@ -37,6 +40,10 @@ protected:
 
 private slots:
     
+    void saveScene();                     // добавить
+    void loadScene();                     // добавить
+    void onLayersItemChanged(QListWidgetItem *item);
+    void onLayersItemDoubleClicked(QListWidgetItem *item);
     void createShapeFromMenu();
     void showProperties();
     void updatePropertiesPanel();
@@ -59,6 +66,10 @@ void sendBackward();
 
 private:
 
+QVector<Shape*> m_allShapes;          // все фигуры на сцене
+    QDockWidget *m_layersDock;
+    QListWidget *m_layersList;
+    bool m_updatingList;                  // флаг для предотвращения рекурсии
 QMap<QString, QAction*> m_menuActions;
 GroupShape* findParentGroup(Shape *shape) const;
 void startRubberBand(const QPoint &pos, Qt::KeyboardModifiers modifiers);
@@ -73,6 +84,10 @@ void updateCursor(const QPointF &scenePos);
 void handleMoveOperations(QMouseEvent *me, const QPointF &scenePos);
 void handlePolylinePress(const QPointF &scenePos);
 void handlePolylineMove(const QPointF &scenePos);
+
+    void updateLayersList();              // обновить список слоёв
+    void syncSelectionFromScene();        // синхронизировать чекбоксы по выделению
+    
 
     void setupUi();
     void createToolBars();

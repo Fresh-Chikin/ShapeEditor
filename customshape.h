@@ -11,9 +11,11 @@ public:
 
     QString getName() const { return m_name; }
 
-private:
     QString m_name;
     void setName(const QString &name) { m_name = name; }
+
+private:
+    
 };
 
 #endif // CUSTOMSHAPE_H

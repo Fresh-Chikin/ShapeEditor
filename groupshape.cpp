@@ -1,8 +1,12 @@
 #include "groupshape.h"
 #include <QPainter>
-#include "groupshape.h"
+
 #include <QPainter>
 #include <QLineF>
+#include <QTextStream>
+#include "polylineshape.h"
+#include "circleshape.h"
+#include "polygonshape.h"
 
 GroupShape::GroupShape(const QPointF &center, const QVector<Shape*> &children, const QString &name)
     : m_children(children), m_name(name)
@@ -15,6 +19,49 @@ GroupShape::GroupShape(const QPointF &center, const QVector<Shape*> &children, c
 GroupShape::~GroupShape()
 {
     qDeleteAll(m_children); // удаляет детей, если они ещё здесь
+}
+
+void GroupShape::save(QTextStream &out) const
+{
+    out << itemType() << "\n";
+    out << m_name << "\n";
+    out << m_children.size() << "\n";
+    for (Shape *child : m_children) {
+        child->save(out);
+    }
+    out << m_anchorPoint.x() << " " << m_anchorPoint.y() << "\n";
+    out << (fill ? 1 : 0) << " " << fillColor.name() << "\n";
+}
+
+void GroupShape::load(QTextStream &in)
+{
+    m_name = in.readLine(); // читаем имя
+    int childCount; in >> childCount; in.readLine();
+
+    for (int i = 0; i < childCount; ++i) {
+        QString childType = in.readLine();
+        Shape *child = nullptr;
+        if (childType == "PolygonShape") {
+            child = new PolygonShape(QPointF(), QVector<QPointF>());
+        } else if (childType == "CircleShape") {
+            child = new CircleShape(QPointF(), 0);
+        } else if (childType == "PolylineShape") {
+            child = new PolylineShape(QPointF());
+        } else if (childType == "GroupShape") {
+            child = new GroupShape(QPointF(), QVector<Shape*>(), "");
+        } else {
+            // неизвестный тип – пропускаем
+            continue;
+        }
+        child->load(in);
+        m_children.append(child);
+    }
+
+    qreal ax, ay; in >> ax >> ay; in.readLine();
+    m_anchorPoint = QPointF(ax, ay);
+    int fillInt; QString fillColorName; in >> fillInt >> fillColorName; in.readLine();
+    fill = (fillInt != 0);
+    fillColor = QColor(fillColorName);
 }
 
 QRectF GroupShape::boundingRect() const

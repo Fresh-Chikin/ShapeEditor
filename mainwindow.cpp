@@ -26,6 +26,12 @@
 #include <QDebug>
 #include <QMenu> 
 #include <QContextMenuEvent>
+#include <QFileDialog>
+#include <QTextStream>
+#include <QListWidget>
+#include <QListWidgetItem>
+#include <QApplication>
+
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -90,6 +96,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_resizeSide(Shape::HandleNone), m_isResizingSide(false)
     , m_rubberBandActive(false)
 , m_rubberBandRect(nullptr)
+, m_updatingList(false)
 {
     setupUi();
     createToolBars();
@@ -218,6 +225,15 @@ connect(regularPolyAction, &QAction::triggered, this, &MainWindow::createRegular
     propAction->setShortcut(Qt::Key_F1);
     connect(propAction, &QAction::triggered, this, &MainWindow::showProperties);
     shapeBar->addAction(propAction);
+
+    shapeBar->addSeparator();
+QAction *saveAction = new QAction("Сохранить", this);
+connect(saveAction, &QAction::triggered, this, &MainWindow::saveScene);
+shapeBar->addAction(saveAction);
+
+QAction *loadAction = new QAction("Загрузить", this);
+connect(loadAction, &QAction::triggered, this, &MainWindow::loadScene);
+shapeBar->addAction(loadAction);
 }
 
 void MainWindow::createShapeFromMenu()
@@ -250,6 +266,16 @@ void MainWindow::createDockWindows()
 
     addDockWidget(Qt::RightDockWidgetArea, m_propertiesDock);
     m_propertiesDock->hide();
+
+     // Панель слоёв
+    m_layersDock = new QDockWidget("Слои", this);
+    m_layersDock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
+    m_layersList = new QListWidget;
+    m_layersList->setSelectionMode(QAbstractItemView::NoSelection);
+    connect(m_layersList, &QListWidget::itemChanged, this, &MainWindow::onLayersItemChanged);
+    connect(m_layersList, &QListWidget::itemDoubleClicked, this, &MainWindow::onLayersItemDoubleClicked);
+    m_layersDock->setWidget(m_layersList);
+    addDockWidget(Qt::LeftDockWidgetArea, m_layersDock);
 }
 
 /*
@@ -614,10 +640,12 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
                 if (group) {
                     // Обработка группы: при одиночном клике выбирается вся группа
                     handleGroupSelection(group, scenePos, me->modifiers());
+                    syncSelectionFromScene();
                     return true;
                 } else {
                     // Обычная фигура (не группа)
                     handleShapeSelection(clickedShape, scenePos, me->modifiers());
+                    syncSelectionFromScene();
                     return true;
                 }
             } else {
@@ -700,6 +728,7 @@ void MainWindow::keyPressEvent(QKeyEvent *event)
     }
     QMainWindow::keyPressEvent(event);
 }
+
 void MainWindow::mouseDoubleClickEvent(QMouseEvent *event)
 {
     if (m_drawingPolyline && m_tempPolyline) {
@@ -842,8 +871,10 @@ void MainWindow::addShape(Shape *shape)
         s->setSelected(false);
     m_selectedShapes.clear();
     m_selectedShapes.append(shape);
+    m_allShapes.append(shape);   
     m_propertiesDock->show();
     updatePropertiesPanel();
+    updateLayersList();          
 }
 
 void MainWindow::showProperties()
@@ -855,6 +886,7 @@ void MainWindow::showProperties()
             updatePropertiesPanel();
     }
 }
+
 /*
 void MainWindow::updatePropertiesPanel()
 {
@@ -1393,6 +1425,7 @@ void MainWindow::applyAnchorPoint()
         QMessageBox::warning(this, "Ошибка", "Точка привязки должна находиться внутри фигуры.");
     }
 }
+
 /*
 void MainWindow::deleteSelectedShape()
 {
@@ -1519,6 +1552,10 @@ void MainWindow::deleteSelectedShape()
 
             // Возвращаем фигуру на сцену как самостоятельный объект
             m_scene->addItem(m_currentShape);
+            // Добавляем её в общий массив, если ещё не там (например, она была только в группе)
+            if (!m_allShapes.contains(m_currentShape)) {
+                m_allShapes.append(m_currentShape);
+            }
 
             // Обновляем прототип группы в меню, если она там есть
             QString groupName = parentGroup->getName();
@@ -1537,16 +1574,17 @@ void MainWindow::deleteSelectedShape()
             m_currentShape->setSelected(true);
             m_propertiesDock->show();
             updatePropertiesPanel();
+            updateLayersList();  // обновить боковую панель
             return;
         }
         else if (msgBox.clickedButton() == deleteFromSceneBtn) {
             // Удаляем фигуру с холста и из группы
             parentGroup->removeChild(m_currentShape);
             m_scene->removeItem(m_currentShape);
+            // Удаляем из общего массива, если там была
+            m_allShapes.removeOne(m_currentShape);
             delete m_currentShape;
             m_currentShape = nullptr;
-
-            
 
             // Сбрасываем выделение
             clearSelection();
@@ -1561,6 +1599,7 @@ void MainWindow::deleteSelectedShape()
             } else {
                 m_propertiesDock->hide();
             }
+            updateLayersList();  // обновить боковую панель
             return;
         }
         else {
@@ -1571,11 +1610,14 @@ void MainWindow::deleteSelectedShape()
 
     // Обычное удаление (фигура не в группе)
     m_scene->removeItem(m_currentShape);
+    m_allShapes.removeOne(m_currentShape);  // удалить из общего массива
     delete m_currentShape;
     m_currentShape = nullptr;
     m_selectedShapes.clear();
     m_propertiesDock->hide();
+    updateLayersList();  // обновить боковую панель
 }
+
 void MainWindow::addShapeToMenu(Shape *shape)
 {
     QString name;
@@ -1671,22 +1713,27 @@ void MainWindow::ungroupSelectedShape()
         return;
     }
 
-    // забираем детей у группы (они перестают принадлежать группе)
+    // Забираем детей у группы
     QVector<Shape*> children = group->takeChildren();
 
-    // добавляем детей на сцену
+    // Добавляем детей на сцену и в общий массив
     for (Shape *child : children) {
         m_scene->addItem(child);
+        m_allShapes.append(child);
     }
 
-    // удаляем группу
+    // Удаляем группу из сцены и из общего массива
     m_scene->removeItem(group);
+    m_allShapes.removeOne(group);
     delete group;
 
-    // сбрасываем выделение
-    m_selectedShapes.clear();
+    // Сбрасываем выделение
+    clearSelection();
     m_currentShape = nullptr;
     m_propertiesDock->hide();
+
+    // Обновляем боковую панель
+    updateLayersList();
 }
 
 void MainWindow::groupSelectedShapes()
@@ -1715,7 +1762,7 @@ void MainWindow::groupSelectedShapes()
         msgBox.setText("Выделены группа и другие фигуры. Что сделать?");
         QPushButton *addBtn = msgBox.addButton("Добавить в группу", QMessageBox::ActionRole);
         QPushButton *newGroupBtn = msgBox.addButton("Создать новую группу", QMessageBox::ActionRole);
-        QPushButton *cancelBtn = msgBox.addButton(QMessageBox::Cancel);
+        msgBox.addButton(QMessageBox::Cancel);
 
         msgBox.exec();
 
@@ -1723,12 +1770,12 @@ void MainWindow::groupSelectedShapes()
             // Добавляем фигуры в существующую группу
             for (Shape *shape : otherShapes) {
                 existingGroup->addChild(shape);
-                m_scene->removeItem(shape); // убираем со сцены как отдельные объекты
+                m_scene->removeItem(shape);      // убираем со сцены как отдельные объекты
+                m_allShapes.removeOne(shape);    // удаляем из общего массива
             }
-            // Обновляем прототип группы в меню (фабрику)
+            // Обновляем прототип группы в меню
             QString name = existingGroup->getName();
             if (m_shapeCreators.contains(name)) {
-                // Создаём новый прототип (клон обновлённой группы) и заменяем им старый
                 Shape *newPrototype = existingGroup->clone(existingGroup->anchorPoint());
                 m_shapeCreators[name] = [newPrototype](const QPointF &c) -> Shape* {
                     return newPrototype->clone(c);
@@ -1741,10 +1788,12 @@ void MainWindow::groupSelectedShapes()
             m_currentShape = existingGroup;
             m_propertiesDock->show();
             updatePropertiesPanel();
+            updateLayersList();   // обновить боковую панель
             return;
         } else if (msgBox.clickedButton() == newGroupBtn) {
-            // Создаём новую группу (существующая логика)
+            // Создаём новую группу
             createNewGroupFromSelected();
+            updateLayersList();   // обновить боковую панель (если createNewGroupFromSelected уже вызывает – можно убрать)
             return;
         } else {
             return;
@@ -1753,6 +1802,7 @@ void MainWindow::groupSelectedShapes()
 
     // Иначе создаём новую группу из всех выделенных
     createNewGroupFromSelected();
+    updateLayersList();   // обновить боковую панель
 }
 
 void MainWindow::createNewGroupFromSelected()
@@ -1768,11 +1818,15 @@ void MainWindow::createNewGroupFromSelected()
     if (name.isEmpty()) return;
 
     QVector<Shape*> selected = m_selectedShapes;
-    for (Shape *shape : selected)
+
+    for (Shape *shape : selected) {
         m_scene->removeItem(shape);
+        m_allShapes.removeOne(shape);
+    }
 
     GroupShape *group = new GroupShape(center, selected, name);
     m_scene->addItem(group);
+    m_allShapes.append(group);
 
     clearSelection();
     m_selectedShapes.append(group);
@@ -1780,8 +1834,7 @@ void MainWindow::createNewGroupFromSelected()
     m_currentShape = group;
     m_propertiesDock->show();
     updatePropertiesPanel();
-
-    addShapeToMenu(group);
+    updateLayersList();
 }
 
 void MainWindow::createGroupFromSelection()
@@ -1992,6 +2045,7 @@ void MainWindow::handleShapeSelection(Shape *shape, const QPointF &scenePos, Qt:
             m_lastMousePos = scenePos;
         }
     }
+    syncSelectionFromScene();
 }
 
 // Очистка выделения
@@ -2005,12 +2059,19 @@ void MainWindow::handleShapeSelection(Shape *shape, const QPointF &scenePos, Qt:
         m_currentShape = nullptr;
     }
 }*/
+
 void MainWindow::clearSelection()
 {
     for (Shape *s : m_selectedShapes)
         s->setSelected(false);
     m_selectedShapes.clear();
+    if (m_currentShape) {
+        m_currentShape->setSelected(false);
+        m_currentShape = nullptr;
+    }
+    syncSelectionFromScene(); 
 }
+
 // Обновить m_currentShape на основе m_selectedShapes
 void MainWindow::updateCurrentFromSelection()
 {
@@ -2025,6 +2086,7 @@ void MainWindow::updateCurrentFromSelection()
         m_propertiesDock->show();
         updatePropertiesPanel();
     }
+    syncSelectionFromScene();
 }
 
 // Завершение трансформации
@@ -2220,6 +2282,157 @@ void MainWindow::sendBackward()
     m_currentShape->setZValue(prevZ);
 }
 
+void MainWindow::updateLayersList()
+{
+    m_updatingList = true;
+    m_layersList->clear();
+
+    for (Shape *shape : m_allShapes) {
+        QString name;
+        if (CustomShape *cs = dynamic_cast<CustomShape*>(shape))
+            name = cs->getName();
+        else if (GroupShape *gs = dynamic_cast<GroupShape*>(shape))
+            name = gs->getName();
+        else if (CircleShape *cs = dynamic_cast<CircleShape*>(shape))
+            name = "Круг";
+        else if (PolygonShape *ps = dynamic_cast<PolygonShape*>(shape))
+            name = "Многоугольник";
+        else if (PolylineShape *ps = dynamic_cast<PolylineShape*>(shape))
+            name = "Ломаная";
+        else
+            name = "Фигура";
+
+        QListWidgetItem *item = new QListWidgetItem(name);
+        item->setFlags(item->flags() | Qt::ItemIsUserCheckable | Qt::ItemIsEditable);
+        item->setCheckState(shape->isSelected() ? Qt::Checked : Qt::Unchecked);
+        item->setData(Qt::UserRole, QVariant::fromValue(shape));
+        m_layersList->addItem(item);
+    }
+    m_updatingList = false;
+}
+
+void MainWindow::syncSelectionFromScene()
+{
+    m_updatingList = true;
+    for (int i = 0; i < m_layersList->count(); ++i) {
+        QListWidgetItem *item = m_layersList->item(i);
+        Shape *shape = item->data(Qt::UserRole).value<Shape*>();
+        item->setCheckState(shape->isSelected() ? Qt::Checked : Qt::Unchecked);
+    }
+    m_updatingList = false;
+}
+
+void MainWindow::onLayersItemChanged(QListWidgetItem *item)
+{
+    if (m_updatingList) return;
+    Shape *shape = item->data(Qt::UserRole).value<Shape*>();
+    bool checked = (item->checkState() == Qt::Checked);
+
+    if (checked) {
+        if (!(QApplication::keyboardModifiers() & Qt::ShiftModifier)) {
+            for (Shape *s : m_selectedShapes)
+                s->setSelected(false);
+            m_selectedShapes.clear();
+        }
+        if (!m_selectedShapes.contains(shape)) {
+            m_selectedShapes.append(shape);
+            shape->setSelected(true);
+        }
+    } else {
+        m_selectedShapes.removeOne(shape);
+        shape->setSelected(false);
+    }
+
+    if (m_selectedShapes.isEmpty()) {
+        m_currentShape = nullptr;
+        m_propertiesDock->hide();
+    } else {
+        m_currentShape = m_selectedShapes.first();
+        m_propertiesDock->show();
+        updatePropertiesPanel();
+    }
+}
+
+void MainWindow::onLayersItemDoubleClicked(QListWidgetItem *item)
+{
+    m_layersList->editItem(item);
+    // Сохранение имени после редактирования
+    QMetaObject::Connection *conn = new QMetaObject::Connection;
+    *conn = connect(m_layersList, &QListWidget::itemChanged, this, [this, item, conn](QListWidgetItem *changedItem) {
+        if (changedItem != item) return;
+        QString newName = changedItem->text();
+        Shape *shape = changedItem->data(Qt::UserRole).value<Shape*>();
+        if (CustomShape *cs = dynamic_cast<CustomShape*>(shape))
+            cs->setName(newName);
+        else if (GroupShape *gs = dynamic_cast<GroupShape*>(shape))
+            gs->setName(newName);
+        disconnect(*conn);
+        delete conn;
+    });
+}
+
+void MainWindow::saveScene()
+{
+    QString fileName = QFileDialog::getSaveFileName(this, "Сохранить сцену", "", "Text files (*.txt)");
+    if (fileName.isEmpty()) return;
+    QFile file(fileName);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) return;
+    QTextStream out(&file);
+
+    out << m_allShapes.size() << "\n";
+    for (Shape *shape : m_allShapes) {
+        shape->save(out);
+    }
+    file.close();
+}
+
+void MainWindow::loadScene()
+{
+    QString fileName = QFileDialog::getOpenFileName(this, "Загрузить сцену", "", "Text files (*.txt)");
+    if (fileName.isEmpty()) return;
+    QFile file(fileName);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return;
+    QTextStream in(&file);
+
+    // Очищаем текущую сцену
+    for (Shape *shape : m_allShapes) {
+        m_scene->removeItem(shape);
+        delete shape;
+    }
+    m_allShapes.clear();
+    m_selectedShapes.clear();
+    m_currentShape = nullptr;
+
+    int count;
+    in >> count; in.readLine();
+
+    for (int i = 0; i < count; ++i) {
+        QString typeStr = in.readLine();
+        Shape *shape = nullptr;
+        if (typeStr == "PolygonShape") {
+            shape = new PolygonShape(QPointF(), QVector<QPointF>());
+        } else if (typeStr == "CircleShape") {
+            shape = new CircleShape(QPointF(), 0);
+        } else if (typeStr == "PolylineShape") {
+            shape = new PolylineShape(QPointF());
+        } else if (typeStr == "GroupShape") {
+            shape = new GroupShape(QPointF(), QVector<Shape*>(), "");
+        } else {
+            // неизвестный тип – пропускаем строку с данными фигуры (но это сложно, упростим)
+            // Для простоты можно просто читать до конца файла, но здесь мы предполагаем корректный формат.
+            // Лучше вывести предупреждение.
+            continue;
+        }
+        if (shape) {
+            shape->load(in);
+            m_scene->addItem(shape);
+            m_allShapes.append(shape);
+        }
+    }
+    file.close();
+    updateLayersList();
+    m_propertiesDock->hide();
+}
 
 
 GroupShape* MainWindow::findParentGroup(Shape *shape) const

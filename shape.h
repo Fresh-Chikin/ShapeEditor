@@ -4,6 +4,7 @@
 #include <QGraphicsObject>
 #include <QPainter>
 #include <QVector>
+#include <QTextStream>
 
 
 
@@ -49,6 +50,10 @@ virtual void setVertexAngle(int index, qreal newAngle) { Q_UNUSED(index); Q_UNUS
 
    virtual  QRectF boundingRect() const override;
    virtual Shape* clone(const QPointF &newCenter) const = 0;
+
+    virtual void save(QTextStream &out) const = 0;
+    virtual void load(QTextStream &in) = 0;
+    virtual QString itemType() const = 0;   // возвращает строковый тип фигуры
 
     virtual void setEdgeWidth(int index, int width);
 

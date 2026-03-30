@@ -19,6 +19,10 @@ void setVertexAngle(int index, qreal newAngle) override;
 void scaleBySide(Handle side, const QPointF &from, const QPointF &to, bool keepProportion) override;
 void setEdgeWidth(int index, int width) override;
 
+void save(QTextStream &out) const override;
+void load(QTextStream &in) override;
+QString itemType() const override { return "PolygonShape"; }
+
 Shape* clone(const QPointF &newCenter) const override;
 
     void draw(QPainter *painter) override;

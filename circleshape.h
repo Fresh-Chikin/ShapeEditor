@@ -28,6 +28,10 @@ public:
     void setRadius(qreal r);
     void setLineWidth(int width);
 
+    void save(QTextStream &out) const override;
+void load(QTextStream &in) override;
+QString itemType() const override { return "CircleShape"; }
+
 private:
     qreal m_radius;
     QPointF m_centerOffset; // смещение центра относительно точки привязки

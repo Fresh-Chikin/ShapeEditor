@@ -14,6 +14,47 @@ CircleShape::CircleShape(const QPointF &center, qreal radius)
     updateRelativePoints();
 }
 
+void CircleShape::save(QTextStream &out) const
+{
+    out << itemType() << "\n";
+    out << m_radius << "\n";
+    out << m_centerOffset.x() << " " << m_centerOffset.y() << "\n";
+    out << m_anchorPoint.x() << " " << m_anchorPoint.y() << "\n";
+    out << (fill ? 1 : 0) << " " << fillColor.name() << "\n";
+    out << edgeColors.size() << "\n";
+    for (const QColor &c : edgeColors)
+        out << c.name() << "\n";
+    for (int w : edgeWidths)
+        out << w << " ";
+    out << "\n";
+}
+
+void CircleShape::load(QTextStream &in)
+{
+    in >> m_radius; in.readLine();
+    qreal offX, offY; in >> offX >> offY; in.readLine();
+    m_centerOffset = QPointF(offX, offY);
+    qreal ax, ay; in >> ax >> ay; in.readLine();
+    m_anchorPoint = QPointF(ax, ay);
+    int fillInt; QString fillColorName; in >> fillInt >> fillColorName; in.readLine();
+    fill = (fillInt != 0);
+    fillColor = QColor(fillColorName);
+    int colCount; in >> colCount; in.readLine();
+    edgeColors.resize(colCount);
+    for (int i = 0; i < colCount; ++i) {
+        QString colName; in >> colName;
+        edgeColors[i] = QColor(colName);
+    }
+    in.readLine();
+    edgeWidths.resize(colCount);
+    for (int i = 0; i < colCount; ++i) {
+        in >> edgeWidths[i];
+    }
+    in.readLine();
+    updateRelativePoints();
+    update();
+}
+
 QRectF CircleShape::boundingRect() const
 { 
     QPointF center = m_anchorPoint + m_centerOffset;
