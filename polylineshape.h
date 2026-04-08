@@ -8,6 +8,7 @@ class PolylineShape : public Shape
     Q_OBJECT
 public:
     explicit PolylineShape(const QPointF &startPoint);
+    PolylineShape();
     void addPoint(const QPointF &point);
     void closePolyline(); // замыкает ломаную
 
@@ -16,13 +17,23 @@ public:
     bool isClosed() const { return m_closed; }
     const QVector<QPointF>& points() const { return m_points; }
 
-    void save(QTextStream &out) const override;
-void load(QTextStream &in) override;
+    QRectF boundingRect() const override;
+    
 QString itemType() const override { return "PolylineShape"; }
 
-    qreal vertexAngle(int index) const override;
+   
+// Длины сторон и углы
+qreal sideLength(int index) const override;
+qreal vertexAngle(int index) const override;
+void setSideLength(int index, qreal newLength) override;
+void setVertexAngle(int index, qreal newAngle) override;
+void setEdgeWidth(int index, int width) override;
 
-    Shape* clone(const QPointF &newCenter) const override;
+// Клонирование и сохранение/загрузка (если ещё нет)
+Shape* clone(const QPointF &newCenter) const override;
+void save(QTextStream &out) const override;
+void load(QTextStream &in) override;
+    
 
 protected:
     void updateRelativePoints() override;

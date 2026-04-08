@@ -295,4 +295,9 @@ CMakeFiles/ShapeEditor.dir/groupshape.cpp.o: \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/qline.h \
  /home/liza/ShapeEditor/polylineshape.h \
  /home/liza/ShapeEditor/circleshape.h \
- /home/liza/ShapeEditor/polygonshape.h
+ /home/liza/ShapeEditor/polygonshape.h \
+ /usr/include/x86_64-linux-gnu/qt5/QtCore/QDebug \
+ /usr/include/x86_64-linux-gnu/qt5/QtCore/qdebug.h \
+ /usr/include/x86_64-linux-gnu/qt5/QtCore/qtextstream.h \
+ /usr/include/x86_64-linux-gnu/qt5/QtCore/qset.h \
+ /usr/include/x86_64-linux-gnu/qt5/QtCore/qcontiguouscache.h

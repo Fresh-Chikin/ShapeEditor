@@ -9,6 +9,7 @@
 #include <QtMath>
 #include <QTextStream>
 #include <QColor>
+#include <QDebug>
 
 qreal PolygonShape::sideLength(int index) const
 {
@@ -21,6 +22,7 @@ qreal PolygonShape::sideLength(int index) const
 void PolygonShape::save(QTextStream &out) const
 {
     out << itemType() << "\n";
+    out << m_name << "\n";
     out << m_points.size() << "\n";
     for (const QPointF &p : m_points)
         out << p.x() << " " << p.y() << "\n";
@@ -39,6 +41,10 @@ void PolygonShape::save(QTextStream &out) const
 
 void PolygonShape::load(QTextStream &in)
 {
+    // Имя
+    in >> m_name; in.readLine();
+
+    // Количество точек
     int n; in >> n; in.readLine();
     m_points.resize(n);
     for (int i = 0; i < n; ++i) {
@@ -46,23 +52,33 @@ void PolygonShape::load(QTextStream &in)
         m_points[i] = QPointF(x, y);
     }
     in.readLine();
+
+    // Точка привязки
     qreal ax, ay; in >> ax >> ay; in.readLine();
     m_anchorPoint = QPointF(ax, ay);
+
+    // Заливка
     int fillInt; QString fillColorName; in >> fillInt >> fillColorName; in.readLine();
     fill = (fillInt != 0);
     fillColor = QColor(fillColorName);
+
+    // Количество цветов сторон
     int colCount; in >> colCount; in.readLine();
     edgeColors.resize(colCount);
     for (int i = 0; i < colCount; ++i) {
         QString colName; in >> colName;
         edgeColors[i] = QColor(colName);
     }
-    in.readLine(); // пропускаем остаток строки после цветов
+    in.readLine();
+
+    // Толщины сторон
     edgeWidths.resize(colCount);
     for (int i = 0; i < colCount; ++i) {
         in >> edgeWidths[i];
     }
     in.readLine();
+
+    // Количество относительных точек
     int relCount; in >> relCount; in.readLine();
     m_relativePoints.resize(relCount);
     for (int i = 0; i < relCount; ++i) {
@@ -70,6 +86,7 @@ void PolygonShape::load(QTextStream &in)
         m_relativePoints[i] = QPointF(x, y);
     }
     in.readLine();
+
     updateRelativePoints();
     update();
 }
@@ -172,7 +189,10 @@ PolygonShape::PolygonShape(const QPointF &center, const QVector<QPointF> &vertic
     edgeWidths.fill(2, vertices.size());
     fill = false;
     fillColor = Qt::white;
+    m_name = "Многоугольник";
 }
+
+PolygonShape::PolygonShape() : PolygonShape(QPointF(), QVector<QPointF>()) {}
 
 /*
 void PolygonShape::draw(QPainter *painter)

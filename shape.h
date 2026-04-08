@@ -24,7 +24,11 @@ enum Handle {
     explicit Shape(QGraphicsItem *parent = nullptr);
     virtual ~Shape();
 
+static void skipComments(QTextStream &in);
+static QString readNonEmptyLine(QTextStream &in);
 
+    virtual QString getName() const { return m_name; }
+    virtual void setName(const QString &name) { m_name = name; }
     
     // Чисто виртуальные методы, которые должны реализовать потомки
     virtual void draw(QPainter *painter) = 0;          // рисование самой фигуры
@@ -87,6 +91,7 @@ protected:
     QVector<QPointF> m_points;        // абсолютные координаты вершин
     QVector<QPointF> m_relativePoints;// координаты вершин относительно точки привязки
     bool m_selected;
+     QString m_name; 
 
     static const int HANDLE_SIZE = 8; // размер маркеров вершин
 };

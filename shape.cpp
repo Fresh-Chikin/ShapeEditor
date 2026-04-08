@@ -190,3 +190,29 @@ void Shape::setEdgeWidth(int /*index*/, int /*width*/)
 {
     // Ничего не делаем по умолчанию
 }
+
+void Shape::skipComments(QTextStream &in)
+{
+    while (true) {
+        qint64 pos = in.pos();
+        QString line = in.readLine();
+        if (line.isNull()) break;
+        if (!line.startsWith('#')) {
+            in.seek(pos);
+            break;
+        }
+    }
+}
+
+QString Shape::readNonEmptyLine(QTextStream &in)
+{
+    while (!in.atEnd()) {
+        QString line = in.readLine();
+        if (line.isNull()) continue;
+        line = line.trimmed();
+        if (line.isEmpty()) continue;
+        if (line.startsWith('#')) continue;
+        return line;
+    }
+    return QString();
+}

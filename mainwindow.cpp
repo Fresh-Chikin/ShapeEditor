@@ -2288,19 +2288,8 @@ void MainWindow::updateLayersList()
     m_layersList->clear();
 
     for (Shape *shape : m_allShapes) {
-        QString name;
-        if (CustomShape *cs = dynamic_cast<CustomShape*>(shape))
-            name = cs->getName();
-        else if (GroupShape *gs = dynamic_cast<GroupShape*>(shape))
-            name = gs->getName();
-        else if (CircleShape *cs = dynamic_cast<CircleShape*>(shape))
-            name = "Круг";
-        else if (PolygonShape *ps = dynamic_cast<PolygonShape*>(shape))
-            name = "Многоугольник";
-        else if (PolylineShape *ps = dynamic_cast<PolylineShape*>(shape))
-            name = "Ломаная";
-        else
-            name = "Фигура";
+        QString name = shape->getName();
+        
 
         QListWidgetItem *item = new QListWidgetItem(name);
         item->setFlags(item->flags() | Qt::ItemIsUserCheckable | Qt::ItemIsEditable);
@@ -2394,7 +2383,7 @@ void MainWindow::loadScene()
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return;
     QTextStream in(&file);
 
-    // Очищаем текущую сцену
+    // Очищаем сцену
     for (Shape *shape : m_allShapes) {
         m_scene->removeItem(shape);
         delete shape;
@@ -2403,37 +2392,45 @@ void MainWindow::loadScene()
     m_selectedShapes.clear();
     m_currentShape = nullptr;
 
-    int count;
-    in >> count; in.readLine();
-
+    int count; in >> count; in.readLine(); // количество фигур
     for (int i = 0; i < count; ++i) {
-        QString typeStr = in.readLine();
+        QString typeStr; in >> typeStr; in.readLine(); // тип фигуры
         Shape *shape = nullptr;
         if (typeStr == "PolygonShape") {
-            shape = new PolygonShape(QPointF(), QVector<QPointF>());
+            shape = new PolygonShape();
         } else if (typeStr == "CircleShape") {
-            shape = new CircleShape(QPointF(), 0);
+            shape = new CircleShape();
         } else if (typeStr == "PolylineShape") {
-            shape = new PolylineShape(QPointF());
+            shape = new PolylineShape();
         } else if (typeStr == "GroupShape") {
-            shape = new GroupShape(QPointF(), QVector<Shape*>(), "");
+            shape = new GroupShape();
         } else {
-            // неизвестный тип – пропускаем строку с данными фигуры (но это сложно, упростим)
-            // Для простоты можно просто читать до конца файла, но здесь мы предполагаем корректный формат.
-            // Лучше вывести предупреждение.
+            qWarning() << "Unknown shape type:" << typeStr;
             continue;
         }
-        if (shape) {
-            shape->load(in);
-            m_scene->addItem(shape);
-            m_allShapes.append(shape);
-        }
+        shape->load(in);
+        m_scene->addItem(shape);
+        m_allShapes.append(shape);
     }
     file.close();
     updateLayersList();
     m_propertiesDock->hide();
+    //m_view->fitInView(m_scene->itemsBoundingRect(), Qt::KeepAspectRatio);
 }
 
+static void skipComments(QTextStream &in)
+{
+    while (true) {
+        qint64 pos = in.pos();
+        QString line = in.readLine();
+        if (line.isNull()) break;
+        if (!line.startsWith('#')) {
+            // вернуться обратно
+            in.seek(pos);
+            break;
+        }
+    }
+}
 
 GroupShape* MainWindow::findParentGroup(Shape *shape) const
 {

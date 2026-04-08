@@ -1,0 +1,148 @@
+3
+Многоугольник
+# Type
+PolygonShape
+# Points count
+6
+# Points (x y)
+79 139
+67 358
+429 306
+545 262
+494 118
+199 32
+# Anchor point
+264 195
+# Fill (1/0) and fill color
+1 #57e389
+# Side colors count
+6
+# Side colors
+#ed333b
+#f6d32d
+#77767b
+#1c71d8
+#000000
+#000000
+# Side widths
+25 32 21 72 2 2 
+# Relative points count
+6
+# Relative points (x y)
+-185 -56
+-197 163
+165 111
+281 67
+230 -77
+-65 -163
+Круг
+# Type
+CircleShape
+# Radius
+60
+# Center offset (dx dy)
+0 0
+# Anchor point
+250 574
+# Fill (1/0) and fill color
+1 #f66151
+# Side colors count
+1
+# Side colors
+#000000
+# Side widths
+22 
+трио
+# Type
+GroupShape
+# Children count
+3
+# Children data
+Многоугольник
+# Type
+PolygonShape
+# Points count
+4
+# Points (x y)
+754 413
+834 413
+854 493
+734 493
+# Anchor point
+794 453
+# Fill (1/0) and fill color
+0 #ffffff
+# Side colors count
+4
+# Side colors
+#000000
+#000000
+#000000
+#000000
+# Side widths
+2 2 2 2 
+# Relative points count
+4
+# Relative points (x y)
+-40 -40
+40 -40
+60 40
+-60 40
+Многоугольник
+# Type
+PolygonShape
+# Points count
+3
+# Points (x y)
+980 513
+1040 591
+920 591
+# Anchor point
+980 565
+# Fill (1/0) and fill color
+1 #c061cb
+# Side colors count
+3
+# Side colors
+#000000
+#000000
+#000000
+# Side widths
+23 2 2 
+# Relative points count
+3
+# Relative points (x y)
+0 -52
+60 26
+-60 26
+Многоугольник
+# Type
+PolygonShape
+# Points count
+3
+# Points (x y)
+960 414
+1020 492
+900 492
+# Anchor point
+960 466
+# Fill (1/0) and fill color
+0 #ffffff
+# Side colors count
+3
+# Side colors
+#000000
+#000000
+#000000
+# Side widths
+2 2 2 
+# Relative points count
+3
+# Relative points (x y)
+0 -52
+60 26
+-60 26
+# Anchor point
+911.333 486
+# Fill (1/0) and fill color
+0 #ffffff

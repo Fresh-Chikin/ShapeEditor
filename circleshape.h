@@ -8,6 +8,7 @@ class CircleShape : public Shape
     Q_OBJECT
 public:
     CircleShape(const QPointF &center, qreal radius);
+   CircleShape();
 
     QPointF centerOffset() const { return m_centerOffset; }
     void draw(QPainter *painter) override;

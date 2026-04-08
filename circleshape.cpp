@@ -12,11 +12,15 @@ CircleShape::CircleShape(const QPointF &center, qreal radius)
     fillColor = Qt::white;
     // Не вызываем prepareGeometryChange в конструкторе, т.к. объект только создаётся
     updateRelativePoints();
+    m_name = "Круг";
 }
+
+CircleShape::CircleShape() : CircleShape(QPointF(), 0) {}
 
 void CircleShape::save(QTextStream &out) const
 {
     out << itemType() << "\n";
+    out << m_name << "\n";
     out << m_radius << "\n";
     out << m_centerOffset.x() << " " << m_centerOffset.y() << "\n";
     out << m_anchorPoint.x() << " " << m_anchorPoint.y() << "\n";
@@ -31,14 +35,26 @@ void CircleShape::save(QTextStream &out) const
 
 void CircleShape::load(QTextStream &in)
 {
+    // Имя
+    in >> m_name; in.readLine();
+
+    // Радиус
     in >> m_radius; in.readLine();
+
+    // Смещение центра
     qreal offX, offY; in >> offX >> offY; in.readLine();
     m_centerOffset = QPointF(offX, offY);
+
+    // Точка привязки
     qreal ax, ay; in >> ax >> ay; in.readLine();
     m_anchorPoint = QPointF(ax, ay);
+
+    // Заливка
     int fillInt; QString fillColorName; in >> fillInt >> fillColorName; in.readLine();
     fill = (fillInt != 0);
     fillColor = QColor(fillColorName);
+
+    // Количество цветов сторон
     int colCount; in >> colCount; in.readLine();
     edgeColors.resize(colCount);
     for (int i = 0; i < colCount; ++i) {
@@ -46,11 +62,14 @@ void CircleShape::load(QTextStream &in)
         edgeColors[i] = QColor(colName);
     }
     in.readLine();
+
+    // Толщины сторон
     edgeWidths.resize(colCount);
     for (int i = 0; i < colCount; ++i) {
         in >> edgeWidths[i];
     }
     in.readLine();
+
     updateRelativePoints();
     update();
 }

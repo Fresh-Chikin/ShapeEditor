@@ -9,6 +9,8 @@ class PolygonShape : public Shape
 public:
     // Конструктор принимает центр и список вершин (в локальных координатах)
     PolygonShape(const QPointF &center, const QVector<QPointF> &vertices);
+  
+    PolygonShape();
     
     
 QRectF boundingRect() const override;

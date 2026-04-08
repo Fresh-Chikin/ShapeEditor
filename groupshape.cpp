@@ -7,6 +7,7 @@
 #include "polylineshape.h"
 #include "circleshape.h"
 #include "polygonshape.h"
+#include <QDebug>
 
 GroupShape::GroupShape(const QPointF &center, const QVector<Shape*> &children, const QString &name)
     : m_children(children), m_name(name)
@@ -14,12 +15,16 @@ GroupShape::GroupShape(const QPointF &center, const QVector<Shape*> &children, c
     m_anchorPoint = center;
     fill = false;
     fillColor = Qt::white;
+    
 }
+
+GroupShape::GroupShape() : GroupShape(QPointF(), QVector<Shape*>(), "") {}
 
 GroupShape::~GroupShape()
 {
     qDeleteAll(m_children); // удаляет детей, если они ещё здесь
 }
+
 
 void GroupShape::save(QTextStream &out) const
 {
@@ -35,30 +40,36 @@ void GroupShape::save(QTextStream &out) const
 
 void GroupShape::load(QTextStream &in)
 {
-    m_name = in.readLine(); // читаем имя
+    // Имя группы
+    m_name = in.readLine(); // имя может содержать пробелы
+
+    // Количество детей
     int childCount; in >> childCount; in.readLine();
 
     for (int i = 0; i < childCount; ++i) {
-        QString childType = in.readLine();
+        QString childType; in >> childType; in.readLine(); // тип ребёнка
         Shape *child = nullptr;
         if (childType == "PolygonShape") {
-            child = new PolygonShape(QPointF(), QVector<QPointF>());
+            child = new PolygonShape();
         } else if (childType == "CircleShape") {
-            child = new CircleShape(QPointF(), 0);
+            child = new CircleShape();
         } else if (childType == "PolylineShape") {
-            child = new PolylineShape(QPointF());
+            child = new PolylineShape();
         } else if (childType == "GroupShape") {
-            child = new GroupShape(QPointF(), QVector<Shape*>(), "");
+            child = new GroupShape();
         } else {
-            // неизвестный тип – пропускаем
+            qWarning() << "Unknown child type:" << childType;
             continue;
         }
         child->load(in);
         m_children.append(child);
     }
 
+    // Точка привязки группы
     qreal ax, ay; in >> ax >> ay; in.readLine();
     m_anchorPoint = QPointF(ax, ay);
+
+    // Заливка группы
     int fillInt; QString fillColorName; in >> fillInt >> fillColorName; in.readLine();
     fill = (fillInt != 0);
     fillColor = QColor(fillColorName);

@@ -11,6 +11,7 @@ class GroupShape : public Shape
 public:
     GroupShape(const QPointF &center, const QVector<Shape*> &children, const QString &name);
     ~GroupShape();
+    GroupShape();
 
 void addShape(Shape *shape); // добавляет фигуру в группу (фигура удаляется со сцены)
 void removeShape(Shape *shape); // удаляет фигуру из группы (фигура возвращается на сцену)
@@ -31,7 +32,6 @@ bool contains(Shape *shape) const { return m_children.contains(shape); }
 
     Shape* clone(const QPointF &newCenter) const override;
     Shape* childAt(const QPointF &point) const;
-   // QString getName() const { return m_name; }
     const QVector<Shape*>& children() const { return m_children; }
     QVector<Shape*> takeChildren(); // забирает детей, очищая список
 
