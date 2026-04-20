@@ -352,6 +352,5 @@ CMakeFiles/ShapeEditor.dir/main.cpp.o: /home/liza/ShapeEditor/main.cpp \
  /usr/include/x86_64-linux-gnu/qt5/QtGui/qpainter.h \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/QVector \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/qvector.h \
- /home/liza/ShapeEditor/polylineshape.h \
  /home/liza/ShapeEditor/customshape.h \
  /home/liza/ShapeEditor/polygonshape.h

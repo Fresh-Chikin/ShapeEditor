@@ -3,7 +3,6 @@
   /home/liza/ShapeEditor/customshape.h \
   /home/liza/ShapeEditor/groupshape.h \
   /home/liza/ShapeEditor/polygonshape.h \
-  /home/liza/ShapeEditor/polylineshape.h \
   /home/liza/ShapeEditor/shape.h \
   /usr/include/asm-generic/errno-base.h \
   /usr/include/asm-generic/errno.h \

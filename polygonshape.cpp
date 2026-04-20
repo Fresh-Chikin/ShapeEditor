@@ -1,293 +1,387 @@
 #include "polygonshape.h"
 #include <QPainter>
-#include <QPolygonF>
-#include <QPainterPath>
-#include <QtMath>
-#include <QLineF>
-#include <QPolygonF>
 #include <QLineF>
 #include <QtMath>
 #include <QTextStream>
-#include <QColor>
 #include <QDebug>
 
-qreal PolygonShape::sideLength(int index) const
+// ---------- Конструкторы ----------
+PolygonShape::PolygonShape()
+    : m_sides(4)
 {
-    int n = m_points.size();
-    if (n < 2 || index < 0 || index >= n) return 0;
-    int next = (index + 1) % n;
-    return QLineF(m_points[index], m_points[next]).length();
+    m_lengths = {100, 100, 100, 100};
+    m_angles = {90, 90, 90, 90};
+    m_anchorPoint = QPointF(0,0);
+    updateVertices();
+    edgeColors.fill(Qt::black, m_sides);
+    edgeWidths.fill(2, m_sides);
+    fill = false;
+    fillColor = Qt::white;
+    m_name = "Многоугольник";
+    updateRelativePoints();
 }
 
+PolygonShape::PolygonShape(const QPointF &center, const QVector<QPointF> &vertices)
+{
+    m_sides = vertices.size();
+    m_vertices = vertices;
+    m_anchorPoint = center;
+    m_lengths.resize(m_sides);
+    m_angles.resize(m_sides);
+    computeParametersFromVertices();
+    edgeColors.fill(Qt::black, m_sides);
+    edgeWidths.fill(2, m_sides);
+    fill = false;
+    fillColor = Qt::white;
+    m_name = "Многоугольник";
+    updateRelativePoints();
+}
+
+// ---------- Пересчёт вершин из параметров ----------
+void PolygonShape::updateVertices()
+{
+    if (m_sides < 3) return;
+
+    QVector<QPointF> verts(m_sides);
+    verts[0] = QPointF(0,0);
+    qreal currentAngle = 0; // направление первой стороны (вправо)
+    for (int i = 0; i < m_sides; ++i) {
+        int next = (i + 1) % m_sides;
+        qreal rad = currentAngle * M_PI / 180.0;
+        QPointF nextPoint = verts[i] + QPointF(m_lengths[i] * qCos(rad), m_lengths[i] * qSin(rad));
+        if (next != 0) {
+            verts[next] = nextPoint;
+        }
+        // Поворачиваем направление на внешний угол (180 - внутренний угол)
+        currentAngle += (180 - m_angles[next]);
+    }
+    // Центрируем фигуру относительно якоря
+    QPointF center(0,0);
+    for (const QPointF &p : verts) center += p;
+    center /= m_sides;
+    QPointF shift = m_anchorPoint - center;
+    for (QPointF &p : verts) p += shift;
+    m_vertices = verts;
+    updateRelativePoints();
+}
+
+// ---------- Вычисление параметров из вершин ----------
+void PolygonShape::computeParametersFromVertices()
+{
+    m_sides = m_vertices.size();
+    m_lengths.resize(m_sides);
+    m_angles.resize(m_sides);
+    for (int i = 0; i < m_sides; ++i) {
+        int prev = (i - 1 + m_sides) % m_sides;
+        int next = (i + 1) % m_sides;
+        QPointF a = m_vertices[prev];
+        QPointF b = m_vertices[i];
+        QPointF c = m_vertices[next];
+        m_lengths[i] = QLineF(b, c).length();
+        QPointF ba = a - b;
+        QPointF bc = c - b;
+        qreal dot = QPointF::dotProduct(ba, bc);
+        qreal len1 = ba.x()*ba.x() + ba.y()*ba.y();
+        qreal len2 = bc.x()*bc.x() + bc.y()*bc.y();
+        if (len1 == 0 || len2 == 0) m_angles[i] = 0;
+        else {
+            qreal cos = dot / (qSqrt(len1) * qSqrt(len2));
+            cos = qBound<qreal>(-1.0, cos, 1.0);
+            m_angles[i] = qRadiansToDegrees(qAcos(cos));
+        }
+    }
+}
+
+// ---------- Методы доступа к параметрам ----------
+qreal PolygonShape::sideLength(int index) const
+{
+    if (index < 0 || index >= m_sides) return 0;
+    return m_lengths[index];
+}
+
+qreal PolygonShape::vertexAngle(int index) const
+{
+    if (index < 0 || index >= m_sides) return 0;
+    return m_angles[index];
+}
+
+void PolygonShape::setSideLength(int index, qreal newLength)
+{
+    if (index < 0 || index >= m_sides) return;
+    if (qFuzzyCompare(m_lengths[index], newLength)) return;
+    m_lengths[index] = newLength;
+    updateVertices();
+    update();
+}
+
+void PolygonShape::setVertexAngle(int index, qreal newAngle)
+{
+    if (index < 0 || index >= m_sides) return;
+    newAngle = qBound<qreal>(0.1, newAngle, 179.9);
+    if (qFuzzyCompare(m_angles[index], newAngle)) return;
+    m_angles[index] = newAngle;
+    updateVertices();
+    update();
+}
+
+void PolygonShape::setEdgeWidth(int index, int width)
+{
+    if (index < 0 || index >= edgeWidths.size()) return;
+    if (edgeWidths[index] == width) return;
+    edgeWidths[index] = width;
+    update();
+}
+
+// ---------- Геометрические операции ----------
+void PolygonShape::moveBy(qreal dx, qreal dy)
+{
+    prepareGeometryChange();
+    for (QPointF &p : m_vertices) p += QPointF(dx, dy);
+    m_anchorPoint += QPointF(dx, dy);
+    updateRelativePoints();
+    update();
+}
+
+void PolygonShape::moveAnchor(const QPointF &newAnchor)
+{
+    QPointF delta = newAnchor - m_anchorPoint;
+    moveBy(delta.x(), delta.y());
+}
+
+bool PolygonShape::hitTest(const QPointF &point) const
+{
+    // Простая проверка: попадание в boundingRect (можно улучшить)
+    return boundingRect().contains(point);
+}
+
+int PolygonShape::hitTestVertex(const QPointF &point) const
+{
+    for (int i = 0; i < m_vertices.size(); ++i) {
+        QRectF handleRect(m_vertices[i].x() - HANDLE_SIZE/2,
+                          m_vertices[i].y() - HANDLE_SIZE/2,
+                          HANDLE_SIZE, HANDLE_SIZE);
+        if (handleRect.contains(point))
+            return i;
+    }
+    return -1;
+}
+
+bool PolygonShape::hitTestAnchor(const QPointF &point) const
+{
+    QRectF anchorRect(m_anchorPoint.x() - HANDLE_SIZE/2,
+                      m_anchorPoint.y() - HANDLE_SIZE/2,
+                      HANDLE_SIZE, HANDLE_SIZE);
+    return anchorRect.contains(point);
+}
+
+// ---------- Bounding rect ----------
+QRectF PolygonShape::boundingRect() const
+{
+    
+    if (m_vertices.isEmpty()) return QRectF();
+    qreal minX = m_vertices[0].x(), minY = m_vertices[0].y();
+    qreal maxX = minX, maxY = minY;
+    for (const QPointF &p : m_vertices) {
+        if (p.x() < minX) minX = p.x();
+        if (p.x() > maxX) maxX = p.x();
+        if (p.y() < minY) minY = p.y();
+        if (p.y() > maxY) maxY = p.y();
+    }
+    qreal maxWidth = 0;
+    for (int w : edgeWidths) if (w > maxWidth) maxWidth = w;
+    qreal extra = maxWidth / 2.0 + 0.5;
+    return QRectF(minX - extra, minY - extra,
+                  maxX - minX + 2*extra, maxY - minY + 2*extra);
+}
+
+// ---------- Отрисовка ----------
+void PolygonShape::drawResizeHandles(QPainter *painter) const
+{
+    painter->setBrush(Qt::white);
+    painter->setPen(QPen(Qt::black, 1));
+    for (const QPointF &p : m_vertices) {
+        painter->drawRect(QRectF(p.x() - HANDLE_SIZE/2, p.y() - HANDLE_SIZE/2,
+                                 HANDLE_SIZE, HANDLE_SIZE));
+    }
+}
+
+void PolygonShape::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget)
+{
+    Q_UNUSED(option);
+    Q_UNUSED(widget);
+    draw(painter);
+    if (isSelected()) {
+        drawResizeHandles(painter);
+        drawAnchorHandle(painter);
+    }
+}
+
+void PolygonShape::draw(QPainter *painter)
+{
+    int n = m_vertices.size();
+    if (n < 2) return;
+
+    // Заливка
+    if (fill) {
+        QPainterPath path;
+        path.addPolygon(QPolygonF(m_vertices));
+        painter->fillPath(path, QBrush(fillColor));
+    }
+
+    // Вспомогательная функция пересечения прямых
+    auto intersectLines = [](const QPointF &p1, const QPointF &d1,
+                             const QPointF &p2, const QPointF &d2,
+                             QPointF &result) -> bool {
+        qreal det = d1.x() * d2.y() - d1.y() * d2.x();
+        if (qFuzzyIsNull(det)) return false;
+        QPointF v = p2 - p1;
+        qreal t = (v.x() * d2.y() - v.y() * d2.x()) / det;
+        result = p1 + t * d1;
+        return true;
+    };
+
+    QVector<QPointF> innerPoints(n);
+    for (int i = 0; i < n; ++i) {
+        int prev = (i - 1 + n) % n;
+        int next = (i + 1) % n;
+        QPointF A = m_vertices[i];
+        QPointF B = m_vertices[prev];
+        QPointF C = m_vertices[next];
+        QPointF dirPrev = A - B;
+        QPointF dirCurr = C - A;
+        qreal lenPrev = std::sqrt(dirPrev.x()*dirPrev.x() + dirPrev.y()*dirPrev.y());
+        qreal lenCurr = std::sqrt(dirCurr.x()*dirCurr.x() + dirCurr.y()*dirCurr.y());
+        if (lenPrev > 0) dirPrev /= lenPrev;
+        if (lenCurr > 0) dirCurr /= lenCurr;
+        QPointF normPrev(-dirPrev.y(), dirPrev.x());
+        QPointF normCurr(-dirCurr.y(), dirCurr.x());
+        qreal halfPrev = edgeWidths[prev] / 2.0;
+        qreal halfCurr = edgeWidths[i] / 2.0;
+        QPointF innerPrev = A + normPrev * halfPrev;
+        QPointF innerCurr = A + normCurr * halfCurr;
+        QPointF intersect;
+        if (intersectLines(innerPrev, dirPrev, innerCurr, dirCurr, intersect))
+            innerPoints[i] = intersect;
+        else
+            innerPoints[i] = (innerPrev + innerCurr) / 2.0;
+    }
+
+    for (int i = 0; i < n; ++i) {
+        int next = (i + 1) % n;
+        QPolygonF quad;
+        quad << m_vertices[i] << m_vertices[next] << innerPoints[next] << innerPoints[i];
+        painter->setBrush(QBrush(edgeColors[i]));
+        painter->setPen(Qt::NoPen);
+        painter->drawPolygon(quad);
+    }
+}
+
+// ---------- updateRelativePoints ----------
+void PolygonShape::updateRelativePoints()
+{
+     qDebug() << "updateRelativePoints: vertices size =" << m_vertices.size();
+    m_relativePoints.clear();
+    for (const QPointF &p : m_vertices)
+        m_relativePoints.append(p - m_anchorPoint);
+}
+
+// ---------- Сохранение / загрузка ----------
 void PolygonShape::save(QTextStream &out) const
 {
     out << itemType() << "\n";
     out << m_name << "\n";
-    out << m_points.size() << "\n";
-    for (const QPointF &p : m_points)
-        out << p.x() << " " << p.y() << "\n";
+    out << m_sides << "\n";
+    for (int i = 0; i < m_sides; ++i)
+        out << m_lengths[i] << (i < m_sides-1 ? " " : "\n");
+    for (int i = 0; i < m_sides; ++i)
+        out << m_angles[i] << (i < m_sides-1 ? " " : "\n");
     out << m_anchorPoint.x() << " " << m_anchorPoint.y() << "\n";
     out << (fill ? 1 : 0) << " " << fillColor.name() << "\n";
     out << edgeColors.size() << "\n";
     for (const QColor &c : edgeColors)
         out << c.name() << "\n";
-    for (int w : edgeWidths)
-        out << w << " ";
-    out << "\n";
-    out << m_relativePoints.size() << "\n";
-    for (const QPointF &p : m_relativePoints)
-        out << p.x() << " " << p.y() << "\n";
+    for (int i = 0; i < edgeWidths.size(); ++i)
+        out << edgeWidths[i] << (i < edgeWidths.size()-1 ? " " : "\n");
 }
 
 void PolygonShape::load(QTextStream &in)
 {
-    // Имя
     in >> m_name; in.readLine();
-
-    // Количество точек
-    int n; in >> n; in.readLine();
-    m_points.resize(n);
-    for (int i = 0; i < n; ++i) {
-        qreal x, y; in >> x >> y;
-        m_points[i] = QPointF(x, y);
-    }
+    in >> m_sides; in.readLine();
+    m_lengths.resize(m_sides);
+    for (int i = 0; i < m_sides; ++i)
+        in >> m_lengths[i];
     in.readLine();
-
-    // Точка привязки
+    m_angles.resize(m_sides);
+    for (int i = 0; i < m_sides; ++i)
+        in >> m_angles[i];
+    in.readLine();
     qreal ax, ay; in >> ax >> ay; in.readLine();
     m_anchorPoint = QPointF(ax, ay);
-
-    // Заливка
     int fillInt; QString fillColorName; in >> fillInt >> fillColorName; in.readLine();
     fill = (fillInt != 0);
     fillColor = QColor(fillColorName);
-
-    // Количество цветов сторон
     int colCount; in >> colCount; in.readLine();
     edgeColors.resize(colCount);
     for (int i = 0; i < colCount; ++i) {
         QString colName; in >> colName;
         edgeColors[i] = QColor(colName);
     }
-    in.readLine();
-
-    // Толщины сторон
+    in.readLine(); // пропустить возможную пустую строку
     edgeWidths.resize(colCount);
     for (int i = 0; i < colCount; ++i) {
         in >> edgeWidths[i];
     }
     in.readLine();
-
-    // Количество относительных точек
-    int relCount; in >> relCount; in.readLine();
-    m_relativePoints.resize(relCount);
-    for (int i = 0; i < relCount; ++i) {
-        qreal x, y; in >> x >> y;
-        m_relativePoints[i] = QPointF(x, y);
-    }
-    in.readLine();
-
-    updateRelativePoints();
+    updateVertices();
     update();
 }
 
-qreal PolygonShape::vertexAngle(int index) const
+// ---------- Клонирование ----------
+Shape* PolygonShape::clone(const QPointF &newCenter) const
 {
-    int n = m_points.size();
-    if (n < 3) return 0;
-    int prev = (index - 1 + n) % n;
-    int next = (index + 1) % n;
-
-    QPointF v1 = m_points[prev] - m_points[index];
-    QPointF v2 = m_points[next] - m_points[index];
-
-    qreal dot = QPointF::dotProduct(v1, v2);
-    qreal len1 = std::sqrt(v1.x()*v1.x() + v1.y()*v1.y());
-    qreal len2 = std::sqrt(v2.x()*v2.x() + v2.y()*v2.y());
-
-    if (len1 == 0 || len2 == 0) return 0;
-
-    qreal cos = dot / (len1 * len2);
-    cos = qBound<qreal>(-1.0, cos, 1.0);
-    qreal angle = std::acos(cos) * 180.0 / M_PI; // в градусах
-    return angle;
+    PolygonShape *p = new PolygonShape();
+    p->m_sides = m_sides;
+    p->m_lengths = m_lengths;
+    p->m_angles = m_angles;
+    p->m_anchorPoint = newCenter;
+    p->edgeColors = edgeColors;
+    p->edgeWidths = edgeWidths;
+    p->fill = fill;
+    p->fillColor = fillColor;
+    p->updateVertices();
+    p->updateRelativePoints();
+    return p;
 }
 
-void PolygonShape::setSideLength(int index, qreal newLength)
+Shape::Handle PolygonShape::hitTestHandle(const QPointF &point) const
 {
-    int n = m_points.size();
-    if (n < 2 || index < 0 || index >= n) return;
-    int next = (index + 1) % n;
-    QLineF line(m_points[index], m_points[next]);
-    qreal current = line.length();
-    if (qFuzzyCompare(current, newLength)) return;
-    QPointF dir = (m_points[next] - m_points[index]) / current;
-    QPointF newNext = m_points[index] + dir * newLength;
-    prepareGeometryChange();
-    m_points[next] = newNext;
-    updateRelativePoints();
+    QRectF rect = boundingRect();
+    qreal handleSize = HANDLE_SIZE;
+    if (QRectF(rect.topLeft() - QPointF(handleSize/2, handleSize/2), QSizeF(handleSize, handleSize)).contains(point))
+        return HandleTopLeft;
+    if (QRectF(rect.topRight() - QPointF(handleSize/2, handleSize/2), QSizeF(handleSize, handleSize)).contains(point))
+        return HandleTopRight;
+    if (QRectF(rect.bottomRight() - QPointF(handleSize/2, handleSize/2), QSizeF(handleSize, handleSize)).contains(point))
+        return HandleBottomRight;
+    if (QRectF(rect.bottomLeft() - QPointF(handleSize/2, handleSize/2), QSizeF(handleSize, handleSize)).contains(point))
+        return HandleBottomLeft;
+    return HandleNone;
+}
+
+void PolygonShape::moveVertex(int index, const QPointF &newPos)
+{
+    if (index < 0 || index >= m_sides) return;
+    // Перемещаем вершину – нужно пересчитать параметры
+    m_vertices[index] = newPos;
+    computeParametersFromVertices();
+    updateVertices(); // пересчитаем всё заново
     update();
 }
 
-void PolygonShape::setVertexAngle(int index, qreal newAngle)
-{
-    int n = m_points.size();
-    if (n < 3 || index < 0 || index >= n) return;
-    int prev = (index - 1 + n) % n;
-    int next = (index + 1) % n;
-    QLineF line1(m_points[prev], m_points[index]);
-    QLineF line2(m_points[index], m_points[next]);
-    qreal currentAngle = line1.angleTo(line2);
-    if (qFuzzyCompare(currentAngle, newAngle)) return;
-    // Поворачиваем линию line2 вокруг точки index на разницу углов
-    qreal delta = newAngle - currentAngle;
-    QLineF rotated = line2;
-    rotated.setAngle(rotated.angle() + delta);
-    QPointF newNext = rotated.p2();
-    prepareGeometryChange();
-    m_points[next] = newNext;
-    updateRelativePoints();
-    update();
-}
-
-// Возвращает единичную нормаль, повёрнутую на 90° влево (против часовой стрелки)
-static QPointF leftNormal(const QPointF &v)
-{
-    qreal len = qSqrt(v.x()*v.x() + v.y()*v.y());
-    if (qFuzzyIsNull(len)) return QPointF();
-    return QPointF(-v.y() / len, v.x() / len);
-}
-
-// Находит точку пересечения двух прямых: p1 + t * d1  и  p2 + u * d2
-static bool intersectLines(const QPointF &p1, const QPointF &d1,
-                           const QPointF &p2, const QPointF &d2,
-                           QPointF &result)
-{
-    qreal det = d1.x() * d2.y() - d1.y() * d2.x();
-    if (qFuzzyIsNull(det)) return false; // параллельны
-
-    QPointF v = p2 - p1;
-    qreal t = (v.x() * d2.y() - v.y() * d2.x()) / det;
-    result = p1 + t * d1;
-    return true;
-}
-
-PolygonShape::PolygonShape(const QPointF &center, const QVector<QPointF> &vertices)
-{
-    m_anchorPoint = center;
-
-    // Преобразуем локальные координаты в абсолютные
-    m_points.resize(vertices.size());
-    for (int i = 0; i < vertices.size(); ++i) {
-        m_points[i] = center + vertices[i];
-    }
-
-    updateRelativePoints();
-
-    // Инициализация цветов и толщин по умолчанию
-    edgeColors.fill(Qt::black, vertices.size());
-    edgeWidths.fill(2, vertices.size());
-    fill = false;
-    fillColor = Qt::white;
-    m_name = "Многоугольник";
-}
-
-PolygonShape::PolygonShape() : PolygonShape(QPointF(), QVector<QPointF>()) {}
-
-/*
-void PolygonShape::draw(QPainter *painter)
-{
-    int n = m_points.size();
-    if (n < 3) return; // нужен хотя бы треугольник
-
-    // Сначала заливка (если включена)
-    if (fill) {
-        QPainterPath path;
-        path.addPolygon(QPolygonF(m_points));
-        painter->fillPath(path, QBrush(fillColor));
-    }
-
-    // Векторы для хранения внешних и внутренних угловых точек
-    QVector<QPointF> outer(n);
-    QVector<QPointF> inner(n);
-
-    // Вычислим для каждой вершины точки пересечения смежных сторон, смещённых на половину толщины
-    for (int i = 0; i < n; ++i) {
-        int prev = (i - 1 + n) % n;
-        int next = (i + 1) % n;
-
-        QPointF p = m_points[i];
-        QPointF pPrev = m_points[prev];
-        QPointF pNext = m_points[next];
-
-        // Векторы сторон, входящей в i и исходящей из i
-        QPointF vIn = p - pPrev;
-        QPointF vOut = pNext - p;
-
-        qreal lenIn = QLineF(pPrev, p).length();
-        qreal lenOut = QLineF(p, pNext).length();
-
-        if (lenIn < 1e-6 || lenOut < 1e-6) {
-            // Вырожденный случай – используем просто смещение по нормали
-            outer[i] = p;
-            inner[i] = p;
-            continue;
-        }
-
-        // Единичные векторы направлений
-        QPointF dirIn = vIn / lenIn;
-        QPointF dirOut = vOut / lenOut;
-
-        // Левые нормали (поворот на 90° против часовой стрелки)
-        QPointF normIn(-dirIn.y(), dirIn.x());
-        QPointF normOut(-dirOut.y(), dirOut.x());
-
-        // Толщины сторон (индекс стороны – это вершина, из которой она выходит)
-        qreal wIn = edgeWidths[prev]; // сторона от prev к i
-        qreal wOut = edgeWidths[i];   // сторона от i к next
-
-        // Смещённые точки на внешней и внутренней сторонах
-        QPointF outerIn = p + normIn * (wIn / 2);
-        QPointF outerOut = p + normOut * (wOut / 2);
-        QPointF innerIn = p - normIn * (wIn / 2);
-        QPointF innerOut = p - normOut * (wOut / 2);
-
-        // Находим пересечение линий, проходящих через outerIn вдоль dirIn и через outerOut вдоль dirOut
-        QPointF intersectOuter;
-        QLineF lineOuterIn(outerIn, outerIn + dirIn);
-        QLineF lineOuterOut(outerOut, outerOut + dirOut);
-        if (lineOuterIn.intersect(lineOuterOut, &intersectOuter) == QLineF::NoIntersection) {
-            // Параллельны – берём среднюю точку
-            intersectOuter = (outerIn + outerOut) / 2;
-        }
-        outer[i] = intersectOuter;
-
-        // Аналогично для внутренних
-        QPointF intersectInner;
-        QLineF lineInnerIn(innerIn, innerIn + dirIn);
-        QLineF lineInnerOut(innerOut, innerOut + dirOut);
-        if (lineInnerIn.intersect(lineInnerOut, &intersectInner) == QLineF::NoIntersection) {
-            intersectInner = (innerIn + innerOut) / 2;
-        }
-        inner[i] = intersectInner;
-    }
-
-    // Теперь рисуем каждый сегмент как четырёхугольник
-    for (int i = 0; i < n; ++i) {
-        int next = (i + 1) % n;
-        QPolygonF poly;
-        poly << outer[i] << outer[next] << inner[next] << inner[i];
-
-        painter->setBrush(QBrush(edgeColors[i]));
-        painter->setPen(Qt::NoPen);
-        painter->drawPolygon(poly);
-    }
-}
-*/
 void PolygonShape::scaleBySide(Handle side, const QPointF &from, const QPointF &to, bool keepProportion)
 {
-    Q_UNUSED(from); // начальная точка не используется в текущей реализации
-
+    Q_UNUSED(from);
     QRectF rect = boundingRect();
     QPointF center = rect.center();
 
@@ -313,152 +407,15 @@ void PolygonShape::scaleBySide(Handle side, const QPointF &from, const QPointF &
         return;
     }
 
-    prepareGeometryChange();
-    for (QPointF &p : m_points) {
+    // Масштабируем вершины относительно центра
+    for (QPointF &p : m_vertices) {
         p = center + QPointF((p.x() - center.x()) * sx, (p.y() - center.y()) * sy);
     }
     m_anchorPoint = center + QPointF((m_anchorPoint.x() - center.x()) * sx,
                                      (m_anchorPoint.y() - center.y()) * sy);
+    // Пересчитываем параметры из новых вершин
+    computeParametersFromVertices();
     updateRelativePoints();
     update();
 }
-/*
-QRectF PolygonShape::boundingRect() const
-{
-    if (m_points.isEmpty()) return QRectF();
 
-    qreal minX = m_points[0].x();
-    qreal minY = m_points[0].y();
-    qreal maxX = minX;
-    qreal maxY = minY;
-
-    for (const QPointF &p : m_points) {
-        if (p.x() < minX) minX = p.x();
-        if (p.x() > maxX) maxX = p.x();
-        if (p.y() < minY) minY = p.y();
-        if (p.y() > maxY) maxY = p.y();
-    }
-
-    // максимальная толщина среди всех сторон
-    qreal maxPenWidth = 17;
-    for (int w : edgeWidths) {
-        if (w > maxPenWidth) maxPenWidth = w;
-    }
-    qreal extra = maxPenWidth / 2.0 + 0.5; // запас на сглаживание
-
-    return QRectF(minX - extra, minY - extra,
-                  maxX - minX + 2 * extra,
-                  maxY - minY + 2 * extra);
-}
-*/
-
-
-Shape* PolygonShape::clone(const QPointF &newCenter) const
-{
-    PolygonShape *p = new PolygonShape(newCenter, m_relativePoints);
-    p->edgeColors = edgeColors;          // копируем цвета сторон
-    p->edgeWidths = edgeWidths;          // копируем толщины
-    p->fill = fill;                      // копируем заливку
-    p->fillColor = fillColor;            // копируем цвет заливки
-    return p;
-}
-
-void PolygonShape::setEdgeWidth(int index, int width)
-{
-    if (index < 0 || index >= edgeWidths.size()) return;
-    if (edgeWidths[index] == width) return;
-    prepareGeometryChange();  // Уведомляем сцену об изменении геометрии
-    edgeWidths[index] = width;
-    update();
-}
-
-
-//////////////////////////////////////
-
-QRectF PolygonShape::boundingRect() const
-{
-    if (m_points.isEmpty()) return QRectF();
-
-    qreal minX = m_points[0].x();
-    qreal minY = m_points[0].y();
-    qreal maxX = minX;
-    qreal maxY = minY;
-
-    for (const QPointF &p : m_points) {
-        if (p.x() < minX) minX = p.x();
-        if (p.x() > maxX) maxX = p.x();
-        if (p.y() < minY) minY = p.y();
-        if (p.y() > maxY) maxY = p.y();
-    }
-
-    const qreal extra = 9; // минимальный запас на сглаживание
-    return QRectF(minX - extra, minY - extra,
-                  maxX - minX + 2 * extra,
-                  maxY - minY + 2 * extra);
-}
-
-void PolygonShape::draw(QPainter *painter)
-{
-    int n = m_points.size();
-    if (n < 2) return;
-
-    // Заливка всей фигуры (если включена)
-    if (fill) {
-        QPainterPath path;
-        path.addPolygon(QPolygonF(m_points));
-        painter->fillPath(path, QBrush(fillColor));
-    }
-
-    // Вычисляем внутренние точки для каждой вершины
-    QVector<QPointF> innerPoints(n);
-
-    for (int i = 0; i < n; ++i) {
-        int prev = (i - 1 + n) % n;
-        int next = (i + 1) % n;
-
-        QPointF A = m_points[i];
-        QPointF B = m_points[prev]; // предыдущая вершина
-        QPointF C = m_points[next]; // следующая вершина
-
-        // Направления сторон (от начала к концу)
-        QPointF dirPrev = A - B;
-        QPointF dirCurr = C - A;
-
-        qreal lenPrev = std::sqrt(dirPrev.x()*dirPrev.x() + dirPrev.y()*dirPrev.y());
-        qreal lenCurr = std::sqrt(dirCurr.x()*dirCurr.x() + dirCurr.y()*dirCurr.y());
-
-        if (lenPrev > 0) dirPrev /= lenPrev;
-        if (lenCurr > 0) dirCurr /= lenCurr;
-
-        // Левая нормаль (поворот на +90°), направленная внутрь при обходе против часовой стрелки
-        QPointF normPrev(-dirPrev.y(), dirPrev.x());  // левая нормаль
-        QPointF normCurr(-dirCurr.y(), dirCurr.x());
-
-        qreal halfPrev = edgeWidths[prev] / 2.0;
-        qreal halfCurr = edgeWidths[i] / 2.0;
-
-        // Точки, смещённые внутрь вдоль нормалей
-        QPointF innerPrev = A + normPrev * halfPrev;
-        QPointF innerCurr = A + normCurr * halfCurr;
-
-        // Находим пересечение линий, идущих через эти точки вдоль направлений сторон
-        QPointF intersect;
-        if (intersectLines(innerPrev, dirPrev, innerCurr, dirCurr, intersect)) {
-            innerPoints[i] = intersect;
-        } else {
-            // Если стороны параллельны (редкий случай) – берём среднее
-            innerPoints[i] = (innerPrev + innerCurr) / 2.0;
-        }
-    }
-
-    // Рисуем каждую сторону как четырёхугольник
-    for (int i = 0; i < n; ++i) {
-        int next = (i + 1) % n;
-        QPolygonF quad;
-        quad << m_points[i] << m_points[next] << innerPoints[next] << innerPoints[i];
-
-        painter->setBrush(QBrush(edgeColors[i]));
-        painter->setPen(Qt::NoPen);
-        painter->drawPolygon(quad);
-    }
-}

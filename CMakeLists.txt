@@ -20,9 +20,9 @@ add_executable(ShapeEditor
     circleshape.h circleshape.cpp
     customshape.h customshape.cpp
     createdialog.h createdialog.cpp
-    polylineshape.h polylineshape.cpp
     groupshape.h groupshape.cpp 
 )
 
 # Линкуем с Qt
 target_link_libraries(ShapeEditor Qt5::Widgets)
+set(CMAKE_BUILD_TYPE Debug)

@@ -4,7 +4,6 @@
 #include <QPainter>
 #include <QLineF>
 #include <QTextStream>
-#include "polylineshape.h"
 #include "circleshape.h"
 #include "polygonshape.h"
 #include <QDebug>
@@ -53,8 +52,7 @@ void GroupShape::load(QTextStream &in)
             child = new PolygonShape();
         } else if (childType == "CircleShape") {
             child = new CircleShape();
-        } else if (childType == "PolylineShape") {
-            child = new PolylineShape();
+        
         } else if (childType == "GroupShape") {
             child = new GroupShape();
         } else {

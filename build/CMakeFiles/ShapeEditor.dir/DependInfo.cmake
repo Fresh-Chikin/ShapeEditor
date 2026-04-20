@@ -17,7 +17,6 @@ set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/liza/ShapeEditor/main.cpp" "CMakeFiles/ShapeEditor.dir/main.cpp.o" "gcc" "CMakeFiles/ShapeEditor.dir/main.cpp.o.d"
   "/home/liza/ShapeEditor/mainwindow.cpp" "CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o" "gcc" "CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o.d"
   "/home/liza/ShapeEditor/polygonshape.cpp" "CMakeFiles/ShapeEditor.dir/polygonshape.cpp.o" "gcc" "CMakeFiles/ShapeEditor.dir/polygonshape.cpp.o.d"
-  "/home/liza/ShapeEditor/polylineshape.cpp" "CMakeFiles/ShapeEditor.dir/polylineshape.cpp.o" "gcc" "CMakeFiles/ShapeEditor.dir/polylineshape.cpp.o.d"
   "/home/liza/ShapeEditor/shape.cpp" "CMakeFiles/ShapeEditor.dir/shape.cpp.o" "gcc" "CMakeFiles/ShapeEditor.dir/shape.cpp.o.d"
   )
 

@@ -17,7 +17,7 @@
 
 #include "groupshape.h" 
 #include "shape.h"
-#include "polylineshape.h"
+
 #include "customshape.h"
 
 
@@ -123,7 +123,8 @@ bool m_isResizingSide;
 
     // Для рисования ломаной
     bool m_drawingPolyline;
-    PolylineShape *m_tempPolyline;
+    
+    QVector<QPointF> m_tempPolylinePoints;  // временные точки для рисования
     QGraphicsLineItem *m_tempLine;
 
     // Виджеты панели свойств

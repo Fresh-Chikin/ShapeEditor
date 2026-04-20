@@ -347,30 +347,6 @@ polygonshape.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/polygonshape.cpp.s
 .PHONY : polygonshape.cpp.s
 
-polylineshape.o: polylineshape.cpp.o
-.PHONY : polylineshape.o
-
-# target to build an object file
-polylineshape.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/polylineshape.cpp.o
-.PHONY : polylineshape.cpp.o
-
-polylineshape.i: polylineshape.cpp.i
-.PHONY : polylineshape.i
-
-# target to preprocess a source file
-polylineshape.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/polylineshape.cpp.i
-.PHONY : polylineshape.cpp.i
-
-polylineshape.s: polylineshape.cpp.s
-.PHONY : polylineshape.s
-
-# target to generate assembly for a file
-polylineshape.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/polylineshape.cpp.s
-.PHONY : polylineshape.cpp.s
-
 shape.o: shape.cpp.o
 .PHONY : shape.o
 
@@ -430,9 +406,6 @@ help:
 	@echo "... polygonshape.o"
 	@echo "... polygonshape.i"
 	@echo "... polygonshape.s"
-	@echo "... polylineshape.o"
-	@echo "... polylineshape.i"
-	@echo "... polylineshape.s"
 	@echo "... shape.o"
 	@echo "... shape.i"
 	@echo "... shape.s"

@@ -18,8 +18,6 @@ file(REMOVE_RECURSE
   "CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o.d"
   "CMakeFiles/ShapeEditor.dir/polygonshape.cpp.o"
   "CMakeFiles/ShapeEditor.dir/polygonshape.cpp.o.d"
-  "CMakeFiles/ShapeEditor.dir/polylineshape.cpp.o"
-  "CMakeFiles/ShapeEditor.dir/polylineshape.cpp.o.d"
   "CMakeFiles/ShapeEditor.dir/shape.cpp.o"
   "CMakeFiles/ShapeEditor.dir/shape.cpp.o.d"
   "ShapeEditor"
