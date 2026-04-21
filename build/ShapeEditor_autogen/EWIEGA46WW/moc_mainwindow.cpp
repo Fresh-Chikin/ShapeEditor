@@ -22,8 +22,8 @@ QT_BEGIN_MOC_NAMESPACE
 QT_WARNING_PUSH
 QT_WARNING_DISABLE_DEPRECATED
 struct qt_meta_stringdata_MainWindow_t {
-    QByteArrayData data[26];
-    char stringdata0[406];
+    QByteArrayData data[28];
+    char stringdata0[444];
 };
 #define QT_MOC_LITERAL(idx, ofs, len) \
     Q_STATIC_BYTE_ARRAY_DATA_HEADER_INITIALIZER_WITH_OFFSET(len, \
@@ -33,34 +33,37 @@ struct qt_meta_stringdata_MainWindow_t {
 static const qt_meta_stringdata_MainWindow_t qt_meta_stringdata_MainWindow = {
     {
 QT_MOC_LITERAL(0, 0, 10), // "MainWindow"
-QT_MOC_LITERAL(1, 11, 9), // "saveScene"
-QT_MOC_LITERAL(2, 21, 0), // ""
-QT_MOC_LITERAL(3, 22, 9), // "loadScene"
-QT_MOC_LITERAL(4, 32, 19), // "onLayersItemChanged"
-QT_MOC_LITERAL(5, 52, 16), // "QListWidgetItem*"
-QT_MOC_LITERAL(6, 69, 4), // "item"
-QT_MOC_LITERAL(7, 74, 25), // "onLayersItemDoubleClicked"
-QT_MOC_LITERAL(8, 100, 19), // "createShapeFromMenu"
-QT_MOC_LITERAL(9, 120, 14), // "showProperties"
-QT_MOC_LITERAL(10, 135, 21), // "updatePropertiesPanel"
-QT_MOC_LITERAL(11, 157, 19), // "deleteSelectedShape"
-QT_MOC_LITERAL(12, 177, 16), // "applyAnchorPoint"
-QT_MOC_LITERAL(13, 194, 19), // "mergeSelectedShapes"
-QT_MOC_LITERAL(14, 214, 14), // "addShapeToMenu"
-QT_MOC_LITERAL(15, 229, 6), // "Shape*"
-QT_MOC_LITERAL(16, 236, 5), // "shape"
-QT_MOC_LITERAL(17, 242, 20), // "createRegularPolygon"
-QT_MOC_LITERAL(18, 263, 12), // "bringToFront"
-QT_MOC_LITERAL(19, 276, 10), // "sendToBack"
-QT_MOC_LITERAL(20, 287, 12), // "bringForward"
-QT_MOC_LITERAL(21, 300, 12), // "sendBackward"
-QT_MOC_LITERAL(22, 313, 19), // "groupSelectedShapes"
-QT_MOC_LITERAL(23, 333, 24), // "createGroupFromSelection"
-QT_MOC_LITERAL(24, 358, 20), // "ungroupSelectedShape"
-QT_MOC_LITERAL(25, 379, 26) // "createNewGroupFromSelected"
+QT_MOC_LITERAL(1, 11, 18), // "saveSelectedShapes"
+QT_MOC_LITERAL(2, 30, 0), // ""
+QT_MOC_LITERAL(3, 31, 18), // "loadShapesFromFile"
+QT_MOC_LITERAL(4, 50, 9), // "saveScene"
+QT_MOC_LITERAL(5, 60, 9), // "loadScene"
+QT_MOC_LITERAL(6, 70, 19), // "onLayersItemChanged"
+QT_MOC_LITERAL(7, 90, 16), // "QListWidgetItem*"
+QT_MOC_LITERAL(8, 107, 4), // "item"
+QT_MOC_LITERAL(9, 112, 25), // "onLayersItemDoubleClicked"
+QT_MOC_LITERAL(10, 138, 19), // "createShapeFromMenu"
+QT_MOC_LITERAL(11, 158, 14), // "showProperties"
+QT_MOC_LITERAL(12, 173, 21), // "updatePropertiesPanel"
+QT_MOC_LITERAL(13, 195, 19), // "deleteSelectedShape"
+QT_MOC_LITERAL(14, 215, 16), // "applyAnchorPoint"
+QT_MOC_LITERAL(15, 232, 19), // "mergeSelectedShapes"
+QT_MOC_LITERAL(16, 252, 14), // "addShapeToMenu"
+QT_MOC_LITERAL(17, 267, 6), // "Shape*"
+QT_MOC_LITERAL(18, 274, 5), // "shape"
+QT_MOC_LITERAL(19, 280, 20), // "createRegularPolygon"
+QT_MOC_LITERAL(20, 301, 12), // "bringToFront"
+QT_MOC_LITERAL(21, 314, 10), // "sendToBack"
+QT_MOC_LITERAL(22, 325, 12), // "bringForward"
+QT_MOC_LITERAL(23, 338, 12), // "sendBackward"
+QT_MOC_LITERAL(24, 351, 19), // "groupSelectedShapes"
+QT_MOC_LITERAL(25, 371, 24), // "createGroupFromSelection"
+QT_MOC_LITERAL(26, 396, 20), // "ungroupSelectedShape"
+QT_MOC_LITERAL(27, 417, 26) // "createNewGroupFromSelected"
 
     },
-    "MainWindow\0saveScene\0\0loadScene\0"
+    "MainWindow\0saveSelectedShapes\0\0"
+    "loadShapesFromFile\0saveScene\0loadScene\0"
     "onLayersItemChanged\0QListWidgetItem*\0"
     "item\0onLayersItemDoubleClicked\0"
     "createShapeFromMenu\0showProperties\0"
@@ -80,7 +83,7 @@ static const uint qt_meta_data_MainWindow[] = {
        8,       // revision
        0,       // classname
        0,    0, // classinfo
-      20,   14, // methods
+      22,   14, // methods
        0,    0, // properties
        0,    0, // enums/sets
        0,    0, // constructors
@@ -88,39 +91,43 @@ static const uint qt_meta_data_MainWindow[] = {
        0,       // signalCount
 
  // slots: name, argc, parameters, tag, flags
-       1,    0,  114,    2, 0x08 /* Private */,
-       3,    0,  115,    2, 0x08 /* Private */,
-       4,    1,  116,    2, 0x08 /* Private */,
-       7,    1,  119,    2, 0x08 /* Private */,
-       8,    0,  122,    2, 0x08 /* Private */,
-       9,    0,  123,    2, 0x08 /* Private */,
-      10,    0,  124,    2, 0x08 /* Private */,
-      11,    0,  125,    2, 0x08 /* Private */,
-      12,    0,  126,    2, 0x08 /* Private */,
-      13,    0,  127,    2, 0x08 /* Private */,
-      14,    1,  128,    2, 0x08 /* Private */,
-      17,    0,  131,    2, 0x08 /* Private */,
-      18,    0,  132,    2, 0x08 /* Private */,
-      19,    0,  133,    2, 0x08 /* Private */,
-      20,    0,  134,    2, 0x08 /* Private */,
-      21,    0,  135,    2, 0x08 /* Private */,
-      22,    0,  136,    2, 0x08 /* Private */,
-      23,    0,  137,    2, 0x08 /* Private */,
-      24,    0,  138,    2, 0x08 /* Private */,
-      25,    0,  139,    2, 0x08 /* Private */,
+       1,    0,  124,    2, 0x08 /* Private */,
+       3,    0,  125,    2, 0x08 /* Private */,
+       4,    0,  126,    2, 0x08 /* Private */,
+       5,    0,  127,    2, 0x08 /* Private */,
+       6,    1,  128,    2, 0x08 /* Private */,
+       9,    1,  131,    2, 0x08 /* Private */,
+      10,    0,  134,    2, 0x08 /* Private */,
+      11,    0,  135,    2, 0x08 /* Private */,
+      12,    0,  136,    2, 0x08 /* Private */,
+      13,    0,  137,    2, 0x08 /* Private */,
+      14,    0,  138,    2, 0x08 /* Private */,
+      15,    0,  139,    2, 0x08 /* Private */,
+      16,    1,  140,    2, 0x08 /* Private */,
+      19,    0,  143,    2, 0x08 /* Private */,
+      20,    0,  144,    2, 0x08 /* Private */,
+      21,    0,  145,    2, 0x08 /* Private */,
+      22,    0,  146,    2, 0x08 /* Private */,
+      23,    0,  147,    2, 0x08 /* Private */,
+      24,    0,  148,    2, 0x08 /* Private */,
+      25,    0,  149,    2, 0x08 /* Private */,
+      26,    0,  150,    2, 0x08 /* Private */,
+      27,    0,  151,    2, 0x08 /* Private */,
 
  // slots: parameters
     QMetaType::Void,
     QMetaType::Void,
-    QMetaType::Void, 0x80000000 | 5,    6,
-    QMetaType::Void, 0x80000000 | 5,    6,
+    QMetaType::Void,
+    QMetaType::Void,
+    QMetaType::Void, 0x80000000 | 7,    8,
+    QMetaType::Void, 0x80000000 | 7,    8,
     QMetaType::Void,
     QMetaType::Void,
     QMetaType::Void,
     QMetaType::Void,
     QMetaType::Void,
     QMetaType::Void,
-    QMetaType::Void, 0x80000000 | 15,   16,
+    QMetaType::Void, 0x80000000 | 17,   18,
     QMetaType::Void,
     QMetaType::Void,
     QMetaType::Void,
@@ -140,32 +147,34 @@ void MainWindow::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, 
         auto *_t = static_cast<MainWindow *>(_o);
         (void)_t;
         switch (_id) {
-        case 0: _t->saveScene(); break;
-        case 1: _t->loadScene(); break;
-        case 2: _t->onLayersItemChanged((*reinterpret_cast< QListWidgetItem*(*)>(_a[1]))); break;
-        case 3: _t->onLayersItemDoubleClicked((*reinterpret_cast< QListWidgetItem*(*)>(_a[1]))); break;
-        case 4: _t->createShapeFromMenu(); break;
-        case 5: _t->showProperties(); break;
-        case 6: _t->updatePropertiesPanel(); break;
-        case 7: _t->deleteSelectedShape(); break;
-        case 8: _t->applyAnchorPoint(); break;
-        case 9: _t->mergeSelectedShapes(); break;
-        case 10: _t->addShapeToMenu((*reinterpret_cast< Shape*(*)>(_a[1]))); break;
-        case 11: _t->createRegularPolygon(); break;
-        case 12: _t->bringToFront(); break;
-        case 13: _t->sendToBack(); break;
-        case 14: _t->bringForward(); break;
-        case 15: _t->sendBackward(); break;
-        case 16: _t->groupSelectedShapes(); break;
-        case 17: _t->createGroupFromSelection(); break;
-        case 18: _t->ungroupSelectedShape(); break;
-        case 19: _t->createNewGroupFromSelected(); break;
+        case 0: _t->saveSelectedShapes(); break;
+        case 1: _t->loadShapesFromFile(); break;
+        case 2: _t->saveScene(); break;
+        case 3: _t->loadScene(); break;
+        case 4: _t->onLayersItemChanged((*reinterpret_cast< QListWidgetItem*(*)>(_a[1]))); break;
+        case 5: _t->onLayersItemDoubleClicked((*reinterpret_cast< QListWidgetItem*(*)>(_a[1]))); break;
+        case 6: _t->createShapeFromMenu(); break;
+        case 7: _t->showProperties(); break;
+        case 8: _t->updatePropertiesPanel(); break;
+        case 9: _t->deleteSelectedShape(); break;
+        case 10: _t->applyAnchorPoint(); break;
+        case 11: _t->mergeSelectedShapes(); break;
+        case 12: _t->addShapeToMenu((*reinterpret_cast< Shape*(*)>(_a[1]))); break;
+        case 13: _t->createRegularPolygon(); break;
+        case 14: _t->bringToFront(); break;
+        case 15: _t->sendToBack(); break;
+        case 16: _t->bringForward(); break;
+        case 17: _t->sendBackward(); break;
+        case 18: _t->groupSelectedShapes(); break;
+        case 19: _t->createGroupFromSelection(); break;
+        case 20: _t->ungroupSelectedShape(); break;
+        case 21: _t->createNewGroupFromSelected(); break;
         default: ;
         }
     } else if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
         switch (_id) {
         default: *reinterpret_cast<int*>(_a[0]) = -1; break;
-        case 10:
+        case 12:
             switch (*reinterpret_cast<int*>(_a[1])) {
             default: *reinterpret_cast<int*>(_a[0]) = -1; break;
             case 0:
@@ -205,13 +214,13 @@ int MainWindow::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 20)
+        if (_id < 22)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 20;
+        _id -= 22;
     } else if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 20)
+        if (_id < 22)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 20;
+        _id -= 22;
     }
     return _id;
 }

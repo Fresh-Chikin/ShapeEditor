@@ -40,6 +40,8 @@ protected:
 
 private slots:
     
+    void saveSelectedShapes();
+    void loadShapesFromFile();
     void saveScene();                     // добавить
     void loadScene();                     // добавить
     void onLayersItemChanged(QListWidgetItem *item);

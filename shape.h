@@ -24,6 +24,9 @@ enum Handle {
     explicit Shape(QGraphicsItem *parent = nullptr);
     virtual ~Shape();
 
+    int id() const { return m_id; }
+    void setId(int id) { m_id = id; }
+
 static void skipComments(QTextStream &in);
 static QString readNonEmptyLine(QTextStream &in);
 
@@ -80,7 +83,10 @@ virtual void setVertexAngle(int index, qreal newAngle) { Q_UNUSED(index); Q_UNUS
     const QVector<QPointF>& relativePoints() const { return m_relativePoints; }
 
 protected:
-   
+
+    static int nextId; 
+    int m_id;
+
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
 
     void drawResizeHandles(QPainter *painter);   // рисует квадратики на вершинах
