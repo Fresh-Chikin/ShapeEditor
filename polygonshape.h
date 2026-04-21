@@ -15,6 +15,8 @@ public:
     QRectF boundingRect() const override;
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
 
+    QPointF center() const override;
+
     // Переопределения методов для взаимодействия с мышью
     bool hitTest(const QPointF &point) const override;
     int hitTestVertex(const QPointF &point) const override;

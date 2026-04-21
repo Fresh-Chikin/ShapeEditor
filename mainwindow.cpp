@@ -131,7 +131,11 @@ MainWindow::MainWindow(QWidget *parent)
 setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
 
 
+    #ifdef QT_DEBUG
+    showMaximized();   // окно с заголовком и кнопкой свернуть
+#else
     showFullScreen();
+#endif
 }
 
 MainWindow::~MainWindow() {}
@@ -241,6 +245,14 @@ shapeBar->addAction(saveAction);
 QAction *loadAction = new QAction("Загрузить", this);
 connect(loadAction, &QAction::triggered, this, &MainWindow::loadScene);
 shapeBar->addAction(loadAction);
+
+QAction *saveSelectedAction = new QAction("Сохранить выделенные", this);
+connect(saveSelectedAction, &QAction::triggered, this, &MainWindow::saveSelectedShapes);
+shapeBar->addAction(saveSelectedAction);
+
+QAction *loadShapesAction = new QAction("Загрузить фигуры", this);
+connect(loadShapesAction, &QAction::triggered, this, &MainWindow::loadShapesFromFile);
+shapeBar->addAction(loadShapesAction);
 }
 
 void MainWindow::createShapeFromMenu()
@@ -1564,10 +1576,9 @@ void MainWindow::updateLayersList()
     m_layersList->clear();
 
     for (Shape *shape : m_allShapes) {
-        QString name = shape->getName();
-        
-
-        QListWidgetItem *item = new QListWidgetItem(name);
+        if (!shape) continue;
+        QString text = QString("%1: %2").arg(shape->id()).arg(shape->getName());
+        QListWidgetItem *item = new QListWidgetItem(text);
         item->setFlags(item->flags() | Qt::ItemIsUserCheckable | Qt::ItemIsEditable);
         item->setCheckState(shape->isSelected() ? Qt::Checked : Qt::Unchecked);
         item->setData(Qt::UserRole, QVariant::fromValue(shape));
@@ -1717,4 +1728,45 @@ GroupShape* MainWindow::findParentGroup(Shape *shape) const
             return group;
     }
     return nullptr;
+}
+
+void MainWindow::saveSelectedShapes()
+{
+    if (m_selectedShapes.isEmpty()) {
+        QMessageBox::warning(this, "Сохранение", "Нет выделенных фигур.");
+        return;
+    }
+    QString fileName = QFileDialog::getSaveFileName(this, "Сохранить выделенные фигуры", "", "Text files (*.txt)");
+    if (fileName.isEmpty()) return;
+    QFile file(fileName);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) return;
+    QTextStream out(&file);
+    out << m_selectedShapes.size() << "\n";
+    for (Shape *shape : m_selectedShapes) {
+        shape->save(out);
+    }
+    file.close();
+}
+
+void MainWindow::loadShapesFromFile()
+{
+    QString fileName = QFileDialog::getOpenFileName(this, "Загрузить фигуры", "", "Text files (*.txt)");
+    if (fileName.isEmpty()) return;
+    QFile file(fileName);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return;
+    QTextStream in(&file);
+    int count; in >> count; in.readLine();
+    for (int i = 0; i < count; ++i) {
+        QString typeStr; in >> typeStr; in.readLine();
+        Shape *shape = nullptr;
+        if (typeStr == "PolygonShape") shape = new PolygonShape();
+        else if (typeStr == "CircleShape") shape = new CircleShape();
+        else if (typeStr == "GroupShape") shape = new GroupShape();
+        else continue;
+        shape->load(in);
+        m_scene->addItem(shape);
+        m_allShapes.append(shape);
+    }
+    file.close();
+    updateLayersList();
 }

@@ -20,6 +20,7 @@ CircleShape::CircleShape() : CircleShape(QPointF(), 0) {}
 void CircleShape::save(QTextStream &out) const
 {
     out << itemType() << "\n";
+   
     out << m_name << "\n";
     out << m_radius << "\n";
     out << m_centerOffset.x() << " " << m_centerOffset.y() << "\n";
@@ -35,6 +36,7 @@ void CircleShape::save(QTextStream &out) const
 
 void CircleShape::load(QTextStream &in)
 {
+    
     // Имя
     in >> m_name; in.readLine();
 

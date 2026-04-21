@@ -65,7 +65,7 @@ virtual void setVertexAngle(int index, qreal newAngle) { Q_UNUSED(index); Q_UNUS
     void setSelected(bool sel);
     bool isSelected() const { return m_selected; }
     QPointF anchorPoint() const { return m_anchorPoint; }
-    QPointF center() const; // центр масс (среднее вершин)
+    virtual QPointF center() const; // центр масс (среднее вершин)
 
     // Свойства сторон (цвет и толщина)
     QVector<QColor> edgeColors;
@@ -79,8 +79,14 @@ virtual void setVertexAngle(int index, qreal newAngle) { Q_UNUSED(index); Q_UNUS
     const QVector<QPointF>& points() const { return m_points; }
     const QVector<QPointF>& relativePoints() const { return m_relativePoints; }
 
+int id() const { return m_id; }
+void setId(int id) { m_id = id; }
+    
+
 protected:
-   
+
+    int m_id;
+
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
 
     void drawResizeHandles(QPainter *painter);   // рисует квадратики на вершинах

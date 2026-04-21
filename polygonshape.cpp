@@ -116,6 +116,7 @@ void PolygonShape::setSideLength(int index, qreal newLength)
 
 void PolygonShape::setVertexAngle(int index, qreal newAngle)
 {
+    
     if (index < 0 || index >= m_sides) return;
     newAngle = qBound<qreal>(0.1, newAngle, 179.9);
     if (qFuzzyCompare(m_angles[index], newAngle)) return;
@@ -177,7 +178,6 @@ bool PolygonShape::hitTestAnchor(const QPointF &point) const
 // ---------- Bounding rect ----------
 QRectF PolygonShape::boundingRect() const
 {
-    
     if (m_vertices.isEmpty()) return QRectF();
     qreal minX = m_vertices[0].x(), minY = m_vertices[0].y();
     qreal maxX = minX, maxY = minY;
@@ -187,11 +187,13 @@ QRectF PolygonShape::boundingRect() const
         if (p.y() < minY) minY = p.y();
         if (p.y() > maxY) maxY = p.y();
     }
+    // Учитываем максимальную толщину линии
     qreal maxWidth = 0;
     for (int w : edgeWidths) if (w > maxWidth) maxWidth = w;
     qreal extra = maxWidth / 2.0 + 0.5;
     return QRectF(minX - extra, minY - extra,
-                  maxX - minX + 2*extra, maxY - minY + 2*extra);
+                  maxX - minX + 2*extra,
+                  maxY - minY + 2*extra);
 }
 
 // ---------- Отрисовка ----------
@@ -289,6 +291,7 @@ void PolygonShape::updateRelativePoints()
 void PolygonShape::save(QTextStream &out) const
 {
     out << itemType() << "\n";
+    
     out << m_name << "\n";
     out << m_sides << "\n";
     for (int i = 0; i < m_sides; ++i)
@@ -306,6 +309,7 @@ void PolygonShape::save(QTextStream &out) const
 
 void PolygonShape::load(QTextStream &in)
 {
+    
     in >> m_name; in.readLine();
     in >> m_sides; in.readLine();
     m_lengths.resize(m_sides);
@@ -419,3 +423,11 @@ void PolygonShape::scaleBySide(Handle side, const QPointF &from, const QPointF &
     update();
 }
 
+QPointF PolygonShape::center() const {
+    if (m_vertices.isEmpty()) return QPointF();
+    QPointF sum;
+    for (const QPointF &p : m_vertices) {
+        sum += p;
+    }
+    return sum / m_vertices.size();
+}

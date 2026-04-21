@@ -20,6 +20,7 @@ bool contains(Shape *shape) const { return m_children.contains(shape); }
     void draw(QPainter *painter) override;
     int sideCount() const override { return 0; }
     QRectF boundingRect() const override;
+    QPointF center() const override;
 
     bool hitTest(const QPointF &point) const override;
     int hitTestVertex(const QPointF &point) const override { return -1; }

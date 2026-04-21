@@ -28,6 +28,7 @@ GroupShape::~GroupShape()
 void GroupShape::save(QTextStream &out) const
 {
     out << itemType() << "\n";
+  
     out << m_name << "\n";
     out << m_children.size() << "\n";
     for (Shape *child : m_children) {
@@ -39,6 +40,7 @@ void GroupShape::save(QTextStream &out) const
 
 void GroupShape::load(QTextStream &in)
 {
+    
     // Имя группы
     m_name = in.readLine(); // имя может содержать пробелы
 
@@ -71,6 +73,11 @@ void GroupShape::load(QTextStream &in)
     int fillInt; QString fillColorName; in >> fillInt >> fillColorName; in.readLine();
     fill = (fillInt != 0);
     fillColor = QColor(fillColorName);
+}
+
+QPointF GroupShape::center() const
+{
+    return boundingRect().center();
 }
 
 QRectF GroupShape::boundingRect() const

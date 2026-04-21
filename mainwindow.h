@@ -62,7 +62,8 @@ void sendBackward();
     void ungroupSelectedShape();
     void createNewGroupFromSelected();
 
-    
+    void saveSelectedShapes();
+    void loadShapesFromFile();
 
 private:
 

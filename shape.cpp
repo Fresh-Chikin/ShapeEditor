@@ -1,8 +1,10 @@
 #include "shape.h"
 #include <QStyleOptionGraphicsItem>
 
+static int nextId = 1;
+
 Shape::Shape(QGraphicsItem *parent)
-    : QGraphicsObject(parent), m_selected(false)
+    : QGraphicsObject(parent), m_selected(false), m_id(nextId++)
 {
     setFlag(QGraphicsItem::ItemIsSelectable, false);
     setFlag(QGraphicsItem::ItemIsMovable, false);
