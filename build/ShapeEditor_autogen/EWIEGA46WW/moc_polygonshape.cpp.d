@@ -1,4 +1,4 @@
-/home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/moc_polylineshape.cpp: /home/liza/ShapeEditor/polylineshape.h \
+/home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/moc_polygonshape.cpp: /home/liza/ShapeEditor/polygonshape.h \
   /home/liza/ShapeEditor/build/ShapeEditor_autogen/moc_predefs.h \
   /home/liza/ShapeEditor/shape.h \
   /usr/include/asm-generic/errno-base.h \

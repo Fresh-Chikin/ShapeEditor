@@ -8,8 +8,6 @@ ShapeEditor_autogen/timestamp: \
 	/home/liza/ShapeEditor/circleshape.h \
 	/home/liza/ShapeEditor/createdialog.cpp \
 	/home/liza/ShapeEditor/createdialog.h \
-	/home/liza/ShapeEditor/customshape.cpp \
-	/home/liza/ShapeEditor/customshape.h \
 	/home/liza/ShapeEditor/groupshape.cpp \
 	/home/liza/ShapeEditor/groupshape.h \
 	/home/liza/ShapeEditor/main.cpp \
@@ -17,8 +15,6 @@ ShapeEditor_autogen/timestamp: \
 	/home/liza/ShapeEditor/mainwindow.h \
 	/home/liza/ShapeEditor/polygonshape.cpp \
 	/home/liza/ShapeEditor/polygonshape.h \
-	/home/liza/ShapeEditor/polylineshape.cpp \
-	/home/liza/ShapeEditor/polylineshape.h \
 	/home/liza/ShapeEditor/shape.cpp \
 	/home/liza/ShapeEditor/shape.h \
 	/usr/include/asm-generic/errno-base.h \

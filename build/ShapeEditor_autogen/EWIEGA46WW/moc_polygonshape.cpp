@@ -1,5 +1,5 @@
 /****************************************************************************
-** Meta object code from reading C++ file 'polylineshape.h'
+** Meta object code from reading C++ file 'polygonshape.h'
 **
 ** Created by: The Qt Meta Object Compiler version 67 (Qt 5.15.13)
 **
@@ -7,11 +7,11 @@
 *****************************************************************************/
 
 #include <memory>
-#include "../../../polylineshape.h"
+#include "../../../polygonshape.h"
 #include <QtCore/qbytearray.h>
 #include <QtCore/qmetatype.h>
 #if !defined(Q_MOC_OUTPUT_REVISION)
-#error "The header file 'polylineshape.h' doesn't include <QObject>."
+#error "The header file 'polygonshape.h' doesn't include <QObject>."
 #elif Q_MOC_OUTPUT_REVISION != 67
 #error "This file was generated using the moc from 5.15.13. It"
 #error "cannot be used with the include files from this version of Qt."
@@ -21,25 +21,25 @@
 QT_BEGIN_MOC_NAMESPACE
 QT_WARNING_PUSH
 QT_WARNING_DISABLE_DEPRECATED
-struct qt_meta_stringdata_PolylineShape_t {
+struct qt_meta_stringdata_PolygonShape_t {
     QByteArrayData data[1];
-    char stringdata0[14];
+    char stringdata0[13];
 };
 #define QT_MOC_LITERAL(idx, ofs, len) \
     Q_STATIC_BYTE_ARRAY_DATA_HEADER_INITIALIZER_WITH_OFFSET(len, \
-    qptrdiff(offsetof(qt_meta_stringdata_PolylineShape_t, stringdata0) + ofs \
+    qptrdiff(offsetof(qt_meta_stringdata_PolygonShape_t, stringdata0) + ofs \
         - idx * sizeof(QByteArrayData)) \
     )
-static const qt_meta_stringdata_PolylineShape_t qt_meta_stringdata_PolylineShape = {
+static const qt_meta_stringdata_PolygonShape_t qt_meta_stringdata_PolygonShape = {
     {
-QT_MOC_LITERAL(0, 0, 13) // "PolylineShape"
+QT_MOC_LITERAL(0, 0, 12) // "PolygonShape"
 
     },
-    "PolylineShape"
+    "PolygonShape"
 };
 #undef QT_MOC_LITERAL
 
-static const uint qt_meta_data_PolylineShape[] = {
+static const uint qt_meta_data_PolygonShape[] = {
 
  // content:
        8,       // revision
@@ -55,7 +55,7 @@ static const uint qt_meta_data_PolylineShape[] = {
        0        // eod
 };
 
-void PolylineShape::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+void PolygonShape::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     (void)_o;
     (void)_id;
@@ -63,30 +63,30 @@ void PolylineShape::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _i
     (void)_a;
 }
 
-QT_INIT_METAOBJECT const QMetaObject PolylineShape::staticMetaObject = { {
+QT_INIT_METAOBJECT const QMetaObject PolygonShape::staticMetaObject = { {
     QMetaObject::SuperData::link<Shape::staticMetaObject>(),
-    qt_meta_stringdata_PolylineShape.data,
-    qt_meta_data_PolylineShape,
+    qt_meta_stringdata_PolygonShape.data,
+    qt_meta_data_PolygonShape,
     qt_static_metacall,
     nullptr,
     nullptr
 } };
 
 
-const QMetaObject *PolylineShape::metaObject() const
+const QMetaObject *PolygonShape::metaObject() const
 {
     return QObject::d_ptr->metaObject ? QObject::d_ptr->dynamicMetaObject() : &staticMetaObject;
 }
 
-void *PolylineShape::qt_metacast(const char *_clname)
+void *PolygonShape::qt_metacast(const char *_clname)
 {
     if (!_clname) return nullptr;
-    if (!strcmp(_clname, qt_meta_stringdata_PolylineShape.stringdata0))
+    if (!strcmp(_clname, qt_meta_stringdata_PolygonShape.stringdata0))
         return static_cast<void*>(this);
     return Shape::qt_metacast(_clname);
 }
 
-int PolylineShape::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+int PolygonShape::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = Shape::qt_metacall(_c, _id, _a);
     return _id;

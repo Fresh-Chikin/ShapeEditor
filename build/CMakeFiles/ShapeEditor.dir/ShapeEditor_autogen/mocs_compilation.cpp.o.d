@@ -358,10 +358,8 @@ CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o: \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qtabbar.h \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qrubberband.h \
  /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../groupshape.h \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../polylineshape.h \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../customshape.h \
  /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../polygonshape.h \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/moc_polylineshape.cpp \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../polylineshape.h \
+ /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/moc_polygonshape.cpp \
+ /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../polygonshape.h \
  /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/moc_shape.cpp \
  /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../shape.h

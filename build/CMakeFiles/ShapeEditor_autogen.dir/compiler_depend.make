@@ -10,8 +10,6 @@ ShapeEditor_autogen/timestamp: /home/liza/ShapeEditor/CMakeLists.txt \
   /home/liza/ShapeEditor/circleshape.h \
   /home/liza/ShapeEditor/createdialog.cpp \
   /home/liza/ShapeEditor/createdialog.h \
-  /home/liza/ShapeEditor/customshape.cpp \
-  /home/liza/ShapeEditor/customshape.h \
   /home/liza/ShapeEditor/groupshape.cpp \
   /home/liza/ShapeEditor/groupshape.h \
   /home/liza/ShapeEditor/main.cpp \
@@ -19,8 +17,6 @@ ShapeEditor_autogen/timestamp: /home/liza/ShapeEditor/CMakeLists.txt \
   /home/liza/ShapeEditor/mainwindow.h \
   /home/liza/ShapeEditor/polygonshape.cpp \
   /home/liza/ShapeEditor/polygonshape.h \
-  /home/liza/ShapeEditor/polylineshape.cpp \
-  /home/liza/ShapeEditor/polylineshape.h \
   /home/liza/ShapeEditor/shape.cpp \
   /home/liza/ShapeEditor/shape.h \
   /usr/bin/cmake \
@@ -562,8 +558,6 @@ ShapeEditor_autogen/timestamp: /home/liza/ShapeEditor/CMakeLists.txt \
   /home/liza/ShapeEditor/circleshape.h \
   /home/liza/ShapeEditor/createdialog.cpp \
   /home/liza/ShapeEditor/createdialog.h \
-  /home/liza/ShapeEditor/customshape.cpp \
-  /home/liza/ShapeEditor/customshape.h \
   /home/liza/ShapeEditor/groupshape.cpp \
   /home/liza/ShapeEditor/groupshape.h \
   /home/liza/ShapeEditor/main.cpp \
@@ -571,8 +565,6 @@ ShapeEditor_autogen/timestamp: /home/liza/ShapeEditor/CMakeLists.txt \
   /home/liza/ShapeEditor/mainwindow.h \
   /home/liza/ShapeEditor/polygonshape.cpp \
   /home/liza/ShapeEditor/polygonshape.h \
-  /home/liza/ShapeEditor/polylineshape.cpp \
-  /home/liza/ShapeEditor/polylineshape.h \
   /home/liza/ShapeEditor/shape.cpp \
   /home/liza/ShapeEditor/shape.h \
   /usr/bin/cmake \
@@ -1115,12 +1107,6 @@ ShapeEditor_autogen/timestamp: /home/liza/ShapeEditor/CMakeLists.txt \
 
 /usr/share/cmake-3.28/Modules/Platform/Linux-GNU-C.cmake:
 
-/usr/share/cmake-3.28/Modules/Internal/FeatureTesting.cmake:
-
-/usr/share/cmake-3.28/Modules/Compiler/zOS-C-DetermineCompiler.cmake:
-
-/usr/share/cmake-3.28/Modules/Compiler/XLClang-CXX-DetermineCompiler.cmake:
-
 /usr/include/x86_64-linux-gnu/bits/wordsize.h:
 
 /usr/include/x86_64-linux-gnu/bits/unistd_ext.h:
@@ -1215,6 +1201,8 @@ ShapeEditor_autogen/timestamp: /home/liza/ShapeEditor/CMakeLists.txt \
 
 /usr/include/features-time64.h:
 
+/usr/share/cmake-3.28/Modules/CMakeDetermineCompiler.cmake:
+
 /usr/include/features.h:
 
 /usr/include/c++/13/string:
@@ -1224,6 +1212,12 @@ ShapeEditor_autogen/timestamp: /home/liza/ShapeEditor/CMakeLists.txt \
 /usr/include/x86_64-linux-gnu/bits/struct_rwlock.h:
 
 /usr/include/strings.h:
+
+/usr/include/x86_64-linux-gnu/c++/13/bits/cpu_defines.h:
+
+/usr/share/cmake-3.28/Modules/CMakeDetermineCompileFeatures.cmake:
+
+/usr/lib/gcc/x86_64-linux-gnu/13/include/stdarg.h:
 
 /usr/include/x86_64-linux-gnu/bits/time.h:
 
@@ -1238,6 +1232,10 @@ ShapeEditor_autogen/timestamp: /home/liza/ShapeEditor/CMakeLists.txt \
 /usr/include/c++/13/limits:
 
 /usr/include/x86_64-linux-gnu/bits/types/wint_t.h:
+
+/usr/include/x86_64-linux-gnu/bits/typesizes.h:
+
+/usr/include/x86_64-linux-gnu/qt5/QtWidgets/qtabbar.h:
 
 /usr/include/x86_64-linux-gnu/bits/posix_opt.h:
 
@@ -1289,6 +1287,10 @@ ShapeEditor_autogen/timestamp: /home/liza/ShapeEditor/CMakeLists.txt \
 
 /usr/include/x86_64-linux-gnu/bits/errno.h:
 
+/usr/include/c++/13/ext/aligned_buffer.h:
+
+/usr/include/x86_64-linux-gnu/c++/13/bits/c++allocator.h:
+
 /usr/include/x86_64-linux-gnu/qt5/QtCore/qglobalstatic.h:
 
 /usr/share/cmake-3.28/Modules/Compiler/ARMCC-DetermineCompiler.cmake:
@@ -1313,13 +1315,15 @@ ShapeEditor_autogen/timestamp: /home/liza/ShapeEditor/CMakeLists.txt \
 
 /usr/include/c++/13/compare:
 
-/usr/include/c++/13/bits/unique_ptr.h:
+/usr/include/c++/13/pstl/glue_memory_defs.h:
 
-/home/liza/ShapeEditor/polygonshape.h:
+/usr/include/c++/13/bits/memory_resource.h:
 
-/usr/include/c++/13/cctype:
+/usr/include/x86_64-linux-gnu/qt5/QtGui/qicon.h:
 
-/usr/include/c++/13/optional:
+/usr/include/c++/13/bits/exception.h:
+
+/usr/share/cmake-3.28/Modules/Compiler/zOS-C-DetermineCompiler.cmake:
 
 /usr/include/c++/13/typeinfo:
 
@@ -1330,14 +1334,6 @@ ShapeEditor_autogen/timestamp: /home/liza/ShapeEditor/CMakeLists.txt \
 /usr/share/cmake-3.28/Modules/Compiler/IBMClang-CXX-DetermineCompiler.cmake:
 
 /usr/lib/x86_64-linux-gnu/cmake/Qt5Core/Qt5CoreMacros.cmake:
-
-/usr/include/c++/13/pstl/glue_memory_defs.h:
-
-/usr/include/c++/13/bits/memory_resource.h:
-
-/usr/include/x86_64-linux-gnu/qt5/QtGui/qicon.h:
-
-/usr/include/c++/13/bits/exception.h:
 
 /usr/include/x86_64-linux-gnu/bits/types.h:
 
@@ -1363,6 +1359,20 @@ ShapeEditor_autogen/timestamp: /home/liza/ShapeEditor/CMakeLists.txt \
 
 /usr/include/x86_64-linux-gnu/qt5/QtGui/qfontmetrics.h:
 
+/usr/include/x86_64-linux-gnu/bits/environments.h:
+
+/usr/lib/gcc/x86_64-linux-gnu/13/include/stddef.h:
+
+/usr/include/c++/13/bits/invoke.h:
+
+/usr/include/c++/13/bits/ranges_algo.h:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt5Gui/Qt5Gui_QEvdevTouchScreenPlugin.cmake:
+
+/usr/include/wchar.h:
+
+/usr/include/c++/13/bits/shared_ptr_base.h:
+
 /usr/include/x86_64-linux-gnu/qt5/QtCore/qmargins.h:
 
 /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qtwidgets-config.h:
@@ -1379,85 +1389,39 @@ ShapeEditor_autogen/timestamp: /home/liza/ShapeEditor/CMakeLists.txt \
 
 /home/liza/ShapeEditor/groupshape.h:
 
-/usr/include/c++/13/bits/shared_ptr_base.h:
-
-/usr/include/wchar.h:
-
 /usr/include/x86_64-linux-gnu/bits/atomic_wide_counter.h:
 
 /usr/include/x86_64-linux-gnu/qt5/QtCore/qdatastream.h:
 
 /home/liza/ShapeEditor/createdialog.h:
 
-/usr/include/c++/13/bits/locale_classes.tcc:
+/usr/include/c++/13/optional:
 
-/usr/include/c++/13/backward/binders.h:
+/usr/include/c++/13/stdexcept:
 
-/usr/include/c++/13/backward/auto_ptr.h:
+/usr/include/c++/13/clocale:
 
-/usr/include/c++/13/bits/requires_hosted.h:
-
-/usr/include/x86_64-linux-gnu/qt5/QtWidgets/QMenu:
-
-/usr/include/c++/13/array:
-
-/usr/share/cmake-3.28/Modules/Compiler/zOS-CXX-DetermineCompiler.cmake:
-
-/usr/include/c++/13/bits/hash_bytes.h:
-
-/usr/include/c++/13/bit:
+/usr/include/x86_64-linux-gnu/sys/syscall.h:
 
 /usr/include/c++/13/bits/allocated_ptr.h:
 
-/usr/include/c++/13/tuple:
+/usr/include/c++/13/bit:
 
-/usr/include/x86_64-linux-gnu/bits/types/struct_FILE.h:
+/usr/include/x86_64-linux-gnu/bits/types/struct_itimerspec.h:
 
-/usr/include/c++/13/bits/exception_ptr.h:
+/usr/include/c++/13/ios:
 
-/usr/share/cmake-3.28/Modules/CMakeCCompilerABI.c:
+/home/liza/ShapeEditor/mainwindow.cpp:
 
-/usr/include/x86_64-linux-gnu/qt5/QtWidgets/qtabbar.h:
-
-/usr/include/x86_64-linux-gnu/bits/typesizes.h:
-
-/usr/include/c++/13/bits/stl_relops.h:
-
-/home/liza/ShapeEditor/mainwindow.h:
+/usr/include/c++/13/backward/auto_ptr.h:
 
 /home/liza/ShapeEditor/groupshape.cpp:
 
 CMakeFiles/3.28.3/CMakeSystem.cmake:
 
-/home/liza/ShapeEditor/customshape.cpp:
+/usr/include/c++/13/bits/iterator_concepts.h:
 
-/usr/include/linux/errno.h:
-
-/usr/include/c++/13/bits/std_abs.h:
-
-/usr/include/c++/13/bits/shared_ptr_atomic.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt5Widgets/Qt5WidgetsConfig.cmake:
-
-/usr/include/c++/13/debug/debug.h:
-
-/usr/include/c++/13/bits/stl_list.h:
-
-/usr/include/c++/13/bits/predefined_ops.h:
-
-/usr/include/x86_64-linux-gnu/bits/stdio_lim.h:
-
-/usr/include/x86_64-linux-gnu/qt5/QtWidgets/QLabel:
-
-/usr/include/c++/13/bits/ranges_cmp.h:
-
-/usr/include/x86_64-linux-gnu/qt5/QtCore/qpoint.h:
-
-/usr/include/asm-generic/errno-base.h:
-
-/usr/include/c++/13/bits/stl_iterator_base_funcs.h:
-
-/usr/include/x86_64-linux-gnu/c++/13/bits/ctype_base.h:
+/usr/include/c++/13/bits/stl_tree.h:
 
 /usr/include/c++/13/algorithm:
 
@@ -1475,6 +1439,84 @@ CMakeFiles/3.28.3/CMakeSystem.cmake:
 
 /home/liza/ShapeEditor/circleshape.h:
 
+/usr/include/c++/13/array:
+
+/usr/include/c++/13/bits/requires_hosted.h:
+
+/usr/include/x86_64-linux-gnu/qt5/QtWidgets/QMenu:
+
+/home/liza/ShapeEditor/polygonshape.h:
+
+/usr/include/c++/13/bits/stringfwd.h:
+
+/usr/include/c++/13/cerrno:
+
+/usr/include/c++/13/tuple:
+
+/usr/include/x86_64-linux-gnu/bits/types/struct_FILE.h:
+
+/usr/include/x86_64-linux-gnu/bits/wchar.h:
+
+/usr/include/x86_64-linux-gnu/c++/13/bits/c++config.h:
+
+/usr/include/c++/13/bits/locale_classes.h:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt5Core/Qt5CoreConfigVersion.cmake:
+
+CMakeFiles/3.28.3/CMakeCXXCompiler.cmake:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt5Gui/Qt5Gui_QEglFSKmsEglDeviceIntegrationPlugin.cmake:
+
+/usr/include/errno.h:
+
+/usr/include/c++/13/bits/functional_hash.h:
+
+/usr/include/c++/13/bits/basic_ios.tcc:
+
+/usr/include/x86_64-linux-gnu/qt5/QtWidgets/QGraphicsObject:
+
+/home/liza/ShapeEditor/createdialog.cpp:
+
+/usr/include/c++/13/stdlib.h:
+
+/usr/include/c++/13/bits/c++0x_warning.h:
+
+/usr/include/x86_64-linux-gnu/sys/cdefs.h:
+
+/usr/include/c++/13/bits/exception_defines.h:
+
+/usr/include/x86_64-linux-gnu/qt5/QtGui/qpen.h:
+
+/usr/include/c++/13/bits/shared_ptr_atomic.h:
+
+/usr/lib/x86_64-linux-gnu/cmake/Qt5Widgets/Qt5WidgetsConfig.cmake:
+
+/usr/include/c++/13/debug/debug.h:
+
+/usr/include/c++/13/bits/stl_list.h:
+
+/usr/include/c++/13/bits/predefined_ops.h:
+
+/usr/include/x86_64-linux-gnu/bits/stdio_lim.h:
+
+/usr/include/x86_64-linux-gnu/qt5/QtWidgets/QLabel:
+
+/usr/share/cmake-3.28/Modules/Internal/FeatureTesting.cmake:
+
+/usr/include/c++/13/bits/ranges_cmp.h:
+
+/usr/include/x86_64-linux-gnu/qt5/QtCore/qpoint.h:
+
+/usr/include/asm-generic/errno-base.h:
+
+/usr/include/c++/13/bits/stl_iterator_base_funcs.h:
+
+/usr/include/x86_64-linux-gnu/c++/13/bits/ctype_base.h:
+
+/usr/include/c++/13/bits/cxxabi_forced.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/__FILE.h:
+
 /usr/include/c++/13/bits/node_handle.h:
 
 /usr/include/x86_64-linux-gnu/gnu/stubs-64.h:
@@ -1489,95 +1531,27 @@ CMakeFiles/3.28.3/CMakeSystem.cmake:
 
 /usr/include/x86_64-linux-gnu/bits/long-double.h:
 
-/usr/include/x86_64-linux-gnu/bits/types/struct_itimerspec.h:
-
-/usr/include/c++/13/ios:
-
-/home/liza/ShapeEditor/mainwindow.cpp:
-
-/usr/include/c++/13/bits/locale_classes.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt5Core/Qt5CoreConfigVersion.cmake:
-
-CMakeFiles/3.28.3/CMakeCXXCompiler.cmake:
-
-/usr/include/x86_64-linux-gnu/qt5/QtWidgets/qgraphicsview.h:
-
-/home/liza/ShapeEditor/polygonshape.cpp:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt5Gui/Qt5Gui_QEglFSKmsEglDeviceIntegrationPlugin.cmake:
-
-/usr/share/cmake-3.28/Modules/CMakeDetermineCompiler.cmake:
-
-/home/liza/ShapeEditor/polylineshape.cpp:
-
-/usr/share/cmake-3.28/Modules/CMakeDetermineCompileFeatures.cmake:
-
-/usr/lib/gcc/x86_64-linux-gnu/13/include/stdarg.h:
-
-/usr/include/x86_64-linux-gnu/c++/13/bits/cpu_defines.h:
-
-/usr/include/c++/13/bits/basic_ios.tcc:
-
-/usr/include/x86_64-linux-gnu/qt5/QtWidgets/QGraphicsObject:
-
-/home/liza/ShapeEditor/createdialog.cpp:
-
-/usr/include/errno.h:
-
-/usr/include/c++/13/bits/functional_hash.h:
-
-/usr/include/c++/13/stdlib.h:
-
-/usr/include/c++/13/bits/c++0x_warning.h:
-
-/usr/include/x86_64-linux-gnu/sys/cdefs.h:
-
-/usr/include/c++/13/bits/exception_defines.h:
-
-/usr/include/x86_64-linux-gnu/qt5/QtGui/qpen.h:
-
-/usr/include/c++/13/bits/cxxabi_forced.h:
-
-/home/liza/ShapeEditor/polylineshape.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/__FILE.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/mbstate_t.h:
-
-/usr/bin/cmake:
-
 /usr/include/x86_64-linux-gnu/asm/errno.h:
 
 /usr/share/cmake-3.28/Modules/Compiler/GNU-CXX-DetermineCompiler.cmake:
 
 /usr/share/cmake-3.28/Modules/Compiler/IAR-DetermineCompiler.cmake:
 
-/usr/include/x86_64-linux-gnu/bits/environments.h:
+/usr/include/c++/13/bits/locale_classes.tcc:
 
-/usr/lib/gcc/x86_64-linux-gnu/13/include/stddef.h:
+/usr/include/c++/13/bits/exception_ptr.h:
 
-/usr/include/c++/13/bits/invoke.h:
+/usr/share/cmake-3.28/Modules/CMakeCCompilerABI.c:
 
-/usr/include/c++/13/bits/ranges_algo.h:
-
-/usr/lib/x86_64-linux-gnu/cmake/Qt5Gui/Qt5Gui_QEvdevTouchScreenPlugin.cmake:
-
-/usr/include/c++/13/bits/iterator_concepts.h:
-
-/usr/include/c++/13/cerrno:
-
-/usr/include/c++/13/bits/stringfwd.h:
-
-/usr/include/c++/13/bits/stl_tree.h:
-
-/usr/include/c++/13/stdexcept:
-
-/usr/include/c++/13/clocale:
-
-/usr/include/x86_64-linux-gnu/sys/syscall.h:
+/usr/include/c++/13/backward/binders.h:
 
 /usr/include/c++/13/bits/locale_facets.h:
+
+/usr/bin/cmake:
+
+/usr/include/x86_64-linux-gnu/bits/types/mbstate_t.h:
+
+/usr/include/c++/13/bits/unique_ptr.h:
 
 /usr/include/x86_64-linux-gnu/qt5/QtGui/qpixelformat.h:
 
@@ -1606,6 +1580,14 @@ CMakeFiles/3.28.3/CMakeCXXCompiler.cmake:
 /usr/include/c++/13/numbers:
 
 /usr/include/x86_64-linux-gnu/qt5/QtCore/qregexp.h:
+
+/usr/include/c++/13/bits/ostream.tcc:
+
+/usr/include/x86_64-linux-gnu/c++/13/bits/c++locale.h:
+
+/usr/include/x86_64-linux-gnu/qt5/QtCore/qcompilerdetection.h:
+
+/usr/include/x86_64-linux-gnu/qt5/QtCore/qvector.h:
 
 /usr/include/c++/13/bits/ranges_uninitialized.h:
 
@@ -1641,8 +1623,6 @@ CMakeFiles/3.28.3/CMakeCXXCompiler.cmake:
 
 /usr/include/x86_64-linux-gnu/bits/types/__fpos_t.h:
 
-/home/liza/ShapeEditor/customshape.h:
-
 /usr/lib/x86_64-linux-gnu/cmake/Qt5Gui/Qt5Gui_QGifPlugin.cmake:
 
 /usr/include/c++/13/bits/locale_facets.tcc:
@@ -1662,6 +1642,14 @@ CMakeFiles/3.28.3/CMakeCXXCompiler.cmake:
 /usr/include/c++/13/cstdlib:
 
 /usr/include/c++/13/cstdint:
+
+/usr/include/linux/errno.h:
+
+/usr/include/c++/13/bits/std_abs.h:
+
+/home/liza/ShapeEditor/polygonshape.cpp:
+
+/usr/include/x86_64-linux-gnu/qt5/QtWidgets/qgraphicsview.h:
 
 /usr/include/c++/13/bits/postypes.h:
 
@@ -1741,6 +1729,10 @@ CMakeFiles/3.28.3/CMakeCXXCompiler.cmake:
 
 /usr/include/x86_64-linux-gnu/bits/types/struct___jmp_buf_tag.h:
 
+/home/liza/ShapeEditor/mainwindow.h:
+
+/usr/include/c++/13/bits/stl_relops.h:
+
 ShapeEditor_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/qt5/QtCore/qmetatype.h:
@@ -1777,21 +1769,7 @@ ShapeEditor_autogen/moc_predefs.h:
 
 /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QSpinBox:
 
-/usr/include/c++/13/ext/aligned_buffer.h:
-
-/usr/include/x86_64-linux-gnu/c++/13/bits/c++allocator.h:
-
-/usr/include/x86_64-linux-gnu/bits/wchar.h:
-
-/usr/include/x86_64-linux-gnu/c++/13/bits/c++config.h:
-
-/usr/include/c++/13/bits/ostream.tcc:
-
-/usr/include/x86_64-linux-gnu/c++/13/bits/c++locale.h:
-
-/usr/include/x86_64-linux-gnu/qt5/QtCore/qcompilerdetection.h:
-
-/usr/include/x86_64-linux-gnu/qt5/QtCore/qvector.h:
+/usr/include/c++/13/cctype:
 
 /usr/share/cmake-3.28/Modules/Platform/Linux-Determine-CXX.cmake:
 
@@ -2210,3 +2188,9 @@ CMakeFiles/3.28.3/CMakeCCompiler.cmake:
 /usr/share/cmake-3.28/Modules/Compiler/XL-C-DetermineCompiler.cmake:
 
 /usr/share/cmake-3.28/Modules/Compiler/XLClang-C-DetermineCompiler.cmake:
+
+/usr/share/cmake-3.28/Modules/Compiler/XLClang-CXX-DetermineCompiler.cmake:
+
+/usr/include/c++/13/bits/hash_bytes.h:
+
+/usr/share/cmake-3.28/Modules/Compiler/zOS-CXX-DetermineCompiler.cmake:

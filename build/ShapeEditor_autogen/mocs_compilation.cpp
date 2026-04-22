@@ -3,5 +3,5 @@
 #include "EWIEGA46WW/moc_createdialog.cpp"
 #include "EWIEGA46WW/moc_groupshape.cpp"
 #include "EWIEGA46WW/moc_mainwindow.cpp"
-#include "EWIEGA46WW/moc_polylineshape.cpp"
+#include "EWIEGA46WW/moc_polygonshape.cpp"
 #include "EWIEGA46WW/moc_shape.cpp"

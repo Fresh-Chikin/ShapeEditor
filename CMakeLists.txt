@@ -18,9 +18,9 @@ add_executable(ShapeEditor
     shape.h shape.cpp
     polygonshape.h polygonshape.cpp
     circleshape.h circleshape.cpp
-    customshape.h customshape.cpp
+   
     createdialog.h createdialog.cpp
-    polylineshape.h polylineshape.cpp
+    
     groupshape.h groupshape.cpp 
 )
 

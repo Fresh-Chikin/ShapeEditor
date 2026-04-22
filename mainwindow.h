@@ -17,8 +17,7 @@
 
 #include "groupshape.h" 
 #include "shape.h"
-#include "polylineshape.h"
-#include "customshape.h"
+#include "polygonshape.h"
 
 
 class QToolBar;
@@ -125,7 +124,7 @@ bool m_isResizingSide;
 
     // Для рисования ломаной
     bool m_drawingPolyline;
-    PolylineShape *m_tempPolyline;
+    PolygonShape *m_tempPolyline;
     QGraphicsLineItem *m_tempLine;
 
     // Виджеты панели свойств

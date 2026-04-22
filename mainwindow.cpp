@@ -40,8 +40,8 @@
 
 #include "polygonshape.h"
 #include "circleshape.h"
-#include "customshape.h"
-#include "polylineshape.h"
+
+
 #include "shape.h"
 #include "groupshape.h"
 
@@ -220,11 +220,7 @@ connect(regularPolyAction, &QAction::triggered, this, &MainWindow::createRegular
     connect(deleteAction, &QAction::triggered, this, &MainWindow::deleteSelectedShape);
     shapeBar->addAction(deleteAction);
 
-    // Кнопка показа свойств
-    QAction *propAction = new QAction("Свойства", this);
-    propAction->setShortcut(Qt::Key_F1);
-    connect(propAction, &QAction::triggered, this, &MainWindow::showProperties);
-    shapeBar->addAction(propAction);
+
 
     shapeBar->addSeparator();
 QAction *saveAction = new QAction("Сохранить", this);
@@ -420,8 +416,34 @@ void MainWindow::keyPressEvent(QKeyEvent *event)
 
 void MainWindow::mouseDoubleClickEvent(QMouseEvent *event)
 {
-    if (m_drawingPolyline && m_tempPolyline) {
-        finishPolylineAndAskName();
+        if (m_drawingPolyline && m_tempPolyline) {
+        // Завершаем рисование
+        m_drawingPolyline = false;
+        if (m_tempLine) {
+            m_scene->removeItem(m_tempLine);
+            delete m_tempLine;
+            m_tempLine = nullptr;
+        }
+        if (m_tempPolyline->points().size() >= 3) {
+            m_tempPolyline->closePolyline(); // замыкаем фигуру
+            // Запрос имени (как ранее)
+            QString name = QInputDialog::getText(this, "Имя фигуры", "Введите название:");
+            if (!name.isEmpty()) {
+                m_tempPolyline->setName(name);
+                addShapeToMenu(m_tempPolyline);
+            }
+            // Делаем её текущей
+            if (m_currentShape)
+                m_currentShape->setSelected(false);
+            m_currentShape = m_tempPolyline;
+            m_currentShape->setSelected(true);
+            m_propertiesDock->show();
+            updatePropertiesPanel();
+        } else {
+            // Недостаточно точек – удаляем
+            delete m_tempPolyline;
+        }
+        m_tempPolyline = nullptr;
         return;
     }
 
@@ -468,7 +490,7 @@ void MainWindow::mouseDoubleClickEvent(QMouseEvent *event)
 
     QMainWindow::mouseDoubleClickEvent(event);
 }
-
+/*
 void MainWindow::finishPolylineAndAskName()
 {
     qDebug() << "finishPolylineAndAskName called";
@@ -548,7 +570,7 @@ void MainWindow::finishPolylineAndAskName()
 
     qDebug() << "Custom shape created";
 }
-
+*/
 void MainWindow::addShape(Shape *shape)
 {
     m_scene->addItem(shape);
@@ -579,6 +601,10 @@ void MainWindow::showProperties()
 
 void MainWindow::updatePropertiesPanel()
 {
+    if (m_currentShape->points().isEmpty()) {
+    qWarning() << "updatePropertiesPanel: points empty!";
+    return;
+}
     if (!m_currentShape || !m_propertiesPanel) return;
 
     // Полностью удаляем все старые виджеты
@@ -1000,81 +1026,65 @@ void MainWindow::deleteSelectedShape()
 
 void MainWindow::addShapeToMenu(Shape *shape)
 {
-    QString name;
-    if (CustomShape *cs = dynamic_cast<CustomShape*>(shape))
-        name = cs->getName();
-    else if (GroupShape *gs = dynamic_cast<GroupShape*>(shape))
-        name = gs->getName();
-    else
-        return;
+    QString name = shape->getName();
+    if (name.isEmpty()) return;
 
-    // Создаём клон для сохранения в меню (прототип)
-    Shape *prototype = shape->clone(shape->anchorPoint());
+    // Проверяем, нет ли уже такого пункта
+    for (QAction *act : m_shapeMenu->actions()) {
+        if (act->text() == name) return; // уже есть
+    }
 
     QAction *action = m_shapeMenu->addAction(name);
     connect(action, &QAction::triggered, this, &MainWindow::createShapeFromMenu);
 
-    // Сохраняем прототип в фабрику
-    m_shapeCreators[name] = [prototype](const QPointF &c) -> Shape* {
-        return prototype->clone(c);
+    // Сохраняем фабрику для этого имени
+    m_shapeCreators[name] = [shape](const QPointF &c) -> Shape* {
+        return shape->clone(c);
     };
 }
 
 void MainWindow::mergeSelectedShapes()
-
 {
-    if (m_selectedShapes.size() < 2)
-    {
+    if (m_selectedShapes.size() < 2) {
         QMessageBox::warning(this, "Объединение", "Выделите как минимум две фигуры (с Shift).");
         return;
     }
 
     QVector<QPointF> allPoints;
-    for (Shape *shape : m_selectedShapes)
-    {
-        if (dynamic_cast<CircleShape *>(shape))
-        {
-            CircleShape *circle = static_cast<CircleShape *>(shape);
-            QPointF center = circle->anchorPoint() + circle->centerOffset(); // абсолютный центр
+    for (Shape *shape : m_selectedShapes) {
+        if (CircleShape *circle = dynamic_cast<CircleShape*>(shape)) {
+            QPointF center = circle->anchorPoint() + circle->centerOffset();
             qreal r = circle->radius();
-            int numPoints = 16; // количество точек аппроксимации
-            for (int j = 0; j < numPoints; ++j)
-            {
+            int numPoints = 16;
+            for (int j = 0; j < numPoints; ++j) {
                 qreal angle = 2 * M_PI * j / numPoints;
                 allPoints.append(center + QPointF(r * cos(angle), r * sin(angle)));
             }
-        }
-        else
-        {
+        } else {
             allPoints.append(shape->points());
         }
     }
 
     QVector<QPointF> hull = convexHull(allPoints);
-    if (hull.size() < 3)
-    {
+    if (hull.size() < 3) {
         QMessageBox::warning(this, "Ошибка", "Не удалось построить фигуру (менее 3 точек).");
         return;
     }
 
     QString name = QInputDialog::getText(this, "Имя фигуры", "Введите название новой фигуры:");
-    if (name.isEmpty())
-        return;
+    if (name.isEmpty()) return;
 
     QPointF center(0, 0);
-    for (const QPointF &p : hull)
-        center += p;
+    for (const QPointF &p : hull) center += p;
     center /= hull.size();
 
     QVector<QPointF> localVerts;
-    for (const QPointF &p : hull)
-        localVerts.append(p - center);
+    for (const QPointF &p : hull) localVerts.append(p - center);
 
-    CustomShape *newShape = new CustomShape(center, localVerts, name);
+    PolygonShape *newShape = new PolygonShape(center, localVerts);
+    newShape->setName(name);
 
-    // Удаляем старые фигуры
-    for (Shape *shape : m_selectedShapes)
-    {
+    for (Shape *shape : m_selectedShapes) {
         m_scene->removeItem(shape);
         delete shape;
     }
@@ -1082,6 +1092,22 @@ void MainWindow::mergeSelectedShapes()
 
     addShape(newShape);
     addShapeToMenu(newShape);
+}
+
+void MainWindow::onLayersItemDoubleClicked(QListWidgetItem *item)
+{
+    m_layersList->editItem(item);
+    QMetaObject::Connection *conn = new QMetaObject::Connection;
+    *conn = connect(m_layersList, &QListWidget::itemChanged, this, [this, item, conn](QListWidgetItem *changedItem) {
+        if (changedItem != item) return;
+        QString newName = changedItem->text();
+        Shape *shape = changedItem->data(Qt::UserRole).value<Shape*>();
+        if (shape) {
+            shape->setName(newName);
+        }
+        disconnect(*conn);
+        delete conn;
+    });
 }
 
 void MainWindow::ungroupSelectedShape()
@@ -1526,7 +1552,7 @@ void MainWindow::handleMoveOperations(QMouseEvent *me, const QPointF &scenePos)
 void MainWindow::handlePolylinePress(const QPointF &scenePos)
 {
     if (!m_tempPolyline) {
-        m_tempPolyline = new PolylineShape(scenePos);
+        m_tempPolyline = new PolygonShape(scenePos);
         m_scene->addItem(m_tempPolyline);
     } else {
         m_tempPolyline->addPoint(scenePos);
@@ -1716,24 +1742,6 @@ void MainWindow::onLayersItemChanged(QListWidgetItem *item)
     }
 }
 
-void MainWindow::onLayersItemDoubleClicked(QListWidgetItem *item)
-{
-    m_layersList->editItem(item);
-    // Сохранение имени после редактирования
-    QMetaObject::Connection *conn = new QMetaObject::Connection;
-    *conn = connect(m_layersList, &QListWidget::itemChanged, this, [this, item, conn](QListWidgetItem *changedItem) {
-        if (changedItem != item) return;
-        QString newName = changedItem->text();
-        Shape *shape = changedItem->data(Qt::UserRole).value<Shape*>();
-        if (CustomShape *cs = dynamic_cast<CustomShape*>(shape))
-            cs->setName(newName);
-        else if (GroupShape *gs = dynamic_cast<GroupShape*>(shape))
-            gs->setName(newName);
-        disconnect(*conn);
-        delete conn;
-    });
-}
-
 void MainWindow::saveScene()
 {
     QString fileName = QFileDialog::getSaveFileName(this, "Сохранить сцену", "", "Text files (*.txt)");
@@ -1774,8 +1782,6 @@ void MainWindow::loadScene()
             shape = new PolygonShape();
         } else if (typeStr == "CircleShape") {
             shape = new CircleShape();
-        } else if (typeStr == "PolylineShape") {
-            shape = new PolylineShape();
         } else if (typeStr == "GroupShape") {
             shape = new GroupShape();
         } else {

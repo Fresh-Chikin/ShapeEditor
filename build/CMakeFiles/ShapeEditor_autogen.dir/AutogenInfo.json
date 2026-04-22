@@ -220,12 +220,6 @@
 			null
 		],
 		[
-			"/home/liza/ShapeEditor/customshape.h",
-			"Mu",
-			"EWIEGA46WW/moc_customshape.cpp",
-			null
-		],
-		[
 			"/home/liza/ShapeEditor/groupshape.h",
 			"Mu",
 			"EWIEGA46WW/moc_groupshape.cpp",
@@ -241,12 +235,6 @@
 			"/home/liza/ShapeEditor/polygonshape.h",
 			"Mu",
 			"EWIEGA46WW/moc_polygonshape.cpp",
-			null
-		],
-		[
-			"/home/liza/ShapeEditor/polylineshape.h",
-			"Mu",
-			"EWIEGA46WW/moc_polylineshape.cpp",
 			null
 		],
 		[
@@ -309,12 +297,10 @@
 	[
 		[ "/home/liza/ShapeEditor/circleshape.cpp", "Mu", null ],
 		[ "/home/liza/ShapeEditor/createdialog.cpp", "Mu", null ],
-		[ "/home/liza/ShapeEditor/customshape.cpp", "Mu", null ],
 		[ "/home/liza/ShapeEditor/groupshape.cpp", "Mu", null ],
 		[ "/home/liza/ShapeEditor/main.cpp", "Mu", null ],
 		[ "/home/liza/ShapeEditor/mainwindow.cpp", "Mu", null ],
 		[ "/home/liza/ShapeEditor/polygonshape.cpp", "Mu", null ],
-		[ "/home/liza/ShapeEditor/polylineshape.cpp", "Mu", null ],
 		[ "/home/liza/ShapeEditor/shape.cpp", "Mu", null ]
 	],
 	"VERBOSITY" : 0
