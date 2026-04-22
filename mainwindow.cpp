@@ -31,6 +31,7 @@
 #include <QListWidget>
 #include <QListWidgetItem>
 #include <QApplication>
+#include <functional>
 
 
 #ifndef M_PI
@@ -276,14 +277,15 @@ void MainWindow::createDockWindows()
     addDockWidget(Qt::RightDockWidgetArea, m_propertiesDock);
     m_propertiesDock->hide();
 
-     // Панель слоёв
-    m_layersDock = new QDockWidget("Слои", this);
+         // Панель слоёв
+    m_layersDock = new QDockWidget("", this);
     m_layersDock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
-    m_layersList = new QListWidget;
-    m_layersList->setSelectionMode(QAbstractItemView::NoSelection);
-    connect(m_layersList, &QListWidget::itemChanged, this, &MainWindow::onLayersItemChanged);
-    connect(m_layersList, &QListWidget::itemDoubleClicked, this, &MainWindow::onLayersItemDoubleClicked);
-    m_layersDock->setWidget(m_layersList);
+    m_layersTree = new QTreeWidget(this); // <-- обязательно передаём this
+    m_layersTree->setHeaderLabel("Слои");
+    m_layersTree->setSelectionMode(QAbstractItemView::NoSelection);
+    connect(m_layersTree, &QTreeWidget::itemChanged, this, &MainWindow::onLayersItemChanged);
+    connect(m_layersTree, &QTreeWidget::itemDoubleClicked, this, &MainWindow::onLayersItemDoubleClicked);
+    m_layersDock->setWidget(m_layersTree);
     addDockWidget(Qt::LeftDockWidgetArea, m_layersDock);
 }
 
@@ -300,7 +302,7 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
 
     switch (event->type()) {
     case QEvent::MouseButtonPress:
-        if (me->button() == Qt::LeftButton) {
+        /*if (me->button() == Qt::LeftButton) {
             // Режим рисования ломаной
             if (m_drawingPolyline) {
                 handlePolylinePress(scenePos);
@@ -342,7 +344,59 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
                 startRubberBand(me->pos(), me->modifiers());
                 return true;
             }
+        }*/
+        if (me->button() == Qt::LeftButton) {
+    // Получаем все элементы под курсором, отсортированные по Z-порядку (от верхнего к нижнему)
+    QList<QGraphicsItem*> items = m_scene->items(scenePos);
+    Shape *clickedShape = nullptr;
+    GroupShape *parentGroup = nullptr;
+
+    // Сначала ищем самую верхнюю фигуру, которая не является группой
+    for (QGraphicsItem *item : items) {
+        Shape *shape = dynamic_cast<Shape*>(item);
+        if (shape && !dynamic_cast<GroupShape*>(shape)) {
+            clickedShape = shape;
+            // Проверяем, является ли эта фигура дочерней для какой-либо группы
+            for (QGraphicsItem *it : items) {
+                GroupShape *g = dynamic_cast<GroupShape*>(it);
+                if (g && g->contains(shape)) {
+                    parentGroup = g;
+                    break;
+                }
+            }
+            break;
         }
+    }
+
+    // Если не нашли, то ищем группу
+    if (!clickedShape) {
+        for (QGraphicsItem *item : items) {
+            GroupShape *g = dynamic_cast<GroupShape*>(item);
+            if (g) {
+                clickedShape = g;
+                break;
+            }
+        }
+    }
+
+    if (clickedShape) {
+        if (parentGroup) {
+            // Фигура внутри группы – выделяем её, а не группу
+            handleShapeSelection(clickedShape, scenePos, me->modifiers());
+        } else if (dynamic_cast<GroupShape*>(clickedShape)) {
+            // Кликнули на группу (не на дочернюю фигуру)
+            handleGroupSelection(static_cast<GroupShape*>(clickedShape), scenePos, me->modifiers());
+        } else {
+            // Обычная фигура вне группы
+            handleShapeSelection(clickedShape, scenePos, me->modifiers());
+        }
+        return true;
+    } else {
+        startRubberBand(me->pos(), me->modifiers());
+        return true;
+    }
+}
+        
         break;
 
     case QEvent::MouseMove:
@@ -1658,43 +1712,64 @@ void MainWindow::sendBackward()
 void MainWindow::updateLayersList()
 {
     m_updatingList = true;
-    m_layersList->clear();
-
+    m_layersTree->clear();
     for (Shape *shape : m_allShapes) {
-        QString name = shape->getName();
-        
-
-        QString text = QString("%1: %2").arg(shape->id()).arg(shape->getName());
-        QListWidgetItem *item = new QListWidgetItem(text);
-        item->setFlags(item->flags() | Qt::ItemIsUserCheckable | Qt::ItemIsEditable);
-        item->setCheckState(shape->isSelected() ? Qt::Checked : Qt::Unchecked);
-        item->setData(Qt::UserRole, QVariant::fromValue(shape));
-        m_layersList->addItem(item);
+        createTreeItem(shape, nullptr);
     }
     m_updatingList = false;
+}
+
+QTreeWidgetItem* MainWindow::createTreeItem(Shape *shape, QTreeWidgetItem *parent)
+{
+    if (!shape) return nullptr;
+    QString text = QString("%1: %2").arg(shape->id()).arg(shape->getName());
+    QTreeWidgetItem *item;
+    if (parent)
+        item = new QTreeWidgetItem(parent);
+    else
+        item = new QTreeWidgetItem(m_layersTree);
+    item->setText(0, text);
+    item->setFlags(item->flags() | Qt::ItemIsUserCheckable | Qt::ItemIsEditable);
+    item->setCheckState(0, shape->isSelected() ? Qt::Checked : Qt::Unchecked);
+    item->setData(0, Qt::UserRole, QVariant::fromValue(shape));
+
+    if (GroupShape *group = dynamic_cast<GroupShape*>(shape)) {
+        for (Shape *child : group->children()) {
+            createTreeItem(child, item);
+        }
+        item->setExpanded(true);
+    }
+    return item;
 }
 
 void MainWindow::syncSelectionFromScene()
 {
     m_updatingList = true;
-    for (int i = 0; i < m_layersList->count(); ++i) {
-        QListWidgetItem *item = m_layersList->item(i);
-        Shape *shape = item->data(Qt::UserRole).value<Shape*>();
-        item->setCheckState(shape->isSelected() ? Qt::Checked : Qt::Unchecked);
-    }
+    std::function<void(QTreeWidgetItem*)> updateItem = [&](QTreeWidgetItem *item) {
+        if (!item) return;
+        Shape *shape = item->data(0, Qt::UserRole).value<Shape*>();
+        if (shape) {
+            item->setCheckState(0, shape->isSelected() ? Qt::Checked : Qt::Unchecked);
+        }
+        for (int i = 0; i < item->childCount(); ++i)
+            updateItem(item->child(i));
+    };
+    for (int i = 0; i < m_layersTree->topLevelItemCount(); ++i)
+        updateItem(m_layersTree->topLevelItem(i));
     m_updatingList = false;
 }
 
-void MainWindow::onLayersItemChanged(QListWidgetItem *item)
+void MainWindow::onLayersItemChanged(QTreeWidgetItem *item, int column)
 {
-    if (m_updatingList) return;
-    Shape *shape = item->data(Qt::UserRole).value<Shape*>();
-    bool checked = (item->checkState() == Qt::Checked);
+    if (m_updatingList || !item) return;
+    Shape *shape = item->data(0, Qt::UserRole).value<Shape*>();
+    if (!shape) return;
+
+    bool checked = (item->checkState(0) == Qt::Checked);
 
     if (checked) {
         if (!(QApplication::keyboardModifiers() & Qt::ShiftModifier)) {
-            for (Shape *s : m_selectedShapes)
-                s->setSelected(false);
+            for (Shape *s : m_selectedShapes) s->setSelected(false);
             m_selectedShapes.clear();
         }
         if (!m_selectedShapes.contains(shape)) {
@@ -1716,19 +1791,30 @@ void MainWindow::onLayersItemChanged(QListWidgetItem *item)
     }
 }
 
-void MainWindow::onLayersItemDoubleClicked(QListWidgetItem *item)
+void MainWindow::onLayersItemDoubleClicked(QTreeWidgetItem *item, int column)
 {
-    m_layersList->editItem(item);
-    // Сохранение имени после редактирования
+    Q_UNUSED(column);
+    if (!item) return;
+    // Начинаем редактирование
+    m_layersTree->editItem(item, 0);
+    // После редактирования сохраняем новое имя (используем одноразовое соединение)
     QMetaObject::Connection *conn = new QMetaObject::Connection;
-    *conn = connect(m_layersList, &QListWidget::itemChanged, this, [this, item, conn](QListWidgetItem *changedItem) {
-        if (changedItem != item) return;
-        QString newName = changedItem->text();
-        Shape *shape = changedItem->data(Qt::UserRole).value<Shape*>();
-        if (CustomShape *cs = dynamic_cast<CustomShape*>(shape))
-            cs->setName(newName);
-        else if (GroupShape *gs = dynamic_cast<GroupShape*>(shape))
-            gs->setName(newName);
+    *conn = connect(m_layersTree, &QTreeWidget::itemChanged, this, [this, item, conn](QTreeWidgetItem *changedItem, int col) {
+        if (changedItem != item || col != 0) return;
+        QString newText = changedItem->text(0);
+        // Пытаемся извлечь ID и новое имя
+        QStringList parts = newText.split(": ");
+        if (parts.size() == 2) {
+            // Формат "ID: Имя" – сохраняем только имя
+            Shape *shape = changedItem->data(0, Qt::UserRole).value<Shape*>();
+            if (shape) shape->setName(parts[1]);
+            // Восстанавливаем формат с ID (на случай, если пользователь стёр ID)
+            changedItem->setText(0, QString("%1: %2").arg(parts[0]).arg(shape->getName()));
+        } else {
+            // Если пользователь стёр ID, просто сохраняем имя
+            Shape *shape = changedItem->data(0, Qt::UserRole).value<Shape*>();
+            if (shape) shape->setName(newText);
+        }
         disconnect(*conn);
         delete conn;
     });

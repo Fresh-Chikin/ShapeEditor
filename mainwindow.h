@@ -12,8 +12,9 @@
 #include <QGraphicsLineItem>
 #include <QMenu>
 #include <QToolButton>
-#include <QListWidget>
+#include <QTreeWidget>
 #include <QTextStream> 
+#include <functional>
 
 #include "groupshape.h" 
 #include "shape.h"
@@ -38,14 +39,17 @@ protected:
     void mouseDoubleClickEvent(QMouseEvent *event) override;
     void contextMenuEvent(QContextMenuEvent *event) override;
 
+ QTreeWidgetItem* createTreeItem(Shape *shape, QTreeWidgetItem *parent);
+
+
 private slots:
     
     void saveSelectedShapes();
     void loadShapesFromFile();
     void saveScene();                     // добавить
     void loadScene();                     // добавить
-    void onLayersItemChanged(QListWidgetItem *item);
-    void onLayersItemDoubleClicked(QListWidgetItem *item);
+    void onLayersItemChanged(QTreeWidgetItem *item, int column);
+    void onLayersItemDoubleClicked(QTreeWidgetItem *item, int column);
     void createShapeFromMenu();
     void showProperties();
     void updatePropertiesPanel();
@@ -64,13 +68,14 @@ void sendBackward();
     void ungroupSelectedShape();
     void createNewGroupFromSelected();
 
+   
     
 
 private:
 
 QVector<Shape*> m_allShapes;          // все фигуры на сцене
     QDockWidget *m_layersDock;
-    QListWidget *m_layersList;
+    QTreeWidget *m_layersTree;
     bool m_updatingList;                  // флаг для предотвращения рекурсии
 QMap<QString, QAction*> m_menuActions;
 GroupShape* findParentGroup(Shape *shape) const;
