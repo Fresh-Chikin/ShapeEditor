@@ -1,114 +1,100 @@
 #include "circleshape.h"
 #include <QPainter>
 #include <QLineF>
+#include <QtMath>
+#include <QTextStream>
 
-CircleShape::CircleShape(const QPointF &center, qreal radius)
-    : m_radius(radius), m_centerOffset(0, 0)
+#include <QDebug>
+
+// ========== Конструкторы ==========
+CircleShape::CircleShape()
+    : m_width(100), m_height(60), m_centerOffset(0,0), m_rotationAngle(0)
 {
-    m_anchorPoint = center;
+    m_anchorPoint = QPointF(0,0);
+    qreal a = m_width/2, b = m_height/2;
+    qreal c = qSqrt(qAbs(a*a - b*b));
+    m_relativeFocus1 = QPointF(c, 0);
+    m_relativeFocus2 = QPointF(-c, 0);
     edgeColors.fill(Qt::black, 1);
     edgeWidths.fill(2, 1);
     fill = false;
     fillColor = Qt::white;
-    // Не вызываем prepareGeometryChange в конструкторе, т.к. объект только создаётся
+    m_name = "Эллипс";
+    updateFocusesFromGeometry();
     updateRelativePoints();
-    m_name = "Круг";
 }
 
-CircleShape::CircleShape() : CircleShape(QPointF(), 0) {}
-
-void CircleShape::save(QTextStream &out) const
+CircleShape::CircleShape(const QPointF &center, qreal width, qreal height)
+    : m_width(width), m_height(height), m_centerOffset(0,0), m_rotationAngle(0)
 {
-    out << itemType() << "\n";
-    out << m_name << "\n";
-    out << m_radius << "\n";
-    out << m_centerOffset.x() << " " << m_centerOffset.y() << "\n";
-    out << m_anchorPoint.x() << " " << m_anchorPoint.y() << "\n";
-    out << (fill ? 1 : 0) << " " << fillColor.name() << "\n";
-    out << edgeColors.size() << "\n";
-    for (const QColor &c : edgeColors)
-        out << c.name() << "\n";
-    for (int w : edgeWidths)
-        out << w << " ";
-    out << "\n";
-}
-
-void CircleShape::load(QTextStream &in)
-{
-    // Имя
-    in >> m_name; in.readLine();
-
-    // Радиус
-    in >> m_radius; in.readLine();
-
-    // Смещение центра
-    qreal offX, offY; in >> offX >> offY; in.readLine();
-    m_centerOffset = QPointF(offX, offY);
-
-    // Точка привязки
-    qreal ax, ay; in >> ax >> ay; in.readLine();
-    m_anchorPoint = QPointF(ax, ay);
-
-    // Заливка
-    int fillInt; QString fillColorName; in >> fillInt >> fillColorName; in.readLine();
-    fill = (fillInt != 0);
-    fillColor = QColor(fillColorName);
-
-    // Количество цветов сторон
-    int colCount; in >> colCount; in.readLine();
-    edgeColors.resize(colCount);
-    for (int i = 0; i < colCount; ++i) {
-        QString colName; in >> colName;
-        edgeColors[i] = QColor(colName);
-    }
-    in.readLine();
-
-    // Толщины сторон
-    edgeWidths.resize(colCount);
-    for (int i = 0; i < colCount; ++i) {
-        in >> edgeWidths[i];
-    }
-    in.readLine();
-
+    m_anchorPoint = center;
+    qreal a = m_width/2, b = m_height/2;
+    qreal c = qSqrt(qAbs(a*a - b*b));
+    m_relativeFocus1 = QPointF(c, 0);
+    m_relativeFocus2 = QPointF(-c, 0);
+    edgeColors.fill(Qt::black, 1);
+    edgeWidths.fill(2, 1);
+    fill = false;
+    fillColor = Qt::white;
+    m_name = "Эллипс";
+    updateFocusesFromGeometry();
     updateRelativePoints();
-    update();
 }
 
-QRectF CircleShape::boundingRect() const
-{ 
-    QPointF center = m_anchorPoint + m_centerOffset;
-    qreal penWidth = edgeWidths.isEmpty() ? 2.0 : edgeWidths[0];
-    penWidth += 17;
-    qreal offset = penWidth / 2.0;
-    // Левый верхний угол и размер как в C# примере
-    qreal left = center.x() - m_radius - offset;
-    qreal top = center.y() - m_radius - offset;
-    qreal size = 2 * m_radius + penWidth;
-    return QRectF(left, top, size, size);
-}
+// ========== Геометрия ==========
 
 void CircleShape::draw(QPainter *painter)
 {
+    qDebug() << "draw: rotationAngle =" << m_rotationAngle;
+    painter->save();
     QPointF center = m_anchorPoint + m_centerOffset;
+    painter->translate(center);
+    painter->rotate(m_rotationAngle);
     QPen pen(edgeColors[0]);
     pen.setWidth(edgeWidths[0]);
     painter->setPen(pen);
     painter->setBrush(fill ? QBrush(fillColor) : Qt::NoBrush);
-    painter->drawEllipse(center, m_radius, m_radius);
+    painter->drawEllipse(QPointF(0,0), m_width/2, m_height/2);
+    painter->restore();
+
+    if (isSelected()) {
+        painter->setBrush(Qt::red);
+        painter->setPen(Qt::NoPen);
+        painter->drawEllipse(m_focus1, 3, 3);
+        painter->drawEllipse(m_focus2, 3, 3);
+    }
+    qDebug() << "draw finished: rotationAngle =" << m_rotationAngle;
 }
 
 bool CircleShape::hitTest(const QPointF &point) const
 {
     QPointF center = m_anchorPoint + m_centerOffset;
-    qreal dist = QLineF(center, point).length();
-    return dist <= m_radius + edgeWidths[0] + 1; // допуск для удобства выделения
+    QPointF p = point - center;
+    qreal rad = -m_rotationAngle * M_PI / 180.0;
+    qreal cosA = cos(rad);
+    qreal sinA = sin(rad);
+    qreal x = p.x() * cosA - p.y() * sinA;
+    qreal y = p.x() * sinA + p.y() * cosA;
+    qreal rx = m_width/2;
+    qreal ry = m_height/2;
+    if (rx == 0 || ry == 0) return false;
+    return (x*x)/(rx*rx) + (y*y)/(ry*ry) <= 1.0 + 1e-6;
 }
 
 int CircleShape::hitTestVertex(const QPointF &point) const
 {
     QPointF center = m_anchorPoint + m_centerOffset;
-    qreal dist = QLineF(center, point).length();
-    if (dist <= HANDLE_SIZE) return 0;
+    qreal rx = m_width/2;
+    qreal ry = m_height/2;
+    QRectF rect(center.x() - rx, center.y() - ry, m_width, m_height);
+    if (QRectF(rect.topLeft() - QPointF(HANDLE_SIZE/2, HANDLE_SIZE/2), QSizeF(HANDLE_SIZE, HANDLE_SIZE)).contains(point))
+        return 0;
+    if (QRectF(rect.topRight() - QPointF(HANDLE_SIZE/2, HANDLE_SIZE/2), QSizeF(HANDLE_SIZE, HANDLE_SIZE)).contains(point))
+        return 1;
+    if (QRectF(rect.bottomRight() - QPointF(HANDLE_SIZE/2, HANDLE_SIZE/2), QSizeF(HANDLE_SIZE, HANDLE_SIZE)).contains(point))
+        return 2;
+    if (QRectF(rect.bottomLeft() - QPointF(HANDLE_SIZE/2, HANDLE_SIZE/2), QSizeF(HANDLE_SIZE, HANDLE_SIZE)).contains(point))
+        return 3;
     return -1;
 }
 
@@ -123,14 +109,14 @@ bool CircleShape::hitTestAnchor(const QPointF &point) const
 Shape::Handle CircleShape::hitTestHandle(const QPointF &point) const
 {
     QRectF rect = boundingRect();
-    qreal handleSize = HANDLE_SIZE;
-    if (QRectF(rect.topLeft() - QPointF(handleSize/2, handleSize/2), QSizeF(handleSize, handleSize)).contains(point))
+    qreal hs = HANDLE_SIZE;
+    if (QRectF(rect.topLeft() - QPointF(hs/2, hs/2), QSizeF(hs, hs)).contains(point))
         return HandleTopLeft;
-    if (QRectF(rect.topRight() - QPointF(handleSize/2, handleSize/2), QSizeF(handleSize, handleSize)).contains(point))
+    if (QRectF(rect.topRight() - QPointF(hs/2, hs/2), QSizeF(hs, hs)).contains(point))
         return HandleTopRight;
-    if (QRectF(rect.bottomRight() - QPointF(handleSize/2, handleSize/2), QSizeF(handleSize, handleSize)).contains(point))
+    if (QRectF(rect.bottomRight() - QPointF(hs/2, hs/2), QSizeF(hs, hs)).contains(point))
         return HandleBottomRight;
-    if (QRectF(rect.bottomLeft() - QPointF(handleSize/2, handleSize/2), QSizeF(handleSize, handleSize)).contains(point))
+    if (QRectF(rect.bottomLeft() - QPointF(hs/2, hs/2), QSizeF(hs, hs)).contains(point))
         return HandleBottomLeft;
     return HandleNone;
 }
@@ -139,54 +125,105 @@ void CircleShape::moveBy(qreal dx, qreal dy)
 {
     prepareGeometryChange();
     m_anchorPoint += QPointF(dx, dy);
+    updateFocusesFromGeometry();
     update();
 }
 
 void CircleShape::moveAnchor(const QPointF &newAnchor)
 {
-    QPointF center = m_anchorPoint + m_centerOffset; // старый центр
+    QPointF center = m_anchorPoint + m_centerOffset;
     prepareGeometryChange();
     m_anchorPoint = newAnchor;
     m_centerOffset = center - newAnchor;
     updateRelativePoints();
+    updateFocusesFromGeometry();
     update();
 }
 
 void CircleShape::moveVertex(int index, const QPointF &newPos)
 {
-    if (index != 0) return;
     QPointF center = m_anchorPoint + m_centerOffset;
-    qreal newRadius = QLineF(center, newPos).length();
-    if (newRadius > 1) {
-        setRadius(newRadius);
+    qreal rx = m_width/2;
+    qreal ry = m_height/2;
+    QRectF rect(center.x() - rx, center.y() - ry, m_width, m_height);
+    QPointF newCenter;
+    switch (index) {
+    case 0: // top-left
+        newCenter = QPointF((rect.right() + newPos.x())/2, (rect.bottom() + newPos.y())/2);
+        setWidth(rect.right() - newPos.x());
+        setHeight(rect.bottom() - newPos.y());
+        break;
+    case 1: // top-right
+        newCenter = QPointF((rect.left() + newPos.x())/2, (rect.bottom() + newPos.y())/2);
+        setWidth(newPos.x() - rect.left());
+        setHeight(rect.bottom() - newPos.y());
+        break;
+    case 2: // bottom-right
+        newCenter = QPointF((rect.left() + newPos.x())/2, (rect.top() + newPos.y())/2);
+        setWidth(newPos.x() - rect.left());
+        setHeight(newPos.y() - rect.top());
+        break;
+    case 3: // bottom-left
+        newCenter = QPointF((rect.right() + newPos.x())/2, (rect.top() + newPos.y())/2);
+        setWidth(rect.right() - newPos.x());
+        setHeight(newPos.y() - rect.top());
+        break;
+    default:
+        return;
     }
-}
-
-void CircleShape::setRadius(qreal r)
-{
-    if (qFuzzyCompare(m_radius, r)) return;
-    prepareGeometryChange();
-    m_radius = r;
+    QPointF oldCenter = m_anchorPoint + m_centerOffset;
+    QPointF delta = newCenter - oldCenter;
+    m_anchorPoint += delta;
+    updateRelativePoints();
     update();
 }
+
+void CircleShape::scaleBySide(Handle side, const QPointF &from, const QPointF &to, bool keepProportion)
+{
+    Q_UNUSED(from);
+    QRectF rect = boundingRect();
+    QPointF center = rect.center();
+    qreal sx = 1.0, sy = 1.0;
+    switch (side) {
+    case HandleTop:
+        sy = (rect.bottom() - to.y()) / rect.height();
+        if (keepProportion) sx = sy;
+        break;
+    case HandleBottom:
+        sy = (to.y() - rect.top()) / rect.height();
+        if (keepProportion) sx = sy;
+        break;
+    case HandleLeft:
+        sx = (rect.right() - to.x()) / rect.width();
+        if (keepProportion) sy = sx;
+        break;
+    case HandleRight:
+        sx = (to.x() - rect.left()) / rect.width();
+        if (keepProportion) sy = sx;
+        break;
+    default:
+        return;
+    }
+    setWidth(m_width * sx);
+    setHeight(m_height * sy);
+    QPointF oldCenter = m_anchorPoint + m_centerOffset;
+    QPointF newCenter = center;
+    QPointF delta = newCenter - oldCenter;
+    m_anchorPoint += delta;
+    updateRelativePoints();
+    update();
+}
+
+
+
+
 
 void CircleShape::setLineWidth(int width)
 {
     if (edgeWidths.isEmpty() || edgeWidths[0] == width) return;
-    prepareGeometryChange();  // обязательно! иначе boundingRect не обновится
+    prepareGeometryChange();
     edgeWidths[0] = width;
     update();
-}
-
-void CircleShape::scaleBySide(Handle /*side*/, const QPointF &from, const QPointF &to, bool /*keepProportion*/)
-{
-    QPointF center = m_anchorPoint + m_centerOffset;
-    qreal startDist = QLineF(center, from).length();
-    qreal newDist = QLineF(center, to).length();
-    if (startDist > 0) {
-        qreal factor = newDist / startDist;
-        setRadius(m_radius * factor);
-    }
 }
 
 void CircleShape::updateRelativePoints()
@@ -197,11 +234,231 @@ void CircleShape::updateRelativePoints()
 
 Shape* CircleShape::clone(const QPointF &newCenter) const
 {
-    CircleShape *c = new CircleShape(newCenter, m_radius);
+    CircleShape *c = new CircleShape(newCenter, m_width, m_height);
     c->edgeColors = edgeColors;
     c->edgeWidths = edgeWidths;
     c->fill = fill;
     c->fillColor = fillColor;
     c->m_centerOffset = m_centerOffset;
+    c->m_rotationAngle = m_rotationAngle;
+    c->m_relativeFocus1 = m_relativeFocus1;
+    c->m_relativeFocus2 = m_relativeFocus2;
     return c;
+}
+
+QPointF CircleShape::center() const
+{
+    return m_anchorPoint + m_centerOffset;
+}
+
+void CircleShape::save(QTextStream &out) const
+{
+    out << itemType() << "\n";
+    out << m_name << "\n";
+    out << m_width << "\n";
+    out << m_height << "\n";
+    out << m_centerOffset.x() << " " << m_centerOffset.y() << "\n";
+    out << m_anchorPoint.x() << " " << m_anchorPoint.y() << "\n";
+    out << (fill ? 1 : 0) << " " << fillColor.name() << "\n";
+    out << edgeColors.size() << "\n";
+    for (const QColor &c : edgeColors)
+        out << c.name() << "\n";
+    for (int w : edgeWidths)
+        out << w << " ";
+    out << "\n";
+    out << m_rotationAngle << "\n";
+    out << m_relativeFocus1.x() << " " << m_relativeFocus1.y() << "\n";
+    out << m_relativeFocus2.x() << " " << m_relativeFocus2.y() << "\n";
+}
+
+void CircleShape::load(QTextStream &in)
+{
+    in >> m_name; in.readLine();
+    in >> m_width; in.readLine();
+    in >> m_height; in.readLine();
+    qreal offX, offY; in >> offX >> offY; in.readLine();
+    m_centerOffset = QPointF(offX, offY);
+    qreal ax, ay; in >> ax >> ay; in.readLine();
+    m_anchorPoint = QPointF(ax, ay);
+    int fillInt; QString fillColorName; in >> fillInt >> fillColorName; in.readLine();
+    fill = (fillInt != 0);
+    fillColor = QColor(fillColorName);
+    int colCount; in >> colCount; in.readLine();
+    edgeColors.resize(colCount);
+    for (int i = 0; i < colCount; ++i) {
+        QString colName; in >> colName;
+        edgeColors[i] = QColor(colName);
+    }
+    in.readLine();
+    edgeWidths.resize(colCount);
+    for (int i = 0; i < colCount; ++i) {
+        in >> edgeWidths[i];
+    }
+    in.readLine();
+    in >> m_rotationAngle; in.readLine();
+    qreal rfx1, rfy1; in >> rfx1 >> rfy1; in.readLine();
+    m_relativeFocus1 = QPointF(rfx1, rfy1);
+    qreal rfx2, rfy2; in >> rfx2 >> rfy2; in.readLine();
+    m_relativeFocus2 = QPointF(rfx2, rfy2);
+    updateFocusesFromGeometry();
+    updateRelativePoints();
+    update();
+}
+
+// ========== Работа с фокусами ==========
+void CircleShape::updateFocusesFromGeometry()
+{
+    QPointF center = m_anchorPoint + m_centerOffset;
+    qreal rad = m_rotationAngle * M_PI / 180.0;
+    qreal cosA = std::cos(rad);
+    qreal sinA = std::sin(rad);
+    auto rotate = [cosA, sinA](const QPointF &p) {
+        return QPointF(p.x() * cosA - p.y() * sinA, p.x() * sinA + p.y() * cosA);
+    };
+    m_focus1 = center + rotate(m_relativeFocus1);
+    m_focus2 = center + rotate(m_relativeFocus2);
+    qDebug() << "updateFocuses: angle=" << m_rotationAngle
+             << " rel1=" << m_relativeFocus1
+             << " abs1=" << m_focus1;
+}
+
+void CircleShape::setRelativeFocus2(const QPointF &focus)
+{
+    setRelativeFocus1(-focus);
+}
+
+void CircleShape::setFocus1(const QPointF &focus)
+{
+    Q_UNUSED(focus);
+    // Не используется, так как работаем через относительные фокусы
+}
+
+void CircleShape::setFocus2(const QPointF &focus)
+{
+    Q_UNUSED(focus);
+}
+
+void CircleShape::setWidth(qreal w)
+{
+    
+    prepareGeometryChange();
+    m_width = w;
+    updateRelativeFocusesFromGeometry(); // пересчитать фокусы
+    update();
+}
+
+void CircleShape::setHeight(qreal h)
+{
+    
+    prepareGeometryChange();
+    m_height = h;
+    updateRelativeFocusesFromGeometry(); // пересчитать фокусы
+    update();
+}
+
+void CircleShape::updateRelativeFocusesFromGeometry()
+{
+    qreal a = m_width / 2.0;
+    qreal b = m_height / 2.0;
+    qreal c = qSqrt(qAbs(a*a - b*b));
+    if (c < 1e-6) c = 1e-6;
+    QPointF dir = m_relativeFocus1;
+    qreal len = std::hypot(dir.x(), dir.y());
+    if (len > 1e-6) dir /= len;
+    else dir = QPointF(1, 0);
+    m_relativeFocus1 = dir * c;
+    m_relativeFocus2 = -dir * c;
+    updateFocusesFromGeometry();
+}
+
+
+void CircleShape::setRelativeFocus1(const QPointF &focus)
+{
+    qreal a = m_width / 2.0;
+    qreal b = m_height / 2.0;
+    qreal c = qSqrt(qAbs(a*a - b*b));
+    if (c < 1e-6) c = 1e-6;
+    QPointF norm = focus;
+    qreal len = std::hypot(norm.x(), norm.y());
+    if (len > 1e-6) {
+        norm = QPointF(norm.x() / len * c, norm.y() / len * c);
+    } else {
+        norm = QPointF(c, 0);
+    }
+    // Принудительно ограничиваем длину до c (на случай ошибок округления)
+    len = std::hypot(norm.x(), norm.y());
+    if (len > 1e-6) {
+        norm = QPointF(norm.x() / len * c, norm.y() / len * c);
+    }
+    if (qAbs(m_relativeFocus1.x() - norm.x()) < 1e-6 && qAbs(m_relativeFocus1.y() - norm.y()) < 1e-6) return;
+    prepareGeometryChange();
+    m_relativeFocus1 = norm;
+    m_relativeFocus2 = -norm;
+    qreal angle = std::atan2(norm.y(), norm.x()) * 180.0 / M_PI;
+    if (angle < 0) angle += 360;
+    m_rotationAngle = angle;
+    updateFocusesFromGeometry();
+    update();
+}
+/*
+void CircleShape::setRotationAngle(qreal angle)
+{
+    
+    if (qAbs(m_rotationAngle - angle) < 1e-6) return;
+    prepareGeometryChange();
+    m_rotationAngle = angle;
+    qreal a = m_width / 2.0;
+    qreal b = m_height / 2.0;
+    qreal c = qSqrt(qAbs(a*a - b*b));
+    if (c < 1e-6) c = 1e-6;
+    qreal rad = angle * M_PI / 180.0;
+    m_relativeFocus1 = QPointF(c * std::cos(rad), c * std::sin(rad));
+    m_relativeFocus2 = -m_relativeFocus1;
+    prepareGeometryChange();
+    updateFocusesFromGeometry();
+    update();
+    
+}
+*/
+
+void CircleShape::setRotationAngle(qreal angle)
+{
+    if (qAbs(m_rotationAngle - angle) < 1e-6) return;
+    prepareGeometryChange();
+    m_rotationAngle = angle;
+    qreal a = m_width / 2.0;
+    qreal b = m_height / 2.0;
+    qreal c = qSqrt(qAbs(a*a - b*b));
+    if (c < 1e-6) c = 1e-6;
+    qreal rad = angle * M_PI / 180.0;
+    m_relativeFocus1 = QPointF(c * std::cos(rad), c * std::sin(rad));
+    m_relativeFocus2 = -m_relativeFocus1;
+    updateFocusesFromGeometry();
+    update();
+}
+
+QRectF CircleShape::boundingRect() const
+{
+    QPointF center = m_anchorPoint + m_centerOffset;
+    qreal rx = m_width / 2.0;
+    qreal ry = m_height / 2.0;
+    qreal penWidth = edgeWidths.isEmpty() ? 2.0 : edgeWidths[0];
+    qreal extra = penWidth / 2.0 + 8;
+
+    // Создаём путь с неповёрнутым эллипсом (в локальных координатах)
+    QPainterPath path;
+    path.addEllipse(QPointF(0,0), rx, ry);
+
+    // Применяем поворот
+    QTransform transform;
+    transform.rotate(m_rotationAngle);
+    QPainterPath rotatedPath = transform.map(path);
+
+    // Получаем ограничивающий прямоугольник и смещаем его в центр
+    QRectF rect = rotatedPath.boundingRect();
+    rect.translate(center.x(), center.y());
+
+    // Расширяем на толщину линии
+    rect.adjust(-extra, -extra, extra, extra);
+    return rect;
 }

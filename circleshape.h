@@ -7,9 +7,26 @@ class CircleShape : public Shape
 {
     Q_OBJECT
 public:
-    CircleShape(const QPointF &center, qreal radius);
-   CircleShape();
+    CircleShape(); // по умолчанию ширина 100, высота 60
+    CircleShape(const QPointF &center, qreal width, qreal height);
 
+qreal rotationAngle() const { return m_rotationAngle; }
+void setRotationAngle(qreal angle);
+
+    void setFocus1(const QPointF &focus);
+    void setFocus2(const QPointF &focus);
+    
+    
+    QPointF focus1() const { return m_focus1; }
+    QPointF focus2() const { return m_focus2; }
+    
+
+    qreal width() const { return m_width; }
+    qreal height() const { return m_height; }
+    void setWidth(qreal w);
+    void setHeight(qreal h);
+
+    QPointF center() const override;
     QPointF centerOffset() const { return m_centerOffset; }
     void draw(QPainter *painter) override;
     int sideCount() const override { return 1; }
@@ -33,9 +50,35 @@ public:
 void load(QTextStream &in) override;
 QString itemType() const override { return "CircleShape"; }
 
+void updateFromFocuses(); // пересчёт ширины, высоты и угла по фокусам
+void updateRelativeFocusesFromAbsolute(); // обратное преобразование (при изменении размеров или угла)
+
+    void updateFocusesFromGeometry(); // пересчёт фокусов по ширине, высоте и углу
+
+// Работа с фокусами (относительные координаты)
+    QPointF relativeFocus1() const { return m_relativeFocus1; }
+    QPointF relativeFocus2() const { return m_relativeFocus2; }
+    void setRelativeFocus1(const QPointF &focus);
+    void setRelativeFocus2(const QPointF &focus);
+
+    void updateRelativeFocusesFromGeometry();
+    
+
 private:
     qreal m_radius;
+    
+    qreal m_width;
+    qreal m_height;
     QPointF m_centerOffset; // смещение центра относительно точки привязки
+
+    qreal m_rotationAngle; // угол поворота в градусах
+    QPointF m_focus1;
+    QPointF m_focus2;
+
+        
+    
+    QPointF m_relativeFocus1;     // фокус 1 относительно точки привязки
+    QPointF m_relativeFocus2; 
 };
 
 #endif // CIRCLESHAPE_H

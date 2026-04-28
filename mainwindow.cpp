@@ -165,8 +165,8 @@ void MainWindow::createToolBars()
                      { return new PolygonShape(c, {QPointF(-60, -40), QPointF(60, -40), QPointF(60, 40), QPointF(-60, 40)}); });
     addStandardShape("Треугольник", [](const QPointF &c)
                      { return new PolygonShape(c, {QPointF(0, -52), QPointF(60, 26), QPointF(-60, 26)}); });
-    addStandardShape("Круг", [](const QPointF &c)
-                     { return new CircleShape(c, 60); });
+    addStandardShape("Эллипс", [](const QPointF &c) {
+    return new CircleShape(c, 100, 60);});
     addStandardShape("Пятиугольник", [](const QPointF &c)
                      {
         QVector<QPointF> verts;
@@ -699,63 +699,100 @@ void MainWindow::updatePropertiesPanel()
     mainLayout->addWidget(fillBox);
 
     // -------------------- Определяем тип фигуры и создаём соответствующие поля --------------------
-    CircleShape *circle = dynamic_cast<CircleShape*>(m_currentShape);
-    struct SideWidgets {
-        int index;
-        QSpinBox *widthSpin;
-        QPushButton *colorBtn;
-        QDoubleSpinBox *lengthSpin;
-        QDoubleSpinBox *angleSpin;
-    };
-    QVector<SideWidgets> sideWidgets;
 
-    // Переменные для круга
-    QDoubleSpinBox *radiusSpin = nullptr;
-    QSpinBox *circleWidthSpin = nullptr;
-    QPushButton *circleColorBtn = nullptr;
+struct SideWidgets {
+    int index;
+    QSpinBox *widthSpin;
+    QPushButton *colorBtn;
+    QDoubleSpinBox *lengthSpin;
+    QDoubleSpinBox *angleSpin;
+};
+QVector<SideWidgets> sideWidgets;
 
-    if (circle) {
-        // -------------------- Круг --------------------
-        QGroupBox *circleBox = new QGroupBox("Параметры круга");
-        QFormLayout *circleLayout = new QFormLayout;
+// Переменные для эллипса
+CircleShape *ellipse = dynamic_cast<CircleShape*>(m_currentShape);
+QDoubleSpinBox *widthSpin = nullptr;
+QDoubleSpinBox *heightSpin = nullptr;
+QSpinBox *ellipseWidthSpin = nullptr;
+QDoubleSpinBox *rotationSpin = nullptr;
 
-        radiusSpin = new QDoubleSpinBox;
-        radiusSpin->setRange(1, 10000);
-        radiusSpin->setValue(circle->radius());
-        circleLayout->addRow("Радиус:", radiusSpin);
+QPushButton *ellipseColorBtn = nullptr;
+QLabel *focus1Label = nullptr;
+QLabel *focus2Label = nullptr;
 
-        QDoubleSpinBox *circumSpin = new QDoubleSpinBox;
-        circumSpin->setRange(1, 10000);
-        circumSpin->setValue(2 * M_PI * circle->radius());
-        circumSpin->setReadOnly(true);
-        circleLayout->addRow("Длина окр.:", circumSpin);
+/* Переменные для фокусов
+QDoubleSpinBox *focus1X = nullptr;
+QDoubleSpinBox *focus1Y = nullptr;
+QDoubleSpinBox *focus2X = nullptr;
+QDoubleSpinBox *focus2Y = nullptr;
+*/
 
-        circleWidthSpin = new QSpinBox;
-        circleWidthSpin->setRange(1, 100);
-        circleWidthSpin->setValue(circle->edgeWidths[0]);
-        circleLayout->addRow("Толщина:", circleWidthSpin);
+if (ellipse) {
+    // -------------------- Эллипс --------------------
+    QGroupBox *ellipseBox = new QGroupBox("Параметры эллипса");
+    QFormLayout *ellipseLayout = new QFormLayout;
 
-        circleColorBtn = new QPushButton;
-        circleColorBtn->setFixedSize(60, 25);
-        circleColorBtn->setStyleSheet(QString("background-color: %1").arg(circle->edgeColors[0].name()));
-        QObject::connect(circleColorBtn, &QPushButton::clicked, [circleColorBtn]() {
-            QColor c = QColorDialog::getColor(circleColorBtn->palette().color(QPalette::Button), nullptr, "Цвет линии");
-            if (c.isValid()) {
-                circleColorBtn->setStyleSheet(QString("background-color: %1").arg(c.name()));
-            }
-        });
-        circleLayout->addRow("Цвет:", circleColorBtn);
+    // Ширина
+    widthSpin = new QDoubleSpinBox;
+    widthSpin->setRange(1, 10000);
+    widthSpin->setValue(ellipse->width());
+    ellipseLayout->addRow("Ширина:", widthSpin);
 
-        // Координаты центра (информация)
-        QPointF center = circle->anchorPoint() + circle->centerOffset();
-        QLabel *centerLabel = new QLabel(QString("Центр: (%1, %2)")
-                                             .arg(center.x(), 0, 'f', 0)
-                                             .arg(center.y(), 0, 'f', 0));
-        circleLayout->addRow("Позиция:", centerLabel);
+    // Высота
+    heightSpin = new QDoubleSpinBox;
+    heightSpin->setRange(1, 10000);
+    heightSpin->setValue(ellipse->height());
+    ellipseLayout->addRow("Высота:", heightSpin);
 
-        circleBox->setLayout(circleLayout);
-        mainLayout->addWidget(circleBox);
-    }
+    // Толщина линии
+    ellipseWidthSpin = new QSpinBox;
+    ellipseWidthSpin->setRange(1, 100);
+    ellipseWidthSpin->setValue(ellipse->edgeWidths[0]);
+    ellipseLayout->addRow("Толщина линии:", ellipseWidthSpin);
+
+    // Цвет линии
+    ellipseColorBtn = new QPushButton;
+    ellipseColorBtn->setFixedSize(60, 25);
+    ellipseColorBtn->setStyleSheet(QString("background-color: %1").arg(ellipse->edgeColors[0].name()));
+    QObject::connect(ellipseColorBtn, &QPushButton::clicked, [ellipseColorBtn]() {
+        QColor c = QColorDialog::getColor(ellipseColorBtn->palette().color(QPalette::Button), nullptr, "Цвет линии");
+        if (c.isValid()) {
+            ellipseColorBtn->setStyleSheet(QString("background-color: %1").arg(c.name()));
+        }
+    });
+    ellipseLayout->addRow("Цвет:", ellipseColorBtn);
+
+    // Угол поворота (новое поле)
+    rotationSpin = new QDoubleSpinBox;
+    rotationSpin->setRange(0, 360);
+    rotationSpin->setValue(ellipse->rotationAngle());
+    ellipseLayout->addRow("Угол поворота:", rotationSpin);
+
+    ellipseBox->setLayout(ellipseLayout);
+    mainLayout->addWidget(ellipseBox);
+
+    // --- Фокусы (только для информации, без редактирования) ---
+    QGroupBox *focusBox = new QGroupBox("Фокусы (относительные)");
+    QFormLayout *focusLayout = new QFormLayout;
+
+    
+focus1Label = new QLabel(QString("(%1, %2)")
+    .arg(ellipse->relativeFocus1().x(), 0, 'f', 2)
+    .arg(ellipse->relativeFocus1().y(), 0, 'f', 2));
+focus2Label = new QLabel(QString("(%1, %2)")
+    .arg(ellipse->relativeFocus2().x(), 0, 'f', 2)
+    .arg(ellipse->relativeFocus2().y(), 0, 'f', 2));
+focusLayout->addRow("Фокус 1:", focus1Label);
+focusLayout->addRow("Фокус 2:", focus2Label);
+
+    
+
+    focusBox->setLayout(focusLayout);
+    mainLayout->addWidget(focusBox);
+
+    
+}
+
     else {
         // -------------------- Многоугольник --------------------
         int sides = m_currentShape->sideCount();
@@ -829,13 +866,15 @@ void MainWindow::updatePropertiesPanel()
 QPushButton *applyBtn = new QPushButton("Применить");
 applyBtn->setStyleSheet("QPushButton { background-color: lightgreen; font-weight: bold; }");
 QObject::connect(applyBtn, &QPushButton::clicked,
-    [this, circle, radiusSpin, circleWidthSpin, circleColorBtn,
-     anchorXSpin, anchorYSpin, fillCheck, fillColorBtn,
+    [this, ellipse, widthSpin, heightSpin, ellipseWidthSpin, ellipseColorBtn,
+     anchorXSpin, anchorYSpin, fillCheck, fillColorBtn, rotationSpin,
+     focus1Label, focus2Label,
+     /*focus1X, focus1Y, focus2X, focus2Y,*/
      sideWidgets]()
 {
     if (!m_currentShape) return;
 
-    // ---- Применить точку привязки (только если изменилась) ----
+    // ---- Применить точку привязки ----
     QPointF newAnchor(anchorXSpin->value(), anchorYSpin->value());
     if (newAnchor != m_currentShape->anchorPoint()) {
         if (m_currentShape->hitTest(newAnchor)) {
@@ -845,7 +884,7 @@ QObject::connect(applyBtn, &QPushButton::clicked,
         }
     }
 
-    // ---- Применить заливку (только если изменилась) ----
+    // ---- Применить заливку ----
     bool fillChanged = fillCheck->isChecked() != m_currentShape->fill;
     QColor newFillColor = fillColorBtn->palette().color(QPalette::Button);
     bool fillColorChanged = newFillColor != m_currentShape->fillColor;
@@ -855,27 +894,37 @@ QObject::connect(applyBtn, &QPushButton::clicked,
         m_currentShape->update();
     }
 
-    // ---- Применить параметры в зависимости от типа ----
-    if (circle) {
-        // Круг
-        bool changed = false;
-        if (radiusSpin && !qFuzzyCompare(radiusSpin->value(), circle->radius())) {
-            circle->setRadius(radiusSpin->value());
-            changed = true;
+    // ---- Применить параметры эллипса ----
+    
+    
+    if (ellipse) {
+    // Применяем все изменения
+    ellipse->setRotationAngle(rotationSpin->value());
+    ellipse->setWidth(widthSpin->value());
+    ellipse->setHeight(heightSpin->value());
+    ellipse->setLineWidth(ellipseWidthSpin->value());
+
+    // Обновляем цвет, если кнопка существует
+    if (ellipseColorBtn) {
+        QColor newColor = ellipseColorBtn->palette().color(QPalette::Button);
+        if (newColor != ellipse->edgeColors[0]) {
+            ellipse->edgeColors[0] = newColor;
         }
-        if (circleWidthSpin && circleWidthSpin->value() != circle->edgeWidths[0]) {
-            circle->setLineWidth(circleWidthSpin->value());
-            changed = true;
-        }
-        if (circleColorBtn) {
-            QColor newColor = circleColorBtn->palette().color(QPalette::Button);
-            if (newColor != circle->edgeColors[0]) {
-                circle->edgeColors[0] = newColor;
-                changed = true;
-            }
-        }
-        if (changed) circle->update();
     }
+
+    // ВСЕГДА перерисовываем фигуру и обновляем метки фокусов
+    ellipse->update();
+    focus1Label->setText(QString("(%1, %2)")
+        .arg(ellipse->relativeFocus1().x(), 0, 'f', 2)
+        .arg(ellipse->relativeFocus1().y(), 0, 'f', 2));
+    focus2Label->setText(QString("(%1, %2)")
+        .arg(ellipse->relativeFocus2().x(), 0, 'f', 2)
+        .arg(ellipse->relativeFocus2().y(), 0, 'f', 2));
+    m_view->viewport()->update();
+}
+
+
+
     else {
         // Многоугольник – применяем только реально изменившиеся параметры
         for (const auto &sw : sideWidgets) {
@@ -908,7 +957,7 @@ QObject::connect(applyBtn, &QPushButton::clicked,
     }
 
     // Пересоздать панель свойств, чтобы отобразить новые значения
-    updatePropertiesPanel();
+    //updatePropertiesPanel();
 });
 
 mainLayout->addWidget(applyBtn);
@@ -1086,18 +1135,16 @@ void MainWindow::mergeSelectedShapes()
     QVector<QPointF> allPoints;
     for (Shape *shape : m_selectedShapes)
     {
-        if (dynamic_cast<CircleShape *>(shape))
-        {
-            CircleShape *circle = static_cast<CircleShape *>(shape);
-            QPointF center = circle->anchorPoint() + circle->centerOffset(); // абсолютный центр
-            qreal r = circle->radius();
-            int numPoints = 16; // количество точек аппроксимации
-            for (int j = 0; j < numPoints; ++j)
-            {
-                qreal angle = 2 * M_PI * j / numPoints;
-                allPoints.append(center + QPointF(r * cos(angle), r * sin(angle)));
-            }
-        }
+        if (CircleShape *ellipse = dynamic_cast<CircleShape*>(shape)) {
+    QPointF center = ellipse->center();
+    qreal rx = ellipse->width() / 2.0;
+    qreal ry = ellipse->height() / 2.0;
+    int numPoints = 16; // количество точек аппроксимации
+    for (int j = 0; j < numPoints; ++j) {
+        qreal angle = 2 * M_PI * j / numPoints;
+        allPoints.append(center + QPointF(rx * cos(angle), ry * sin(angle)));
+    }
+}
         else
         {
             allPoints.append(shape->points());
