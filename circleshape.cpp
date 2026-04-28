@@ -13,7 +13,11 @@ CircleShape::CircleShape()
     m_anchorPoint = QPointF(0,0);
     qreal a = m_width/2, b = m_height/2;
     qreal c = qSqrt(qAbs(a*a - b*b));
+    if (isHorizontal()) {
     m_relativeFocus1 = QPointF(c, 0);
+} else {
+    m_relativeFocus1 = QPointF(0, c);
+}
     m_relativeFocus2 = QPointF(-c, 0);
     edgeColors.fill(Qt::black, 1);
     edgeWidths.fill(2, 1);
@@ -306,6 +310,7 @@ void CircleShape::load(QTextStream &in)
 }
 
 // ========== Работа с фокусами ==========
+/*
 void CircleShape::updateFocusesFromGeometry()
 {
     QPointF center = m_anchorPoint + m_centerOffset;
@@ -321,7 +326,7 @@ void CircleShape::updateFocusesFromGeometry()
              << " rel1=" << m_relativeFocus1
              << " abs1=" << m_focus1;
 }
-
+*/
 void CircleShape::setRelativeFocus2(const QPointF &focus)
 {
     setRelativeFocus1(-focus);
@@ -337,7 +342,7 @@ void CircleShape::setFocus2(const QPointF &focus)
 {
     Q_UNUSED(focus);
 }
-
+/*
 void CircleShape::setWidth(qreal w)
 {
     
@@ -360,17 +365,27 @@ void CircleShape::updateRelativeFocusesFromGeometry()
 {
     qreal a = m_width / 2.0;
     qreal b = m_height / 2.0;
-    qreal c = qSqrt(qAbs(a*a - b*b));
+    qreal c;
+    if (isHorizontal()) {
+        c = qSqrt(a*a - b*b);
+    } else {
+        c = qSqrt(b*b - a*a);
+    }
     if (c < 1e-6) c = 1e-6;
     QPointF dir = m_relativeFocus1;
     qreal len = std::hypot(dir.x(), dir.y());
-    if (len > 1e-6) dir /= len;
-    else dir = QPointF(1, 0);
+    if (len > 1e-6) {
+        dir /= len;
+    } else {
+        // Если направление не определено, выбираем по умолчанию
+        dir = isHorizontal() ? QPointF(1, 0) : QPointF(0, 1);
+    }
+    // Обновляем относительные фокусы с новой длиной и сохранённым направлением
     m_relativeFocus1 = dir * c;
     m_relativeFocus2 = -dir * c;
     updateFocusesFromGeometry();
 }
-
+*/
 
 void CircleShape::setRelativeFocus1(const QPointF &focus)
 {
@@ -403,39 +418,31 @@ void CircleShape::setRelativeFocus1(const QPointF &focus)
 /*
 void CircleShape::setRotationAngle(qreal angle)
 {
-    
     if (qAbs(m_rotationAngle - angle) < 1e-6) return;
     prepareGeometryChange();
     m_rotationAngle = angle;
     qreal a = m_width / 2.0;
     qreal b = m_height / 2.0;
-    qreal c = qSqrt(qAbs(a*a - b*b));
+    qreal c;
+    if (isHorizontal()) {
+        c = qSqrt(a*a - b*b);
+    } else {
+        c = qSqrt(b*b - a*a);
+    }
     if (c < 1e-6) c = 1e-6;
     qreal rad = angle * M_PI / 180.0;
-    m_relativeFocus1 = QPointF(c * std::cos(rad), c * std::sin(rad));
+    if (isHorizontal()) {
+        m_relativeFocus1 = QPointF(c * std::cos(rad), c * std::sin(rad));
+    } else {
+        // Для вертикальной большой оси, в локальной системе фокус на Y.
+        // При повороте на угол, координата (0,c) поворачивается: (-c*sin, c*cos)
+        m_relativeFocus1 = QPointF(-c * std::sin(rad), c * std::cos(rad));
+    }
     m_relativeFocus2 = -m_relativeFocus1;
-    prepareGeometryChange();
     updateFocusesFromGeometry();
     update();
-    
 }
 */
-
-void CircleShape::setRotationAngle(qreal angle)
-{
-    if (qAbs(m_rotationAngle - angle) < 1e-6) return;
-    prepareGeometryChange();
-    m_rotationAngle = angle;
-    qreal a = m_width / 2.0;
-    qreal b = m_height / 2.0;
-    qreal c = qSqrt(qAbs(a*a - b*b));
-    if (c < 1e-6) c = 1e-6;
-    qreal rad = angle * M_PI / 180.0;
-    m_relativeFocus1 = QPointF(c * std::cos(rad), c * std::sin(rad));
-    m_relativeFocus2 = -m_relativeFocus1;
-    updateFocusesFromGeometry();
-    update();
-}
 
 QRectF CircleShape::boundingRect() const
 {
@@ -461,4 +468,65 @@ QRectF CircleShape::boundingRect() const
     // Расширяем на толщину линии
     rect.adjust(-extra, -extra, extra, extra);
     return rect;
+}
+bool CircleShape::isHorizontal() const
+{
+    return m_width >= m_height;
+}
+
+
+
+void CircleShape::updateLocalFocusVector()
+{
+    qreal a = m_width / 2.0;
+    qreal b = m_height / 2.0;
+    qreal max = qMax(a, b);
+    qreal min = qMin(a, b);
+    qreal c = qSqrt(max*max - min*min);
+    if (c < 1e-6) c = 1e-6;
+    m_relativeFocus1 = QPointF(c, 0);
+    m_relativeFocus2 = QPointF(-c, 0);
+}
+
+void CircleShape::setRotationAngle(qreal angle)
+{
+    if (qAbs(m_rotationAngle - angle) < 1e-6) return;
+    prepareGeometryChange();
+    m_rotationAngle = angle;
+    updateLocalFocusVector(); // обновляем длину, но направление (1,0) сохраняем
+    updateFocusesFromGeometry(); // поворачиваем
+    update();
+}
+
+void CircleShape::updateFocusesFromGeometry()
+{
+    QPointF center = m_anchorPoint + m_centerOffset;
+    qreal rad = m_rotationAngle * M_PI / 180.0;
+    qreal cosA = std::cos(rad);
+    qreal sinA = std::sin(rad);
+    auto rotate = [cosA, sinA](const QPointF &p) {
+        return QPointF(p.x() * cosA - p.y() * sinA, p.x() * sinA + p.y() * cosA);
+    };
+    m_focus1 = center + rotate(m_relativeFocus1);
+    m_focus2 = center + rotate(m_relativeFocus2);
+}
+
+void CircleShape::setWidth(qreal w)
+{
+    if (qFuzzyCompare(m_width, w)) return;
+    prepareGeometryChange();
+    m_width = w;
+    updateLocalFocusVector(); // пересчитываем c
+    updateFocusesFromGeometry();
+    update();
+}
+
+void CircleShape::setHeight(qreal h)
+{
+    if (qFuzzyCompare(m_height, h)) return;
+    prepareGeometryChange();
+    m_height = h;
+    updateLocalFocusVector(); // пересчитываем c
+    updateFocusesFromGeometry();
+    update();
 }

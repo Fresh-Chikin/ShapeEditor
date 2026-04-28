@@ -720,6 +720,7 @@ QPushButton *ellipseColorBtn = nullptr;
 QLabel *focus1Label = nullptr;
 QLabel *focus2Label = nullptr;
 
+
 /* Переменные для фокусов
 QDoubleSpinBox *focus1X = nullptr;
 QDoubleSpinBox *focus1Y = nullptr;
@@ -754,7 +755,7 @@ if (ellipse) {
     ellipseColorBtn = new QPushButton;
     ellipseColorBtn->setFixedSize(60, 25);
     ellipseColorBtn->setStyleSheet(QString("background-color: %1").arg(ellipse->edgeColors[0].name()));
-    QObject::connect(ellipseColorBtn, &QPushButton::clicked, [ellipseColorBtn]() {
+    connect(ellipseColorBtn, &QPushButton::clicked, [ellipseColorBtn]() {
         QColor c = QColorDialog::getColor(ellipseColorBtn->palette().color(QPalette::Button), nullptr, "Цвет линии");
         if (c.isValid()) {
             ellipseColorBtn->setStyleSheet(QString("background-color: %1").arg(c.name()));
@@ -762,7 +763,7 @@ if (ellipse) {
     });
     ellipseLayout->addRow("Цвет:", ellipseColorBtn);
 
-    // Угол поворота (новое поле)
+    // Угол поворота
     rotationSpin = new QDoubleSpinBox;
     rotationSpin->setRange(0, 360);
     rotationSpin->setValue(ellipse->rotationAngle());
@@ -771,26 +772,25 @@ if (ellipse) {
     ellipseBox->setLayout(ellipseLayout);
     mainLayout->addWidget(ellipseBox);
 
-    // --- Фокусы (только для информации, без редактирования) ---
-    QGroupBox *focusBox = new QGroupBox("Фокусы (относительные)");
+    // --- Фокусы (относительно точки привязки) ---
+    QGroupBox *focusBox = new QGroupBox("Фокусы (отн. якоря)");
     QFormLayout *focusLayout = new QFormLayout;
 
-    
-focus1Label = new QLabel(QString("(%1, %2)")
-    .arg(ellipse->relativeFocus1().x(), 0, 'f', 2)
-    .arg(ellipse->relativeFocus1().y(), 0, 'f', 2));
-focus2Label = new QLabel(QString("(%1, %2)")
-    .arg(ellipse->relativeFocus2().x(), 0, 'f', 2)
-    .arg(ellipse->relativeFocus2().y(), 0, 'f', 2));
-focusLayout->addRow("Фокус 1:", focus1Label);
-focusLayout->addRow("Фокус 2:", focus2Label);
+    // Вычисляем координаты фокусов относительно точки привязки
+    QPointF rel1 = ellipse->focus1() - ellipse->anchorPoint();
+    QPointF rel2 = ellipse->focus2() - ellipse->anchorPoint();
 
-    
+    focus1Label = new QLabel(QString("(%1, %2)")
+        .arg(rel1.x(), 0, 'f', 2)
+        .arg(rel1.y(), 0, 'f', 2));
+    focus2Label = new QLabel(QString("(%1, %2)")
+        .arg(rel2.x(), 0, 'f', 2)
+        .arg(rel2.y(), 0, 'f', 2));
 
+    focusLayout->addRow("Фокус 1:", focus1Label);
+    focusLayout->addRow("Фокус 2:", focus2Label);
     focusBox->setLayout(focusLayout);
     mainLayout->addWidget(focusBox);
-
-    
 }
 
     else {
@@ -896,34 +896,28 @@ QObject::connect(applyBtn, &QPushButton::clicked,
 
     // ---- Применить параметры эллипса ----
     
-    
     if (ellipse) {
-    // Применяем все изменения
     ellipse->setRotationAngle(rotationSpin->value());
     ellipse->setWidth(widthSpin->value());
     ellipse->setHeight(heightSpin->value());
     ellipse->setLineWidth(ellipseWidthSpin->value());
 
-    // Обновляем цвет, если кнопка существует
     if (ellipseColorBtn) {
         QColor newColor = ellipseColorBtn->palette().color(QPalette::Button);
-        if (newColor != ellipse->edgeColors[0]) {
-            ellipse->edgeColors[0] = newColor;
-        }
+        ellipse->edgeColors[0] = newColor;
     }
 
-    // ВСЕГДА перерисовываем фигуру и обновляем метки фокусов
+    // Обновляем метки фокусов
+    QPointF rel1 = ellipse->focus1() - ellipse->anchorPoint();
+    QPointF rel2 = ellipse->focus2() - ellipse->anchorPoint();
+    focus1Label->setText(QString("(%1, %2)").arg(rel1.x(), 0, 'f', 2).arg(rel1.y(), 0, 'f', 2));
+    focus2Label->setText(QString("(%1, %2)").arg(rel2.x(), 0, 'f', 2).arg(rel2.y(), 0, 'f', 2));
+
     ellipse->update();
-    focus1Label->setText(QString("(%1, %2)")
-        .arg(ellipse->relativeFocus1().x(), 0, 'f', 2)
-        .arg(ellipse->relativeFocus1().y(), 0, 'f', 2));
-    focus2Label->setText(QString("(%1, %2)")
-        .arg(ellipse->relativeFocus2().x(), 0, 'f', 2)
-        .arg(ellipse->relativeFocus2().y(), 0, 'f', 2));
     m_view->viewport()->update();
 }
 
-
+    
 
     else {
         // Многоугольник – применяем только реально изменившиеся параметры

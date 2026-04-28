@@ -12,10 +12,10 @@ public:
 
 qreal rotationAngle() const { return m_rotationAngle; }
 void setRotationAngle(qreal angle);
-
+void updateLocalFocusVector(); // пересчитывает c и устанавливает m_relativeFocus1 = (c, 0)
     void setFocus1(const QPointF &focus);
     void setFocus2(const QPointF &focus);
-    
+    bool isHorizontal() const;
     
     QPointF focus1() const { return m_focus1; }
     QPointF focus2() const { return m_focus2; }
