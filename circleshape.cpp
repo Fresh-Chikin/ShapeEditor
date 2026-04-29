@@ -389,32 +389,13 @@ void CircleShape::updateRelativeFocusesFromGeometry()
 
 void CircleShape::setRelativeFocus1(const QPointF &focus)
 {
-    qreal a = m_width / 2.0;
-    qreal b = m_height / 2.0;
-    qreal c = qSqrt(qAbs(a*a - b*b));
-    if (c < 1e-6) c = 1e-6;
-    QPointF norm = focus;
-    qreal len = std::hypot(norm.x(), norm.y());
-    if (len > 1e-6) {
-        norm = QPointF(norm.x() / len * c, norm.y() / len * c);
-    } else {
-        norm = QPointF(c, 0);
-    }
-    // Принудительно ограничиваем длину до c (на случай ошибок округления)
-    len = std::hypot(norm.x(), norm.y());
-    if (len > 1e-6) {
-        norm = QPointF(norm.x() / len * c, norm.y() / len * c);
-    }
-    if (qAbs(m_relativeFocus1.x() - norm.x()) < 1e-6 && qAbs(m_relativeFocus1.y() - norm.y()) < 1e-6) return;
     prepareGeometryChange();
-    m_relativeFocus1 = norm;
-    m_relativeFocus2 = -norm;
-    qreal angle = std::atan2(norm.y(), norm.x()) * 180.0 / M_PI;
-    if (angle < 0) angle += 360;
-    m_rotationAngle = angle;
-    updateFocusesFromGeometry();
+    m_relativeFocus1 = focus;
+    m_relativeFocus2 = -focus;
+    updateFromRelativeFocus();
     update();
 }
+
 /*
 void CircleShape::setRotationAngle(qreal angle)
 {
@@ -529,4 +510,146 @@ void CircleShape::setHeight(qreal h)
     updateLocalFocusVector(); // пересчитываем c
     updateFocusesFromGeometry();
     update();
+}
+void CircleShape::updateFromRelativeFocus()
+{
+    // Вычисляем расстояние до фокуса
+    qreal c = std::hypot(m_relativeFocus1.x(), m_relativeFocus1.y());
+    if (c < 1e-6) return;
+    // Определяем большую полуось (a) - максимум из текущих полуосей
+    qreal a = std::max(m_width, m_height) / 2.0;
+    // Ограничиваем c ≤ a
+    if (c > a) c = a;
+    // Вычисляем малую полуось
+    qreal b = std::sqrt(a*a - c*c);
+    // Определяем, какая ось была большей
+    if (m_width >= m_height) {
+        setWidth(a * 2);
+        setHeight(b * 2);
+    } else {
+        setWidth(b * 2);
+        setHeight(a * 2);
+    }
+    // Угол поворота уже должен соответствовать направлению фокуса, но пересчитаем
+    qreal angle = std::atan2(m_relativeFocus1.y(), m_relativeFocus1.x()) * 180.0 / M_PI;
+    if (angle < 0) angle += 360;
+    setRotationAngle(angle);
+    update();
+}
+
+QPointF CircleShape::worldFocus1() const
+{
+    QPointF center = m_anchorPoint + m_centerOffset;
+    qreal rad = m_rotationAngle * M_PI / 180.0;
+    qreal cosA = std::cos(rad);
+    qreal sinA = std::sin(rad);
+    QPointF local = m_relativeFocus1;
+    return center + QPointF(local.x() * cosA - local.y() * sinA,
+                            local.x() * sinA + local.y() * cosA);
+}
+
+QPointF CircleShape::worldFocus2() const
+{
+    QPointF center = m_anchorPoint + m_centerOffset;
+    qreal rad = m_rotationAngle * M_PI / 180.0;
+    qreal cosA = std::cos(rad);
+    qreal sinA = std::sin(rad);
+    QPointF local = m_relativeFocus2;
+    return center + QPointF(local.x() * cosA - local.y() * sinA,
+                            local.x() * sinA + local.y() * cosA);
+}
+
+void CircleShape::setWorldFocus1(const QPointF &pos)
+{
+    QPointF center = m_anchorPoint + m_centerOffset;
+    QPointF delta = pos - center;
+    qreal c = std::hypot(delta.x(), delta.y());
+    if (c < 1e-6) return;
+
+    // Определяем текущую большую полуось (максимум из полуосей)
+    qreal a = std::max(m_width, m_height) / 2.0;
+    if (c > a) c = a; // фокус не может быть дальше большой оси
+
+    // Вычисляем новую малую полуось
+    qreal b = std::sqrt(a * a - c * c);
+
+    // Обновляем размеры, сохраняя ориентацию эллипса
+    if (m_width >= m_height) {
+        setWidth(a * 2);
+        setHeight(b * 2);
+    } else {
+        setWidth(b * 2);
+        setHeight(a * 2);
+    }
+
+    // Устанавливаем угол поворота по направлению фокуса
+    qreal angle = std::atan2(delta.y(), delta.x()) * 180.0 / M_PI;
+    if (angle < 0) angle += 360;
+    setRotationAngle(angle);
+
+    // Пересчитываем локальные фокусы
+    updateLocalFocusVector();
+    updateFocusesFromGeometry();
+    update();
+}
+
+void CircleShape::setWorldFocus2(const QPointF &pos)
+{
+    // Для симметрии, второй фокус задаём через первый
+    QPointF center = m_anchorPoint + m_centerOffset;
+    setWorldFocus1(center * 2 - pos); // зеркально отражаем относительно центра
+}
+
+QPointF CircleShape::relativeWorldFocus1() const
+{
+    // Абсолютные координаты фокуса минус точка привязки
+    return m_focus1 - m_anchorPoint;
+}
+
+QPointF CircleShape::relativeWorldFocus2() const
+{
+    return m_focus2 - m_anchorPoint;
+}
+
+void CircleShape::setRelativeWorldFocus1(const QPointF &rel)
+{
+    // Абсолютное положение фокуса
+    QPointF absFocus = m_anchorPoint + rel;
+    // Центр эллипса
+    QPointF center = m_anchorPoint + m_centerOffset;
+    QPointF delta = absFocus - center;
+    qreal c = std::hypot(delta.x(), delta.y());
+    if (c < 1e-6) return;
+
+    // Определяем текущую большую полуось (максимум из полуосей)
+    qreal a = std::max(m_width, m_height) / 2.0;
+    // Фокус не может быть дальше большой оси
+    if (c > a) c = a;
+
+    // Вычисляем новую малую полуось
+    qreal b = std::sqrt(a * a - c * c);
+
+    // Обновляем размеры, сохраняя ориентацию (какая ось была большей)
+    if (m_width >= m_height) {
+        setWidth(a * 2);
+        setHeight(b * 2);
+    } else {
+        setWidth(b * 2);
+        setHeight(a * 2);
+    }
+
+    // Устанавливаем угол поворота по направлению фокуса
+    qreal angle = std::atan2(delta.y(), delta.x()) * 180.0 / M_PI;
+    if (angle < 0) angle += 360;
+    setRotationAngle(angle);
+
+    // Пересчитываем локальные фокусы и абсолютные
+    updateLocalFocusVector();
+    updateFocusesFromGeometry();
+    update();
+}
+
+void CircleShape::setRelativeWorldFocus2(const QPointF &rel)
+{
+    setRelativeWorldFocus1(-rel);
 }

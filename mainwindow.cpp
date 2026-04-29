@@ -184,12 +184,15 @@ m_shapeMenu->addSeparator();
 connect(regularPolyAction, &QAction::triggered, this, &MainWindow::createRegularPolygon);
     // Кнопка "Ломаная"
     QPushButton *polylineBtn = new QPushButton("Ломаная");
-    polylineBtn->setCheckable(true);
-    shapeBar->addWidget(polylineBtn);
-    connect(polylineBtn, &QPushButton::toggled, [this](bool checked) {
+polylineBtn->setCheckable(true);
+shapeBar->addWidget(polylineBtn);
+connect(polylineBtn, &QPushButton::toggled, [this](bool checked) {
     m_drawingPolyline = checked;
-    if (!checked) {
-        // Просто выходим из режима, не удаляем ломаную
+    if (!checked && m_tempPolyline) {
+        // Если выходим из режима, удаляем недорисованную ломаную
+        m_scene->removeItem(m_tempPolyline);
+        delete m_tempPolyline;
+        m_tempPolyline = nullptr;
         if (m_tempLine) {
             m_scene->removeItem(m_tempLine);
             delete m_tempLine;
@@ -302,50 +305,13 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
 
     switch (event->type()) {
     case QEvent::MouseButtonPress:
-        /*if (me->button() == Qt::LeftButton) {
-            // Режим рисования ломаной
+        if (me->button() == Qt::LeftButton) {
+
             if (m_drawingPolyline) {
                 handlePolylinePress(scenePos);
                 return true;
             }
 
-            // Ищем фигуру под курсором
-            QGraphicsItem *item = m_scene->itemAt(scenePos, m_view->transform());
-            Shape *clickedShape = dynamic_cast<Shape*>(item);
-
-            if (clickedShape) {
-                // Определяем, является ли кликнутый объект группой или частью группы
-                GroupShape *group = nullptr;
-                // Если кликнули не на группе, возможно, это дочерняя фигура
-                if (!dynamic_cast<GroupShape*>(clickedShape)) {
-                    // Ищем группу, содержащую эту точку
-                    QList<QGraphicsItem*> allItems = m_scene->items(scenePos);
-                    for (QGraphicsItem *it : allItems) {
-                        group = dynamic_cast<GroupShape*>(it);
-                        if (group) break;
-                    }
-                } else {
-                    group = static_cast<GroupShape*>(clickedShape);
-                }
-
-                if (group) {
-                    // Обработка группы: при одиночном клике выбирается вся группа
-                    handleGroupSelection(group, scenePos, me->modifiers());
-                    syncSelectionFromScene();
-                    return true;
-                } else {
-                    // Обычная фигура (не группа)
-                    handleShapeSelection(clickedShape, scenePos, me->modifiers());
-                    syncSelectionFromScene();
-                    return true;
-                }
-            } else {
-                // Клик по пустому месту – начинаем резиновое выделение
-                startRubberBand(me->pos(), me->modifiers());
-                return true;
-            }
-        }*/
-        if (me->button() == Qt::LeftButton) {
     // Получаем все элементы под курсором, отсортированные по Z-порядку (от верхнего к нижнему)
     QList<QGraphicsItem*> items = m_scene->items(scenePos);
     Shape *clickedShape = nullptr;
@@ -395,7 +361,8 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
         startRubberBand(me->pos(), me->modifiers());
         return true;
     }
-}
+
+    }
         
         break;
 
@@ -533,6 +500,7 @@ void MainWindow::finishPolylineAndAskName()
     }
 
     m_drawingPolyline = false;
+qDebug() << "finishPolylineAndAskName before sbros knopki";
 
     // Сброс кнопки "Ломаная"
     QList<QPushButton*> btns = findChildren<QPushButton*>();
@@ -548,12 +516,13 @@ void MainWindow::finishPolylineAndAskName()
         delete m_tempLine;
         m_tempLine = nullptr;
     }
+qDebug() << "finishPolylineAndAskName before zamikaem loma";
 
     // Замыкаем ломаную
     if (m_tempPolyline->points().size() >= 2) {
         m_tempPolyline->closePolyline();
     }
-
+qDebug() << "finishPolylineAndAskName before zamikaem 3";
     QVector<QPointF> points = m_tempPolyline->points();
     if (points.size() < 2) {
         m_scene->removeItem(m_tempPolyline);
@@ -587,8 +556,8 @@ void MainWindow::finishPolylineAndAskName()
     QVector<QPointF> localVerts;
     for (const QPointF &p : points) localVerts.append(p - center);
 
-    CustomShape *newShape = new CustomShape(center, localVerts, name);
-
+    PolygonShape *newShape = new PolygonShape(center, localVerts);
+newShape->setName(name);
     // Если m_currentShape указывает на удаляемую ломаную, обнуляем
     if (m_currentShape == m_tempPolyline)
         m_currentShape = nullptr;
@@ -717,16 +686,18 @@ QSpinBox *ellipseWidthSpin = nullptr;
 QDoubleSpinBox *rotationSpin = nullptr;
 
 QPushButton *ellipseColorBtn = nullptr;
-QLabel *focus1Label = nullptr;
-QLabel *focus2Label = nullptr;
+// Вместо QLabel создаём QDoubleSpinBox
+QDoubleSpinBox *focus1X = new QDoubleSpinBox;
+QDoubleSpinBox *focus1Y = new QDoubleSpinBox;
+QDoubleSpinBox *focus2X = new QDoubleSpinBox;
+QDoubleSpinBox *focus2Y = new QDoubleSpinBox;
+
+QDoubleSpinBox *focusX = new QDoubleSpinBox;
+QDoubleSpinBox *focusY = new QDoubleSpinBox;
 
 
-/* Переменные для фокусов
-QDoubleSpinBox *focus1X = nullptr;
-QDoubleSpinBox *focus1Y = nullptr;
-QDoubleSpinBox *focus2X = nullptr;
-QDoubleSpinBox *focus2Y = nullptr;
-*/
+
+
 
 if (ellipse) {
     // -------------------- Эллипс --------------------
@@ -771,7 +742,7 @@ if (ellipse) {
 
     ellipseBox->setLayout(ellipseLayout);
     mainLayout->addWidget(ellipseBox);
-
+/*
     // --- Фокусы (относительно точки привязки) ---
     QGroupBox *focusBox = new QGroupBox("Фокусы (отн. якоря)");
     QFormLayout *focusLayout = new QFormLayout;
@@ -780,17 +751,52 @@ if (ellipse) {
     QPointF rel1 = ellipse->focus1() - ellipse->anchorPoint();
     QPointF rel2 = ellipse->focus2() - ellipse->anchorPoint();
 
-    focus1Label = new QLabel(QString("(%1, %2)")
-        .arg(rel1.x(), 0, 'f', 2)
-        .arg(rel1.y(), 0, 'f', 2));
-    focus2Label = new QLabel(QString("(%1, %2)")
-        .arg(rel2.x(), 0, 'f', 2)
-        .arg(rel2.y(), 0, 'f', 2));
+    focus1X->setRange(-10000, 10000);
+focus1Y->setRange(-10000, 10000);
+focus2X->setRange(-10000, 10000);
+focus2Y->setRange(-10000, 10000);
+focus1X->setValue(ellipse->relativeFocus1().x());
+focus1Y->setValue(ellipse->relativeFocus1().y());
+focus2X->setValue(ellipse->relativeFocus2().x());
+focus2Y->setValue(ellipse->relativeFocus2().y());
 
-    focusLayout->addRow("Фокус 1:", focus1Label);
-    focusLayout->addRow("Фокус 2:", focus2Label);
+focusLayout->addRow("Фокус 1 X:", focus1X);
+focusLayout->addRow("Фокус 1 Y:", focus1Y);
+focusLayout->addRow("Фокус 2 X:", focus2X);
+focusLayout->addRow("Фокус 2 Y:", focus2Y);
+
+    
     focusBox->setLayout(focusLayout);
     mainLayout->addWidget(focusBox);
+    */
+
+    QGroupBox *focusBox = new QGroupBox("Фокус (отн. якоря)");
+QFormLayout *focusLayout = new QFormLayout;
+
+
+focusX->setRange(-10000, 10000);
+focusY->setRange(-10000, 10000);
+focusX->setValue(ellipse->relativeWorldFocus1().x());
+focusY->setValue(ellipse->relativeWorldFocus1().y());
+
+focusLayout->addRow("Фокус X:", focusX);
+focusLayout->addRow("Фокус Y:", focusY);
+    // Кнопка для применения фокусов
+    QPushButton *applyFocusBtn = new QPushButton("Применить фокусы");
+    applyFocusBtn->setStyleSheet("QPushButton { background-color: lightblue; }");
+    connect(applyFocusBtn, &QPushButton::clicked, [this, ellipse, focusX, focusY, widthSpin, heightSpin, rotationSpin]() {
+        if (!ellipse) return;
+        ellipse->setRelativeWorldFocus1(QPointF(focusX->value(), focusY->value()));
+        // Синхронизируем поля ширины, высоты и угла с новыми значениями
+        widthSpin->setValue(ellipse->width());
+        heightSpin->setValue(ellipse->height());
+        rotationSpin->setValue(ellipse->rotationAngle());
+        ellipse->update();
+        m_view->viewport()->update();
+    });
+    focusLayout->addRow(applyFocusBtn);
+focusBox->setLayout(focusLayout);
+mainLayout->addWidget(focusBox);
 }
 
     else {
@@ -868,7 +874,7 @@ applyBtn->setStyleSheet("QPushButton { background-color: lightgreen; font-weight
 QObject::connect(applyBtn, &QPushButton::clicked,
     [this, ellipse, widthSpin, heightSpin, ellipseWidthSpin, ellipseColorBtn,
      anchorXSpin, anchorYSpin, fillCheck, fillColorBtn, rotationSpin,
-     focus1Label, focus2Label,
+     focusX, focusY,
      /*focus1X, focus1Y, focus2X, focus2Y,*/
      sideWidgets]()
 {
@@ -896,28 +902,19 @@ QObject::connect(applyBtn, &QPushButton::clicked,
 
     // ---- Применить параметры эллипса ----
     
-    if (ellipse) {
+    // Внутри лямбды кнопки "Применить"
+if (ellipse) {
     ellipse->setRotationAngle(rotationSpin->value());
     ellipse->setWidth(widthSpin->value());
     ellipse->setHeight(heightSpin->value());
     ellipse->setLineWidth(ellipseWidthSpin->value());
-
     if (ellipseColorBtn) {
         QColor newColor = ellipseColorBtn->palette().color(QPalette::Button);
         ellipse->edgeColors[0] = newColor;
     }
-
-    // Обновляем метки фокусов
-    QPointF rel1 = ellipse->focus1() - ellipse->anchorPoint();
-    QPointF rel2 = ellipse->focus2() - ellipse->anchorPoint();
-    focus1Label->setText(QString("(%1, %2)").arg(rel1.x(), 0, 'f', 2).arg(rel1.y(), 0, 'f', 2));
-    focus2Label->setText(QString("(%1, %2)").arg(rel2.x(), 0, 'f', 2).arg(rel2.y(), 0, 'f', 2));
-
     ellipse->update();
     m_view->viewport()->update();
 }
-
-    
 
     else {
         // Многоугольник – применяем только реально изменившиеся параметры
@@ -1102,6 +1099,8 @@ void MainWindow::addShapeToMenu(Shape *shape)
         name = cs->getName();
     else if (GroupShape *gs = dynamic_cast<GroupShape*>(shape))
         name = gs->getName();
+    else if (PolygonShape *ps = dynamic_cast<PolygonShape*>(shape))
+        name = ps->getName();
     else
         return;
 

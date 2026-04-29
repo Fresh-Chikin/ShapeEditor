@@ -26,3 +26,4 @@ add_executable(ShapeEditor
 
 # Линкуем с Qt
 target_link_libraries(ShapeEditor Qt5::Widgets)
+

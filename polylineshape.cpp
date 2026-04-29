@@ -75,11 +75,8 @@ void PolylineShape::closePolyline()
 {
     if (m_closed || m_points.size() < 3) return;
     m_closed = true;
-    int sides = m_points.size(); // теперь сторон = вершин
-    edgeColors.resize(sides);
-    edgeWidths.resize(sides);
-    edgeColors[sides-1] = Qt::black;
-    edgeWidths[sides-1] = 2;
+    // Не изменяем размеры edgeColors/edgeWidths — они уже соответствуют количеству отрезков (n-1)
+    // При рисовании замкнутой ломаной будем дорисовывать недостающий отрезок отдельно
     update();
 }
 
@@ -114,80 +111,21 @@ void PolylineShape::draw(QPainter *painter)
     int n = m_points.size();
     if (n < 2) return;
 
-    // Для незамкнутой ломаной – стандартное рисование с пером (симметричная обводка)
-    if (!m_closed) {
-        for (int i = 0; i < n - 1; ++i) {
-            QPen pen(edgeColors[i]);
-            pen.setWidth(edgeWidths[i]);
-            pen.setCapStyle(Qt::RoundCap);
-            painter->setPen(pen);
-            painter->drawLine(m_points[i], m_points[i+1]);
-        }
-        return;
+    for (int i = 0; i < n - 1; ++i) {
+        QPen pen(edgeColors[i]);
+        pen.setWidth(edgeWidths[i]);
+        pen.setCapStyle(Qt::RoundCap);
+        painter->setPen(pen);
+        painter->drawLine(m_points[i], m_points[i+1]);
     }
 
-    // Замкнутая ломаная – рисуем толщину внутрь (аналогично многоугольнику)
-    // Заливка
-    if (fill) {
-        QPainterPath path;
-        path.addPolygon(QPolygonF(m_points));
-        painter->fillPath(path, QBrush(fillColor));
-    }
-
-    // Определяем направление обхода (для корректного выбора нормали)
-    bool clockwise = isClockwise(m_points);
-
-    // Вычисляем внутренние точки для каждой вершины
-    QVector<QPointF> innerPoints(n);
-
-    for (int i = 0; i < n; ++i) {
-        int prev = (i - 1 + n) % n;
-        int next = (i + 1) % n;
-
-        QPointF A = m_points[i];
-        QPointF B = m_points[prev];
-        QPointF C = m_points[next];
-
-        QPointF dirPrev = A - B;
-        QPointF dirCurr = C - A;
-
-        qreal lenPrev = std::sqrt(dirPrev.x()*dirPrev.x() + dirPrev.y()*dirPrev.y());
-        qreal lenCurr = std::sqrt(dirCurr.x()*dirCurr.x() + dirCurr.y()*dirCurr.y());
-
-        if (lenPrev > 0) dirPrev /= lenPrev;
-        if (lenCurr > 0) dirCurr /= lenCurr;
-
-        // Выбираем нормаль, направленную внутрь
-        // Для обхода против часовой стрелки: правая нормаль (dir.y, -dir.x) указывает внутрь.
-        // Для обхода по часовой стрелке: левая нормаль (-dir.y, dir.x) указывает внутрь.
-        QPointF normPrev = clockwise ? QPointF(-dirPrev.y(), dirPrev.x())
-                                     : QPointF(dirPrev.y(), -dirPrev.x());
-        QPointF normCurr = clockwise ? QPointF(-dirCurr.y(), dirCurr.x())
-                                     : QPointF(dirCurr.y(), -dirCurr.x());
-
-        qreal halfPrev = edgeWidths[prev] / 2.0;
-        qreal halfCurr = edgeWidths[i] / 2.0;
-
-        QPointF innerPrev = A + normPrev * halfPrev;
-        QPointF innerCurr = A + normCurr * halfCurr;
-
-        QPointF intersect;
-        if (intersectLines(innerPrev, dirPrev, innerCurr, dirCurr, intersect)) {
-            innerPoints[i] = intersect;
-        } else {
-            innerPoints[i] = (innerPrev + innerCurr) / 2.0;
-        }
-    }
-
-    // Рисуем каждый сегмент как четырёхугольник
-    for (int i = 0; i < n; ++i) {
-        int next = (i + 1) % n;
-        QPolygonF quad;
-        quad << m_points[i] << m_points[next] << innerPoints[next] << innerPoints[i];
-
-        painter->setBrush(QBrush(edgeColors[i]));
-        painter->setPen(Qt::NoPen);
-        painter->drawPolygon(quad);
+    if (m_closed && n >= 2) {
+        // Рисуем замыкающий отрезок (последняя точка -> первая)
+        // Используем цвет и толщину первой стороны (или можно задать отдельно)
+        QPen pen(edgeColors[0]);
+        pen.setWidth(edgeWidths[0]);
+        painter->setPen(pen);
+        painter->drawLine(m_points.last(), m_points.first());
     }
 }
 

@@ -1,5 +1,6 @@
 #ifndef SHAPE_H
 #define SHAPE_H
+#define ABSTRACT
 
 #include <QGraphicsObject>
 #include <QPainter>

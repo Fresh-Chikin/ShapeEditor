@@ -62,7 +62,16 @@ void updateRelativeFocusesFromAbsolute(); // обратное преобразо
     void setRelativeFocus2(const QPointF &focus);
 
     void updateRelativeFocusesFromGeometry();
-    
+    void updateFromRelativeFocus();
+
+    QPointF worldFocus1() const;
+QPointF worldFocus2() const;
+void setWorldFocus1(const QPointF &pos);
+void setWorldFocus2(const QPointF &pos); // просто вызывает setWorldFocus1(-pos)
+QPointF relativeWorldFocus1() const;
+QPointF relativeWorldFocus2() const;
+void setRelativeWorldFocus1(const QPointF &rel);
+void setRelativeWorldFocus2(const QPointF &rel);
 
 private:
     qreal m_radius;
