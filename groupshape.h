@@ -12,7 +12,8 @@ public:
     GroupShape(const QPointF &center, const QVector<Shape*> &children, const QString &name);
     ~GroupShape();
     GroupShape();
-
+QJsonObject toJson() const override;
+void fromJson(const QJsonObject &json) override;
 void addShape(Shape *shape); // добавляет фигуру в группу (фигура удаляется со сцены)
 void removeShape(Shape *shape); // удаляет фигуру из группы (фигура возвращается на сцену)
 bool contains(Shape *shape) const { return m_children.contains(shape); }

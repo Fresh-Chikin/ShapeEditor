@@ -32,7 +32,11 @@
 #include <QListWidgetItem>
 #include <QApplication>
 #include <functional>
-
+#include <QJsonDocument>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QFileDialog>
+#include <QFile>
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -1862,28 +1866,37 @@ void MainWindow::onLayersItemDoubleClicked(QTreeWidgetItem *item, int column)
 
 void MainWindow::saveScene()
 {
-    QString fileName = QFileDialog::getSaveFileName(this, "Сохранить сцену", "", "Text files (*.txt)");
+    QString fileName = QFileDialog::getSaveFileName(this, "Сохранить сцену", "", "JSON files (*.json);;All files (*.*)");
     if (fileName.isEmpty()) return;
-    QFile file(fileName);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) return;
-    QTextStream out(&file);
+    if (!fileName.endsWith(".json", Qt::CaseInsensitive))
+        fileName += ".json";
 
-    out << m_allShapes.size() << "\n";
+    QJsonArray shapesArray;
     for (Shape *shape : m_allShapes) {
-        shape->save(out);
+        shapesArray.append(shape->toJson());
     }
-    file.close();
+    QJsonDocument doc(shapesArray);
+    QFile file(fileName);
+    if (file.open(QIODevice::WriteOnly)) {
+        file.write(doc.toJson(QJsonDocument::Indented));
+        file.close();
+    }
 }
 
 void MainWindow::loadScene()
 {
-    QString fileName = QFileDialog::getOpenFileName(this, "Загрузить сцену", "", "Text files (*.txt)");
+    QString fileName = QFileDialog::getOpenFileName(this, "Загрузить сцену", "", "JSON files (*.json);;All files (*.*)");
     if (fileName.isEmpty()) return;
     QFile file(fileName);
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return;
-    QTextStream in(&file);
+    if (!file.open(QIODevice::ReadOnly)) return;
+    QByteArray data = file.readAll();
+    QJsonDocument doc = QJsonDocument::fromJson(data);
+    if (doc.isNull()) {
+        QMessageBox::warning(this, "Ошибка", "Не удалось разобрать JSON.");
+        return;
+    }
 
-    // Очищаем сцену
+    // Очищаем текущую сцену
     for (Shape *shape : m_allShapes) {
         m_scene->removeItem(shape);
         delete shape;
@@ -1892,30 +1905,21 @@ void MainWindow::loadScene()
     m_selectedShapes.clear();
     m_currentShape = nullptr;
 
-    int count; in >> count; in.readLine(); // количество фигур
-    for (int i = 0; i < count; ++i) {
-        QString typeStr; in >> typeStr; in.readLine(); // тип фигуры
+    QJsonArray shapesArray = doc.array();
+    for (const QJsonValue &val : shapesArray) {
+        QJsonObject obj = val.toObject();
+        QString type = obj["type"].toString();
         Shape *shape = nullptr;
-        if (typeStr == "PolygonShape") {
-            shape = new PolygonShape();
-        } else if (typeStr == "CircleShape") {
-            shape = new CircleShape();
-        } else if (typeStr == "PolylineShape") {
-            shape = new PolylineShape();
-        } else if (typeStr == "GroupShape") {
-            shape = new GroupShape();
-        } else {
-            qWarning() << "Unknown shape type:" << typeStr;
-            continue;
-        }
-        shape->load(in);
+        if (type == "PolygonShape") shape = new PolygonShape();
+        else if (type == "CircleShape") shape = new CircleShape();
+        else if (type == "GroupShape") shape = new GroupShape();
+        else continue;
+        shape->fromJson(obj);
         m_scene->addItem(shape);
         m_allShapes.append(shape);
     }
-    file.close();
     updateLayersList();
     m_propertiesDock->hide();
-    //m_view->fitInView(m_scene->itemsBoundingRect(), Qt::KeepAspectRatio);
 }
 
 static void skipComments(QTextStream &in)
@@ -1949,41 +1953,52 @@ void MainWindow::saveSelectedShapes()
         QMessageBox::warning(this, "Сохранение", "Нет выделенных фигур.");
         return;
     }
-    QString fileName = QFileDialog::getSaveFileName(this, "Сохранить выделенные фигуры", "", "Text files (*.txt)");
+    QString fileName = QFileDialog::getSaveFileName(this, "Сохранить выделенные фигуры", "", "JSON files (*.json);;All files (*.*)");
     if (fileName.isEmpty()) return;
-    QFile file(fileName);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) return;
-    QTextStream out(&file);
-    out << m_selectedShapes.size() << "\n";
+    if (!fileName.endsWith(".json", Qt::CaseInsensitive))
+        fileName += ".json";
+
+    QJsonArray shapesArray;
     for (Shape *shape : m_selectedShapes) {
-        shape->save(out);
+        shapesArray.append(shape->toJson());
     }
-    file.close();
+    QJsonDocument doc(shapesArray);
+    QFile file(fileName);
+    if (file.open(QIODevice::WriteOnly)) {
+        file.write(doc.toJson(QJsonDocument::Indented));
+        file.close();
+    }
 }
 
 void MainWindow::loadShapesFromFile()
 {
-    QString fileName = QFileDialog::getOpenFileName(this, "Загрузить фигуры", "", "Text files (*.txt)");
+    QString fileName = QFileDialog::getOpenFileName(this, "Загрузить фигуры", "", "JSON files (*.json);;All files (*.*)");
     if (fileName.isEmpty()) return;
     QFile file(fileName);
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) return;
-    QTextStream in(&file);
-    int count; in >> count; in.readLine();
-    for (int i = 0; i < count; ++i) {
-        QString typeStr; in >> typeStr; in.readLine();
+    if (!file.open(QIODevice::ReadOnly)) return;
+    QByteArray data = file.readAll();
+    QJsonDocument doc = QJsonDocument::fromJson(data);
+    if (doc.isNull()) {
+        QMessageBox::warning(this, "Ошибка", "Не удалось разобрать JSON.");
+        return;
+    }
+
+    QJsonArray shapesArray = doc.array();
+    for (const QJsonValue &val : shapesArray) {
+        QJsonObject obj = val.toObject();
+        QString type = obj["type"].toString();
         Shape *shape = nullptr;
-        if (typeStr == "PolygonShape")
+        if (type == "PolygonShape")
             shape = new PolygonShape();
-        else if (typeStr == "CircleShape")
+        else if (type == "CircleShape")
             shape = new CircleShape();
-        else if (typeStr == "GroupShape")
+        else if (type == "GroupShape")
             shape = new GroupShape();
         else
             continue;
-        shape->load(in);
+        shape->fromJson(obj);
         m_scene->addItem(shape);
         m_allShapes.append(shape);
     }
-    file.close();
     updateLayersList();
 }

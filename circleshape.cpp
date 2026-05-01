@@ -3,7 +3,8 @@
 #include <QLineF>
 #include <QtMath>
 #include <QTextStream>
-
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QDebug>
 
 // ========== Конструкторы ==========
@@ -653,3 +654,61 @@ void CircleShape::setRelativeWorldFocus2(const QPointF &rel)
 {
     setRelativeWorldFocus1(-rel);
 }
+
+QJsonObject CircleShape::toJson() const
+{
+    QJsonObject obj;
+    obj["type"] = itemType();
+    obj["name"] = m_name;
+    obj["id"] = m_id;
+    obj["width"] = m_width;
+    obj["height"] = m_height;
+    obj["rotationAngle"] = m_rotationAngle;
+    obj["centerOffset"] = pointToJson(m_centerOffset);
+    obj["anchorPoint"] = pointToJson(m_anchorPoint);
+    obj["fill"] = fill;
+    obj["fillColor"] = fillColor.name();
+
+    QJsonArray colorsArr;
+    for (const QColor &c : edgeColors) colorsArr.append(c.name());
+    obj["edgeColors"] = colorsArr;
+
+    QJsonArray widthsArr;
+    for (int w : edgeWidths) widthsArr.append(w);
+    obj["edgeWidths"] = widthsArr;
+
+    obj["relativeFocus1"] = pointToJson(m_relativeFocus1);
+    obj["relativeFocus2"] = pointToJson(m_relativeFocus2);
+    return obj;
+}
+
+void CircleShape::fromJson(const QJsonObject &obj)
+{
+    m_name = obj["name"].toString();
+    m_id = obj["id"].toInt();
+    m_width = obj["width"].toDouble();
+    m_height = obj["height"].toDouble();
+    m_rotationAngle = obj["rotationAngle"].toDouble();
+    m_centerOffset = jsonToPoint(obj["centerOffset"].toArray());
+    m_anchorPoint = jsonToPoint(obj["anchorPoint"].toArray());
+    fill = obj["fill"].toBool();
+    fillColor = QColor(obj["fillColor"].toString());
+
+    edgeColors.clear();
+    QJsonArray colorsArr = obj["edgeColors"].toArray();
+    for (const QJsonValue &v : colorsArr)
+        edgeColors.append(QColor(v.toString()));
+
+    edgeWidths.clear();
+    QJsonArray widthsArr = obj["edgeWidths"].toArray();
+    for (const QJsonValue &v : widthsArr)
+        edgeWidths.append(v.toInt());
+
+    m_relativeFocus1 = jsonToPoint(obj["relativeFocus1"].toArray());
+    m_relativeFocus2 = jsonToPoint(obj["relativeFocus2"].toArray());
+
+    updateFocusesFromGeometry();
+    updateRelativePoints();
+    update();
+}
+

@@ -1,6 +1,7 @@
 #include "shape.h"
 #include <QStyleOptionGraphicsItem>
-
+#include <QJsonArray>
+#include <QJsonObject>
 int Shape::nextId = 1;
 
 Shape::Shape(QGraphicsItem *parent)
@@ -217,4 +218,32 @@ QString Shape::readNonEmptyLine(QTextStream &in)
         return line;
     }
     return QString();
+}
+
+QJsonArray Shape::pointToJson(const QPointF &p)
+{
+    return QJsonArray({p.x(), p.y()});
+}
+
+QPointF Shape::jsonToPoint(const QJsonArray &arr)
+{
+    if (arr.size() >= 2)
+        return QPointF(arr[0].toDouble(), arr[1].toDouble());
+    return QPointF();
+}
+
+QJsonArray Shape::colorToJson(const QColor &c)
+{
+    return QJsonArray({c.red(), c.green(), c.blue(), c.alpha()});
+}
+
+QColor Shape::jsonToColor(const QJsonValue &v)
+{
+    QJsonArray arr = v.toArray();
+    if (arr.size() >= 3)
+        return QColor(arr[0].toInt(), arr[1].toInt(), arr[2].toInt(),
+                      arr.size() >= 4 ? arr[3].toInt() : 255);
+    else if (v.isString())
+        return QColor(v.toString());
+    return Qt::black;
 }

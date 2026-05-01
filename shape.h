@@ -25,6 +25,16 @@ enum Handle {
     explicit Shape(QGraphicsItem *parent = nullptr);
     virtual ~Shape();
 
+// Вместо старых save/load (можно оставить для совместимости, но не использовать)
+virtual QJsonObject toJson() const = 0;
+virtual void fromJson(const QJsonObject &json) = 0;
+
+// Вспомогательные статические методы для преобразования точек
+static QJsonArray pointToJson(const QPointF &p);
+static QPointF jsonToPoint(const QJsonArray &arr);
+static QJsonArray colorToJson(const QColor &c);
+static QColor jsonToColor(const QJsonValue &v);
+
     int id() const { return m_id; }
     void setId(int id) { m_id = id; }
 

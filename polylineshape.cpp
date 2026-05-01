@@ -3,6 +3,8 @@
 #include <QPainterPath>
 #include <QLineF>
 #include <QtMath>
+#include <QJsonArray>
+#include <QJsonObject>
 
 PolylineShape::PolylineShape() : PolylineShape(QPointF()) {}
 
@@ -286,5 +288,90 @@ Shape* PolylineShape::clone(const QPointF &newCenter) const
     p->fillColor = fillColor;
     p->updateRelativePoints();
     return p;
+}
+
+
+
+QJsonObject PolylineShape::toJson() const
+{
+    QJsonObject obj;
+    obj["type"] = itemType();
+    obj["name"] = m_name;
+    obj["id"] = m_id;
+    obj["closed"] = m_closed;     // если есть флаг замкнутости
+
+    // Точки (вершины)
+    QJsonArray pointsArr;
+    for (const QPointF &p : m_points)
+        pointsArr.append(Shape::pointToJson(p));
+    obj["points"] = pointsArr;
+
+    // Относительные точки
+    QJsonArray relArr;
+    for (const QPointF &p : m_relativePoints)
+        relArr.append(Shape::pointToJson(p));
+    obj["relativePoints"] = relArr;
+
+    // Якорь
+    obj["anchorPoint"] = Shape::pointToJson(m_anchorPoint);
+
+    // Заливка (если есть)
+    obj["fill"] = fill;
+    obj["fillColor"] = fillColor.name();
+
+    // Цвета отрезков
+    QJsonArray colorsArr;
+    for (const QColor &c : edgeColors)
+        colorsArr.append(c.name());
+    obj["edgeColors"] = colorsArr;
+
+    // Толщины отрезков
+    QJsonArray widthsArr;
+    for (int w : edgeWidths)
+        widthsArr.append(w);
+    obj["edgeWidths"] = widthsArr;
+
+    return obj;
+}
+
+void PolylineShape::fromJson(const QJsonObject &obj)
+{
+    m_name = obj["name"].toString();
+    m_id = obj["id"].toInt();
+    m_closed = obj["closed"].toBool();
+
+    // Точки
+    QJsonArray pointsArr = obj["points"].toArray();
+    m_points.clear();
+    for (const QJsonValue &v : pointsArr)
+        m_points.append(Shape::jsonToPoint(v.toArray()));
+
+    // Относительные точки
+    QJsonArray relArr = obj["relativePoints"].toArray();
+    m_relativePoints.clear();
+    for (const QJsonValue &v : relArr)
+        m_relativePoints.append(Shape::jsonToPoint(v.toArray()));
+
+    // Якорь
+    m_anchorPoint = Shape::jsonToPoint(obj["anchorPoint"].toArray());
+
+    // Заливка
+    fill = obj["fill"].toBool();
+    fillColor = QColor(obj["fillColor"].toString());
+
+    // Цвета отрезков
+    edgeColors.clear();
+    QJsonArray colorsArr = obj["edgeColors"].toArray();
+    for (const QJsonValue &v : colorsArr)
+        edgeColors.append(QColor(v.toString()));
+
+    // Толщины отрезков
+    edgeWidths.clear();
+    QJsonArray widthsArr = obj["edgeWidths"].toArray();
+    for (const QJsonValue &v : widthsArr)
+        edgeWidths.append(v.toInt());
+
+    updateRelativePoints();
+    update();
 }
 

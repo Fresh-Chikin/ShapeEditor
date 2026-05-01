@@ -1,6 +1,7 @@
 #include "groupshape.h"
 #include <QPainter>
-
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QPainter>
 #include <QLineF>
 #include <QTextStream>
@@ -24,7 +25,48 @@ GroupShape::~GroupShape()
 {
     qDeleteAll(m_children); // удаляет детей, если они ещё здесь
 }
+#include <QJsonArray>
 
+QJsonObject GroupShape::toJson() const
+{
+    QJsonObject obj;
+    obj["type"] = itemType();
+    obj["name"] = m_name;
+    obj["id"] = m_id;
+    obj["anchorPoint"] = pointToJson(m_anchorPoint);
+    obj["fill"] = fill;
+    obj["fillColor"] = fillColor.name();
+
+    QJsonArray childrenArr;
+    for (Shape *child : m_children) {
+        childrenArr.append(child->toJson());
+    }
+    obj["children"] = childrenArr;
+    return obj;
+}
+
+void GroupShape::fromJson(const QJsonObject &obj)
+{
+    m_name = obj["name"].toString();
+    m_id = obj["id"].toInt();
+    m_anchorPoint = jsonToPoint(obj["anchorPoint"].toArray());
+    fill = obj["fill"].toBool();
+    fillColor = QColor(obj["fillColor"].toString());
+
+    QJsonArray childrenArr = obj["children"].toArray();
+    for (const QJsonValue &val : childrenArr) {
+        QJsonObject childObj = val.toObject();
+        QString type = childObj["type"].toString();
+        Shape *child = nullptr;
+        if (type == "PolygonShape") child = new PolygonShape();
+        else if (type == "CircleShape") child = new CircleShape();
+        else if (type == "GroupShape") child = new GroupShape();
+        else continue;
+        child->fromJson(childObj);
+        m_children.append(child);
+    }
+    update();
+}
 
 void GroupShape::save(QTextStream &out) const
 {
@@ -53,9 +95,7 @@ void GroupShape::load(QTextStream &in)
             child = new PolygonShape();
         } else if (childType == "CircleShape") {
             child = new CircleShape();
-        } else if (childType == "PolylineShape") {
-            child = new PolylineShape();
-        } else if (childType == "GroupShape") {
+        }  else if (childType == "GroupShape") {
             child = new GroupShape();
         } else {
             qWarning() << "Unknown child type:" << childType;

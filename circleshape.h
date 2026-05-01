@@ -10,6 +10,9 @@ public:
     CircleShape(); // по умолчанию ширина 100, высота 60
     CircleShape(const QPointF &center, qreal width, qreal height);
 
+QJsonObject toJson() const override;
+void fromJson(const QJsonObject &json) override;
+
 qreal rotationAngle() const { return m_rotationAngle; }
 void setRotationAngle(qreal angle);
 void updateLocalFocusVector(); // пересчитывает c и устанавливает m_relativeFocus1 = (c, 0)

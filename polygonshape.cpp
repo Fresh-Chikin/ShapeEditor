@@ -10,6 +10,8 @@
 #include <QTextStream>
 #include <QColor>
 #include <QDebug>
+#include <QJsonArray>
+#include <QJsonObject>
 
 qreal PolygonShape::sideLength(int index) const
 {
@@ -461,4 +463,87 @@ void PolygonShape::draw(QPainter *painter)
         painter->setPen(Qt::NoPen);
         painter->drawPolygon(quad);
     }
+}
+
+
+
+QJsonObject PolygonShape::toJson() const
+{
+    QJsonObject obj;
+    obj["type"] = itemType();
+    obj["name"] = m_name;
+    obj["id"] = m_id;
+
+    // Точки
+    QJsonArray pointsArr;
+    for (const QPointF &p : m_points)
+        pointsArr.append(pointToJson(p));
+    obj["points"] = pointsArr;
+
+    // Относительные точки
+    QJsonArray relArr;
+    for (const QPointF &p : m_relativePoints)
+        relArr.append(pointToJson(p));
+    obj["relativePoints"] = relArr;
+
+    // Якорь
+    obj["anchorPoint"] = pointToJson(m_anchorPoint);
+
+    // Заливка
+    obj["fill"] = fill;
+    obj["fillColor"] = fillColor.name();
+
+    // Цвета сторон
+    QJsonArray colorsArr;
+    for (const QColor &c : edgeColors)
+        colorsArr.append(c.name());
+    obj["edgeColors"] = colorsArr;
+
+    // Толщины сторон
+    QJsonArray widthsArr;
+    for (int w : edgeWidths)
+        widthsArr.append(w);
+    obj["edgeWidths"] = widthsArr;
+
+    return obj;
+}
+
+void PolygonShape::fromJson(const QJsonObject &obj)
+{
+    m_name = obj["name"].toString();
+    m_id = obj["id"].toInt();
+
+    // Точки
+    QJsonArray pointsArr = obj["points"].toArray();
+    m_points.clear();
+    for (const QJsonValue &v : pointsArr)
+        m_points.append(jsonToPoint(v.toArray()));
+
+    // Относительные точки
+    QJsonArray relArr = obj["relativePoints"].toArray();
+    m_relativePoints.clear();
+    for (const QJsonValue &v : relArr)
+        m_relativePoints.append(jsonToPoint(v.toArray()));
+
+    // Якорь
+    m_anchorPoint = jsonToPoint(obj["anchorPoint"].toArray());
+
+    // Заливка
+    fill = obj["fill"].toBool();
+    fillColor = QColor(obj["fillColor"].toString());
+
+    // Цвета сторон
+    edgeColors.clear();
+    QJsonArray colorsArr = obj["edgeColors"].toArray();
+    for (const QJsonValue &v : colorsArr)
+        edgeColors.append(QColor(v.toString()));
+
+    // Толщины сторон
+    edgeWidths.clear();
+    QJsonArray widthsArr = obj["edgeWidths"].toArray();
+    for (const QJsonValue &v : widthsArr)
+        edgeWidths.append(v.toInt());
+
+    updateRelativePoints();
+    update();
 }

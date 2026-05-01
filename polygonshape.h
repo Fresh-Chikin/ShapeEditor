@@ -1,6 +1,7 @@
 #ifndef POLYGONSHAPE_H
 #define POLYGONSHAPE_H
-
+#include <QJsonArray>
+#include <QJsonObject>
 #include "shape.h"
 
 // Класс для любого многоугольника (задаётся списком вершин)
@@ -20,7 +21,8 @@ void setSideLength(int index, qreal newLength) override;
 void setVertexAngle(int index, qreal newAngle) override;
 void scaleBySide(Handle side, const QPointF &from, const QPointF &to, bool keepProportion) override;
 void setEdgeWidth(int index, int width) override;
-
+QJsonObject toJson() const override;
+void fromJson(const QJsonObject &json) override;
 void save(QTextStream &out) const override;
 void load(QTextStream &in) override;
 QString itemType() const override { return "PolygonShape"; }

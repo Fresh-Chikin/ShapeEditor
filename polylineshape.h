@@ -11,7 +11,8 @@ public:
     PolylineShape();
     void addPoint(const QPointF &point);
     void closePolyline(); // замыкает ломаную
-
+QJsonObject toJson() const override;
+void fromJson(const QJsonObject &json) override;
     void draw(QPainter *painter) override;
     int sideCount() const override { return m_closed ? m_points.size() : m_points.size() - 1; }
     bool isClosed() const { return m_closed; }
