@@ -4,23 +4,13 @@ ShapeEditor_autogen/timestamp: \
 	/home/liza/ShapeEditor/build/CMakeFiles/3.28.3/CMakeCXXCompiler.cmake \
 	/home/liza/ShapeEditor/build/CMakeFiles/3.28.3/CMakeSystem.cmake \
 	/home/liza/ShapeEditor/build/ShapeEditor_autogen/moc_predefs.h \
-	/home/liza/ShapeEditor/circleshape.cpp \
-	/home/liza/ShapeEditor/circleshape.h \
-	/home/liza/ShapeEditor/createdialog.cpp \
-	/home/liza/ShapeEditor/createdialog.h \
-	/home/liza/ShapeEditor/customshape.cpp \
-	/home/liza/ShapeEditor/customshape.h \
-	/home/liza/ShapeEditor/groupshape.cpp \
-	/home/liza/ShapeEditor/groupshape.h \
+	/home/liza/ShapeEditor/libshapes/groupshape.h \
+	/home/liza/ShapeEditor/libshapes/shape.h \
+	/home/liza/ShapeEditor/libshapes/shapelib.h \
+	/home/liza/ShapeEditor/libshapes/shapelib_global.h \
 	/home/liza/ShapeEditor/main.cpp \
 	/home/liza/ShapeEditor/mainwindow.cpp \
 	/home/liza/ShapeEditor/mainwindow.h \
-	/home/liza/ShapeEditor/polygonshape.cpp \
-	/home/liza/ShapeEditor/polygonshape.h \
-	/home/liza/ShapeEditor/polylineshape.cpp \
-	/home/liza/ShapeEditor/polylineshape.h \
-	/home/liza/ShapeEditor/shape.cpp \
-	/home/liza/ShapeEditor/shape.h \
 	/usr/include/asm-generic/errno-base.h \
 	/usr/include/asm-generic/errno.h \
 	/usr/include/assert.h \
@@ -266,10 +256,10 @@ ShapeEditor_autogen/timestamp: \
 	/usr/include/x86_64-linux-gnu/c++/13/bits/os_defines.h \
 	/usr/include/x86_64-linux-gnu/gnu/stubs-64.h \
 	/usr/include/x86_64-linux-gnu/gnu/stubs.h \
-	/usr/include/x86_64-linux-gnu/qt5/QtCore/QJsonArray \
 	/usr/include/x86_64-linux-gnu/qt5/QtCore/QJsonObject \
 	/usr/include/x86_64-linux-gnu/qt5/QtCore/QMap \
 	/usr/include/x86_64-linux-gnu/qt5/QtCore/QPointF \
+	/usr/include/x86_64-linux-gnu/qt5/QtCore/QString \
 	/usr/include/x86_64-linux-gnu/qt5/QtCore/QTextStream \
 	/usr/include/x86_64-linux-gnu/qt5/QtCore/QVector \
 	/usr/include/x86_64-linux-gnu/qt5/QtCore/qabstractitemmodel.h \
@@ -300,7 +290,6 @@ ShapeEditor_autogen/timestamp: \
 	/usr/include/x86_64-linux-gnu/qt5/QtCore/qiodevice.h \
 	/usr/include/x86_64-linux-gnu/qt5/QtCore/qitemselectionmodel.h \
 	/usr/include/x86_64-linux-gnu/qt5/QtCore/qiterator.h \
-	/usr/include/x86_64-linux-gnu/qt5/QtCore/qjsonarray.h \
 	/usr/include/x86_64-linux-gnu/qt5/QtCore/qjsonobject.h \
 	/usr/include/x86_64-linux-gnu/qt5/QtCore/qjsonvalue.h \
 	/usr/include/x86_64-linux-gnu/qt5/QtCore/qline.h \
@@ -375,7 +364,6 @@ ShapeEditor_autogen/timestamp: \
 	/usr/include/x86_64-linux-gnu/qt5/QtGui/qvalidator.h \
 	/usr/include/x86_64-linux-gnu/qt5/QtGui/qwindowdefs.h \
 	/usr/include/x86_64-linux-gnu/qt5/QtWidgets/QCheckBox \
-	/usr/include/x86_64-linux-gnu/qt5/QtWidgets/QDialog \
 	/usr/include/x86_64-linux-gnu/qt5/QtWidgets/QGraphicsLineItem \
 	/usr/include/x86_64-linux-gnu/qt5/QtWidgets/QGraphicsObject \
 	/usr/include/x86_64-linux-gnu/qt5/QtWidgets/QGraphicsScene \
@@ -396,7 +384,6 @@ ShapeEditor_autogen/timestamp: \
 	/usr/include/x86_64-linux-gnu/qt5/QtWidgets/qaction.h \
 	/usr/include/x86_64-linux-gnu/qt5/QtWidgets/qactiongroup.h \
 	/usr/include/x86_64-linux-gnu/qt5/QtWidgets/qcheckbox.h \
-	/usr/include/x86_64-linux-gnu/qt5/QtWidgets/qdialog.h \
 	/usr/include/x86_64-linux-gnu/qt5/QtWidgets/qframe.h \
 	/usr/include/x86_64-linux-gnu/qt5/QtWidgets/qgraphicsitem.h \
 	/usr/include/x86_64-linux-gnu/qt5/QtWidgets/qgraphicsscene.h \

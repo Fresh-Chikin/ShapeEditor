@@ -1,8 +1,0 @@
-cd ~/ShapeEditor
-rm -rf build
-cmake -B build
-cd build
-make
-./ShapeEditor
-
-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   - токен для ShapeEditor clone

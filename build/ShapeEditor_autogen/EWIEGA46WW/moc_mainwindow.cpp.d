@@ -1,10 +1,9 @@
 /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/moc_mainwindow.cpp: /home/liza/ShapeEditor/mainwindow.h \
   /home/liza/ShapeEditor/build/ShapeEditor_autogen/moc_predefs.h \
-  /home/liza/ShapeEditor/customshape.h \
-  /home/liza/ShapeEditor/groupshape.h \
-  /home/liza/ShapeEditor/polygonshape.h \
-  /home/liza/ShapeEditor/polylineshape.h \
-  /home/liza/ShapeEditor/shape.h \
+  /home/liza/ShapeEditor/libshapes/groupshape.h \
+  /home/liza/ShapeEditor/libshapes/shape.h \
+  /home/liza/ShapeEditor/libshapes/shapelib.h \
+  /home/liza/ShapeEditor/libshapes/shapelib_global.h \
   /usr/include/asm-generic/errno-base.h \
   /usr/include/asm-generic/errno.h \
   /usr/include/assert.h \
@@ -250,9 +249,10 @@
   /usr/include/x86_64-linux-gnu/c++/13/bits/os_defines.h \
   /usr/include/x86_64-linux-gnu/gnu/stubs-64.h \
   /usr/include/x86_64-linux-gnu/gnu/stubs.h \
-  /usr/include/x86_64-linux-gnu/qt5/QtCore/QJsonArray \
   /usr/include/x86_64-linux-gnu/qt5/QtCore/QJsonObject \
   /usr/include/x86_64-linux-gnu/qt5/QtCore/QMap \
+  /usr/include/x86_64-linux-gnu/qt5/QtCore/QPointF \
+  /usr/include/x86_64-linux-gnu/qt5/QtCore/QString \
   /usr/include/x86_64-linux-gnu/qt5/QtCore/QTextStream \
   /usr/include/x86_64-linux-gnu/qt5/QtCore/QVector \
   /usr/include/x86_64-linux-gnu/qt5/QtCore/qabstractitemmodel.h \
@@ -283,7 +283,6 @@
   /usr/include/x86_64-linux-gnu/qt5/QtCore/qiodevice.h \
   /usr/include/x86_64-linux-gnu/qt5/QtCore/qitemselectionmodel.h \
   /usr/include/x86_64-linux-gnu/qt5/QtCore/qiterator.h \
-  /usr/include/x86_64-linux-gnu/qt5/QtCore/qjsonarray.h \
   /usr/include/x86_64-linux-gnu/qt5/QtCore/qjsonobject.h \
   /usr/include/x86_64-linux-gnu/qt5/QtCore/qjsonvalue.h \
   /usr/include/x86_64-linux-gnu/qt5/QtCore/qline.h \

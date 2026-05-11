@@ -1,6 +1,9 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
+#include "circleshape.h"
+#include "polygonshape.h"
+#include "groupshape.h"
 #include <QMainWindow>
 #include <QGraphicsScene>
 #include <QGraphicsView>
@@ -16,10 +19,7 @@
 #include <QTextStream> 
 #include <functional>
 
-#include "groupshape.h" 
-#include "shape.h"
-#include "polylineshape.h"
-#include "customshape.h"
+#include "shapelib.h"
 
 
 class QToolBar;
@@ -130,7 +130,7 @@ bool m_isResizingSide;
 
     // Для рисования ломаной
     bool m_drawingPolyline;
-    PolylineShape *m_tempPolyline;
+    QVector<QPointF> m_tempPolylinePoints;
     QGraphicsLineItem *m_tempLine;
 
     // Виджеты панели свойств

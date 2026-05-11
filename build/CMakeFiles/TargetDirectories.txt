@@ -3,3 +3,8 @@
 /home/liza/ShapeEditor/build/CMakeFiles/rebuild_cache.dir
 /home/liza/ShapeEditor/build/CMakeFiles/ShapeEditor_autogen_timestamp_deps.dir
 /home/liza/ShapeEditor/build/CMakeFiles/ShapeEditor_autogen.dir
+/home/liza/ShapeEditor/build/libshapes/CMakeFiles/ShapeLib.dir
+/home/liza/ShapeEditor/build/libshapes/CMakeFiles/edit_cache.dir
+/home/liza/ShapeEditor/build/libshapes/CMakeFiles/rebuild_cache.dir
+/home/liza/ShapeEditor/build/libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir
+/home/liza/ShapeEditor/build/libshapes/CMakeFiles/ShapeLib_autogen.dir

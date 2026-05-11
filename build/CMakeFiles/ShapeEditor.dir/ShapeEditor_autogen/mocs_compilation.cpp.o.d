@@ -1,7 +1,7 @@
 CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o: \
  /home/liza/ShapeEditor/build/ShapeEditor_autogen/mocs_compilation.cpp \
  /usr/include/stdc-predef.h \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/moc_circleshape.cpp \
+ /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/moc_mainwindow.cpp \
  /usr/include/c++/13/memory /usr/include/c++/13/bits/memoryfwd.h \
  /usr/include/x86_64-linux-gnu/c++/13/bits/c++config.h \
  /usr/include/x86_64-linux-gnu/c++/13/bits/os_defines.h \
@@ -116,8 +116,9 @@ CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o: \
  /usr/include/c++/13/backward/auto_ptr.h \
  /usr/include/c++/13/pstl/glue_memory_defs.h \
  /usr/include/c++/13/pstl/execution_defs.h \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../circleshape.h \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../shape.h \
+ /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../mainwindow.h \
+ /home/liza/ShapeEditor/libshapes/groupshape.h \
+ /home/liza/ShapeEditor/libshapes/shape.h \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QGraphicsObject \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qgraphicsitem.h \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qtwidgetsglobal.h \
@@ -294,23 +295,14 @@ CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o: \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/QTextStream \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/qtextstream.h \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/qlocale.h \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/moc_createdialog.cpp \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../createdialog.h \
- /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QDialog \
- /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qdialog.h \
+ /home/liza/ShapeEditor/libshapes/shapelib_global.h \
+ /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QMainWindow \
+ /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qmainwindow.h \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qwidget.h \
  /usr/include/x86_64-linux-gnu/qt5/QtGui/qpalette.h \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qsizepolicy.h \
  /usr/include/x86_64-linux-gnu/qt5/QtGui/qcursor.h \
  /usr/include/x86_64-linux-gnu/qt5/QtGui/qkeysequence.h \
- /usr/include/x86_64-linux-gnu/qt5/QtCore/QPointF \
- /usr/include/x86_64-linux-gnu/qt5/QtCore/qpoint.h \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/moc_groupshape.cpp \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../groupshape.h \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/moc_mainwindow.cpp \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../mainwindow.h \
- /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QMainWindow \
- /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qmainwindow.h \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qtabwidget.h \
  /usr/include/x86_64-linux-gnu/qt5/QtGui/qicon.h \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/QGraphicsScene \
@@ -358,12 +350,13 @@ CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o: \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qtabbar.h \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qrubberband.h \
  /usr/include/x86_64-linux-gnu/qt5/QtWidgets/qtreewidgetitemiterator.h \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../groupshape.h \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../polylineshape.h \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../customshape.h \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../polygonshape.h \
- /usr/include/x86_64-linux-gnu/qt5/QtCore/QJsonArray \
- /usr/include/x86_64-linux-gnu/qt5/QtCore/qjsonarray.h \
+ /home/liza/ShapeEditor/libshapes/shapelib.h \
+ /usr/include/x86_64-linux-gnu/qt5/QtCore/QString \
+ /usr/include/x86_64-linux-gnu/qt5/QtCore/qstring.h \
+ /usr/include/x86_64-linux-gnu/qt5/QtCore/QPointF \
+ /usr/include/x86_64-linux-gnu/qt5/QtCore/qpoint.h \
+ /usr/include/x86_64-linux-gnu/qt5/QtCore/QJsonObject \
+ /usr/include/x86_64-linux-gnu/qt5/QtCore/qjsonobject.h \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/qjsonvalue.h \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/qcborvalue.h \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/qdatetime.h \
@@ -372,10 +365,4 @@ CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o: \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/qtextstream.h \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/qcontiguouscache.h \
  /usr/include/x86_64-linux-gnu/qt5/QtCore/qurl.h \
- /usr/include/x86_64-linux-gnu/qt5/QtCore/quuid.h \
- /usr/include/x86_64-linux-gnu/qt5/QtCore/QJsonObject \
- /usr/include/x86_64-linux-gnu/qt5/QtCore/qjsonobject.h \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/moc_polylineshape.cpp \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../polylineshape.h \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/moc_shape.cpp \
- /home/liza/ShapeEditor/build/ShapeEditor_autogen/EWIEGA46WW/../../../shape.h
+ /usr/include/x86_64-linux-gnu/qt5/QtCore/quuid.h

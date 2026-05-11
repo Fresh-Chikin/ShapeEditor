@@ -9,6 +9,8 @@
 #include <QCheckBox>
 #include <QColorDialog>
 #include <QLabel>
+#include "customshape.h"
+#include "circleshape.h"
 #include <QGroupBox>
 #include <QScrollArea>
 #include <QMouseEvent>
@@ -37,18 +39,13 @@
 #include <QJsonObject>
 #include <QFileDialog>
 #include <QFile>
-
+#include "groupshape.h"
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
 #endif
 #include <cmath>
 
-#include "polygonshape.h"
-#include "circleshape.h"
-#include "customshape.h"
-#include "polylineshape.h"
-#include "shape.h"
-#include "groupshape.h"
+
 
 // Вспомогательная функция для построения выпуклой оболочки
 static QVector<QPointF> convexHull(QVector<QPointF> points)
@@ -97,7 +94,7 @@ static QVector<QPointF> convexHull(QVector<QPointF> points)
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), m_scene(new QGraphicsScene(this)), m_view(new QGraphicsView(m_scene, this)), 
     m_currentShape(nullptr), m_isDragging(false), m_isResizing(false), m_isDraggingAnchor(false), 
-    m_activeVertex(-1), m_drawingPolyline(false), m_tempPolyline(nullptr), m_tempLine(nullptr), 
+    m_activeVertex(-1), m_drawingPolyline(false), m_tempLine(nullptr), 
     m_resizeSide(Shape::HandleNone), m_isResizingSide(false)
     , m_rubberBandActive(false)
 , m_rubberBandRect(nullptr)
@@ -165,38 +162,71 @@ void MainWindow::createToolBars()
         m_shapeCreators[name] = creator;
     };
 
-    addStandardShape("Прямоугольник", [](const QPointF &c)
-                     { return new PolygonShape(c, {QPointF(-60, -40), QPointF(60, -40), QPointF(60, 40), QPointF(-60, 40)}); });
-    addStandardShape("Треугольник", [](const QPointF &c)
-                     { return new PolygonShape(c, {QPointF(0, -52), QPointF(60, 26), QPointF(-60, 26)}); });
+    // Прямоугольник
+    addStandardShape("Прямоугольник", [](const QPointF &c) {
+        QJsonObject params;
+        QJsonArray points;
+        QVector<QPointF> verts = {QPointF(-60,-40), QPointF(60,-40), QPointF(60,40), QPointF(-60,40)};
+        for (const auto &p : verts) points.append(QJsonArray({p.x(), p.y()}));
+        params["points"] = points;
+        return createShape("PolygonShape", c, params);
+    });
+
+    // Треугольник
+    addStandardShape("Треугольник", [](const QPointF &c) {
+        QJsonObject params;
+        QJsonArray points;
+        QVector<QPointF> verts = {QPointF(0,-52), QPointF(60,26), QPointF(-60,26)};
+        for (const auto &p : verts) points.append(QJsonArray({p.x(), p.y()}));
+        params["points"] = points;
+        return createShape("PolygonShape", c, params);
+    });
+
+    // Эллипс
     addStandardShape("Эллипс", [](const QPointF &c) {
-    return new CircleShape(c, 100, 60);});
-    addStandardShape("Пятиугольник", [](const QPointF &c)
-                     {
+        QJsonObject params;
+        params["width"] = 100;
+        params["height"] = 60;
+        return createShape("CircleShape", c, params);
+    });
+
+    // Пятиугольник
+    addStandardShape("Пятиугольник", [](const QPointF &c) {
+        QJsonObject params;
+        QJsonArray points;
         QVector<QPointF> verts;
         for (int i = 0; i < 5; ++i) {
             qreal angle = i * 2 * M_PI / 5 - M_PI / 2;
             verts.append(QPointF(70 * cos(angle), 70 * sin(angle)));
         }
-        return new PolygonShape(c, verts); });
-    addStandardShape("Трапеция", [](const QPointF &c)
-                     { return new PolygonShape(c, {QPointF(-40, -40), QPointF(40, -40), QPointF(60, 40), QPointF(-60, 40)}); });
+        for (const auto &p : verts) points.append(QJsonArray({p.x(), p.y()}));
+        params["points"] = points;
+        return createShape("PolygonShape", c, params);
+    });
 
-                     
-QAction *regularPolyAction = m_shapeMenu->addAction("Правильный многоугольник...");
-m_shapeMenu->addSeparator();
-connect(regularPolyAction, &QAction::triggered, this, &MainWindow::createRegularPolygon);
-    // Кнопка "Ломаная"
+    // Трапеция
+    addStandardShape("Трапеция", [](const QPointF &c) {
+        QJsonObject params;
+        QJsonArray points;
+        QVector<QPointF> verts = {QPointF(-40,-40), QPointF(40,-40), QPointF(60,40), QPointF(-60,40)};
+        for (const auto &p : verts) points.append(QJsonArray({p.x(), p.y()}));
+        params["points"] = points;
+        return createShape("PolygonShape", c, params);
+    });
+
+    QAction *regularPolyAction = m_shapeMenu->addAction("Правильный многоугольник...");
+    m_shapeMenu->addSeparator();
+    connect(regularPolyAction, &QAction::triggered, this, &MainWindow::createRegularPolygon);
+
+    // Кнопка "Ломаная" (без изменений)
     QPushButton *polylineBtn = new QPushButton("Ломаная");
 polylineBtn->setCheckable(true);
 shapeBar->addWidget(polylineBtn);
 connect(polylineBtn, &QPushButton::toggled, [this](bool checked) {
     m_drawingPolyline = checked;
-    if (!checked && m_tempPolyline) {
-        // Если выходим из режима, удаляем недорисованную ломаную
-        m_scene->removeItem(m_tempPolyline);
-        delete m_tempPolyline;
-        m_tempPolyline = nullptr;
+    if (!checked && !m_tempPolylinePoints.isEmpty()) {
+        // Выход из режима без сохранения – удаляем накопленные точки
+        m_tempPolylinePoints.clear();
         if (m_tempLine) {
             m_scene->removeItem(m_tempLine);
             delete m_tempLine;
@@ -235,38 +265,37 @@ connect(polylineBtn, &QPushButton::toggled, [this](bool checked) {
     shapeBar->addAction(propAction);
 
     shapeBar->addSeparator();
-QAction *saveAction = new QAction("Сохранить", this);
-connect(saveAction, &QAction::triggered, this, &MainWindow::saveScene);
-shapeBar->addAction(saveAction);
+    QAction *saveAction = new QAction("Сохранить", this);
+    connect(saveAction, &QAction::triggered, this, &MainWindow::saveScene);
+    shapeBar->addAction(saveAction);
 
-QAction *loadAction = new QAction("Загрузить", this);
-connect(loadAction, &QAction::triggered, this, &MainWindow::loadScene);
-shapeBar->addAction(loadAction);
+    QAction *loadAction = new QAction("Загрузить", this);
+    connect(loadAction, &QAction::triggered, this, &MainWindow::loadScene);
+    shapeBar->addAction(loadAction);
 
-shapeBar->addSeparator();
-QAction *saveSelAct = new QAction("Сохранить выделенные", this);
-connect(saveSelAct, &QAction::triggered, this, &MainWindow::saveSelectedShapes);
-shapeBar->addAction(saveSelAct);
+    shapeBar->addSeparator();
+    QAction *saveSelAct = new QAction("Сохранить выделенные", this);
+    connect(saveSelAct, &QAction::triggered, this, &MainWindow::saveSelectedShapes);
+    shapeBar->addAction(saveSelAct);
 
-QAction *loadShapesAct = new QAction("Загрузить фигуры", this);
-connect(loadShapesAct, &QAction::triggered, this, &MainWindow::loadShapesFromFile);
-shapeBar->addAction(loadShapesAct);
+    QAction *loadShapesAct = new QAction("Загрузить фигуры", this);
+    connect(loadShapesAct, &QAction::triggered, this, &MainWindow::loadShapesFromFile);
+    shapeBar->addAction(loadShapesAct);
 }
+
 
 void MainWindow::createShapeFromMenu()
 {
-    QAction *action = qobject_cast<QAction *>(sender());
-    if (!action)
-        return;
+    QAction *action = qobject_cast<QAction*>(sender());
+    if (!action) return;
     QString name = action->text();
-    if (!m_shapeCreators.contains(name))
-        return;
-
+    if (!m_shapeCreators.contains(name)) return;
     QPointF center = m_scene->sceneRect().center();
-    Shape *newShape = m_shapeCreators[name](center);
-    addShape(newShape);
+    Shape *newShape = m_shapeCreators[name](center);  // вызываем сохранённую лямбду
+    if (newShape) {
+        addShape(newShape);
+    }
 }
-
 
 void MainWindow::createDockWindows()
 {
@@ -309,12 +338,21 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
 
     switch (event->type()) {
     case QEvent::MouseButtonPress:
-        if (me->button() == Qt::LeftButton) {
-
-            if (m_drawingPolyline) {
-                handlePolylinePress(scenePos);
-                return true;
+           if (me->button() == Qt::LeftButton) {
+        // Приоритет: рисование ломаной
+        if (m_drawingPolyline) {
+            m_tempPolylinePoints.append(scenePos);
+            if (m_tempPolylinePoints.size() >= 2) {
+                if (m_tempLine) {
+                    m_scene->removeItem(m_tempLine);
+                    delete m_tempLine;
+                    m_tempLine = nullptr;
+                }
+                m_tempLine = m_scene->addLine(QLineF(m_tempPolylinePoints.last(), scenePos),
+                                              QPen(Qt::gray, 1, Qt::DashLine));
             }
+            return true;  
+        }
 
     // Получаем все элементы под курсором, отсортированные по Z-порядку (от верхнего к нижнему)
     QList<QGraphicsItem*> items = m_scene->items(scenePos);
@@ -383,10 +421,15 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
             unsetCursor();
         }
         // Рисование ломаной
-        if (m_drawingPolyline && m_tempPolyline) {
-            handlePolylineMove(scenePos);
-            return true;
-        }
+        if (m_drawingPolyline && !m_tempPolylinePoints.isEmpty()) {
+    QPointF last = m_tempPolylinePoints.last();
+    if (m_tempLine) {
+        m_tempLine->setLine(QLineF(last, scenePos));
+    } else {
+        m_tempLine = m_scene->addLine(QLineF(last, scenePos), QPen(Qt::gray, 1, Qt::DashLine));
+    }
+    return true;
+}
         // Остальные операции (перемещение, масштабирование и т.д.)
         handleMoveOperations(me, scenePos);
         break;
@@ -445,7 +488,7 @@ void MainWindow::keyPressEvent(QKeyEvent *event)
 
 void MainWindow::mouseDoubleClickEvent(QMouseEvent *event)
 {
-    if (m_drawingPolyline && m_tempPolyline) {
+        if (m_drawingPolyline && !m_tempPolylinePoints.isEmpty()) {
         finishPolylineAndAskName();
         return;
     }
@@ -455,17 +498,14 @@ void MainWindow::mouseDoubleClickEvent(QMouseEvent *event)
     Shape *clickedShape = nullptr;
     GroupShape *group = nullptr;
 
-    // Ищем группу среди объектов под курсором
     for (QGraphicsItem *item : items) {
         group = dynamic_cast<GroupShape*>(item);
         if (group) break;
     }
 
     if (group) {
-        // Если нашли группу, ищем дочернюю фигуру в этой точке
         Shape *child = group->childAt(scenePos);
         if (child) {
-            // Выделяем дочернюю фигуру
             clearSelection();
             m_selectedShapes.append(child);
             child->setSelected(true);
@@ -475,7 +515,6 @@ void MainWindow::mouseDoubleClickEvent(QMouseEvent *event)
             return;
         }
     } else {
-        // Если не группа, ищем любую фигуру
         for (QGraphicsItem *item : items) {
             clickedShape = dynamic_cast<Shape*>(item);
             if (clickedShape) break;
@@ -496,15 +535,12 @@ void MainWindow::mouseDoubleClickEvent(QMouseEvent *event)
 
 void MainWindow::finishPolylineAndAskName()
 {
-    qDebug() << "finishPolylineAndAskName called";
-
-    if (!m_tempPolyline) {
-        qDebug() << "m_tempPolyline is null, returning";
+    if (m_tempPolylinePoints.size() < 2) {
+        m_tempPolylinePoints.clear();
         return;
     }
 
     m_drawingPolyline = false;
-qDebug() << "finishPolylineAndAskName before sbros knopki";
 
     // Сброс кнопки "Ломаная"
     QList<QPushButton*> btns = findChildren<QPushButton*>();
@@ -520,39 +556,20 @@ qDebug() << "finishPolylineAndAskName before sbros knopki";
         delete m_tempLine;
         m_tempLine = nullptr;
     }
-qDebug() << "finishPolylineAndAskName before zamikaem loma";
 
-    // Замыкаем ломаную
-    if (m_tempPolyline->points().size() >= 2) {
-        m_tempPolyline->closePolyline();
-    }
-qDebug() << "finishPolylineAndAskName before zamikaem 3";
-    QVector<QPointF> points = m_tempPolyline->points();
-    if (points.size() < 2) {
-        m_scene->removeItem(m_tempPolyline);
-        delete m_tempPolyline;
-        m_tempPolyline = nullptr;
-        return;
+    QVector<QPointF> points = m_tempPolylinePoints;
+    // Замыкаем фигуру, если нужно (добавляем первую точку в конец)
+    if (points.size() >= 3) {
+        points.append(points.first());
     }
 
     QString name = QInputDialog::getText(this, "Имя фигуры",
-                                         "Введите название новой фигуры (или оставьте пустым для обычной ломаной):");
-    qDebug() << "Name entered:" << name;
-
+                                         "Введите название новой фигуры (или оставьте пустым для обычного многоугольника):");
     if (name.isEmpty()) {
-        // Оставляем как обычную ломаную
-        qDebug() << "Keeping as polyline";
-        if (m_currentShape)
-            m_currentShape->setSelected(false);
-        m_currentShape = m_tempPolyline;
-        m_currentShape->setSelected(true);
-        m_propertiesDock->show();
-        updatePropertiesPanel();
-        m_tempPolyline = nullptr; // больше не временная
-        return;
+        // Если имя не введено, можно создать фигуру без имени
     }
 
-    // Преобразуем в пользовательскую фигуру
+    // Вычисляем центр
     QPointF center(0,0);
     for (const QPointF &p : points) center += p;
     center /= points.size();
@@ -560,20 +577,22 @@ qDebug() << "finishPolylineAndAskName before zamikaem 3";
     QVector<QPointF> localVerts;
     for (const QPointF &p : points) localVerts.append(p - center);
 
-    PolygonShape *newShape = new PolygonShape(center, localVerts);
-newShape->setName(name);
-    // Если m_currentShape указывает на удаляемую ломаную, обнуляем
-    if (m_currentShape == m_tempPolyline)
-        m_currentShape = nullptr;
+    QJsonArray pointsArray;
+    for (const QPointF &p : localVerts) {
+        pointsArray.append(QJsonArray({p.x(), p.y()}));
+    }
+    QJsonObject params;
+    params["points"] = pointsArray;
+    params["name"] = name;
 
-    m_scene->removeItem(m_tempPolyline);
-    delete m_tempPolyline;
-    m_tempPolyline = nullptr;
+    Shape *newShape = createShape("PolygonShape", center, params);
+    if (newShape) {
+        if (!name.isEmpty()) newShape->setName(name);
+        addShape(newShape);
+        addShapeToMenu(newShape);
+    }
 
-    addShape(newShape);
-    addShapeToMenu(newShape);
-
-    qDebug() << "Custom shape created";
+    m_tempPolylinePoints.clear();
 }
 
 void MainWindow::addShape(Shape *shape)
@@ -1355,7 +1374,6 @@ void MainWindow::createGroupFromSelection()
 }
 
 void MainWindow::createRegularPolygon()
-
 {
     bool ok;
     int sides = QInputDialog::getInt(this, "Правильный многоугольник",
@@ -1369,11 +1387,19 @@ void MainWindow::createRegularPolygon()
     QPointF center = m_scene->sceneRect().center();
     QVector<QPointF> verts;
     for (int i = 0; i < sides; ++i) {
-        double angle = 2 * M_PI * i / sides - M_PI / 2; // первая вершина сверху
+        double angle = 2 * M_PI * i / sides - M_PI / 2;
         verts.append(QPointF(radius * cos(angle), radius * sin(angle)));
     }
-    PolygonShape *shape = new PolygonShape(center, verts);
-    addShape(shape);
+
+    QJsonArray pointsArray;
+    for (const QPointF &p : verts) {
+        pointsArray.append(QJsonArray({p.x(), p.y()}));
+    }
+    QJsonObject params;
+    params["points"] = pointsArray;
+
+    Shape *shape = createShape("PolygonShape", center, params);
+    if (shape) addShape(shape);
 }
 
 // Начать резиновое выделение
@@ -1620,39 +1646,6 @@ void MainWindow::handleMoveOperations(QMouseEvent *me, const QPointF &scenePos)
     }
 }
 
-// Обработка нажатия при рисовании ломаной
-void MainWindow::handlePolylinePress(const QPointF &scenePos)
-{
-    if (!m_tempPolyline) {
-        m_tempPolyline = new PolylineShape(scenePos);
-        m_scene->addItem(m_tempPolyline);
-    } else {
-        m_tempPolyline->addPoint(scenePos);
-        if (m_currentShape)
-            m_currentShape->setSelected(false);
-        m_currentShape = m_tempPolyline;
-        m_currentShape->setSelected(true);
-        m_propertiesDock->show();
-        updatePropertiesPanel();
-    }
-    if (m_tempLine) {
-        m_scene->removeItem(m_tempLine);
-        delete m_tempLine;
-        m_tempLine = nullptr;
-    }
-}
-
-// Обработка движения мыши при рисовании ломаной
-void MainWindow::handlePolylineMove(const QPointF &scenePos)
-{
-    QPointF last = m_tempPolyline->points().last();
-    if (!m_tempLine) {
-        m_tempLine = m_scene->addLine(QLineF(last, scenePos),
-                                      QPen(Qt::gray, 1, Qt::DashLine));
-    } else {
-        m_tempLine->setLine(QLineF(last, scenePos));
-    }
-}
 
 void MainWindow::contextMenuEvent(QContextMenuEvent *event)
 {
@@ -1909,11 +1902,9 @@ void MainWindow::loadScene()
     for (const QJsonValue &val : shapesArray) {
         QJsonObject obj = val.toObject();
         QString type = obj["type"].toString();
-        Shape *shape = nullptr;
-        if (type == "PolygonShape") shape = new PolygonShape();
-        else if (type == "CircleShape") shape = new CircleShape();
-        else if (type == "GroupShape") shape = new GroupShape();
-        else continue;
+        // Создаём фигуру через фабрику (параметры по умолчанию)
+        Shape *shape = createShape(type, QPointF(), QJsonObject());
+        if (!shape) continue;
         shape->fromJson(obj);
         m_scene->addItem(shape);
         m_allShapes.append(shape);
@@ -1978,24 +1969,14 @@ void MainWindow::loadShapesFromFile()
     if (!file.open(QIODevice::ReadOnly)) return;
     QByteArray data = file.readAll();
     QJsonDocument doc = QJsonDocument::fromJson(data);
-    if (doc.isNull()) {
-        QMessageBox::warning(this, "Ошибка", "Не удалось разобрать JSON.");
-        return;
-    }
+    if (doc.isNull()) return;
 
     QJsonArray shapesArray = doc.array();
     for (const QJsonValue &val : shapesArray) {
         QJsonObject obj = val.toObject();
         QString type = obj["type"].toString();
-        Shape *shape = nullptr;
-        if (type == "PolygonShape")
-            shape = new PolygonShape();
-        else if (type == "CircleShape")
-            shape = new CircleShape();
-        else if (type == "GroupShape")
-            shape = new GroupShape();
-        else
-            continue;
+        Shape *shape = createShape(type, QPointF(), QJsonObject());
+        if (!shape) continue;
         shape->fromJson(obj);
         m_scene->addItem(shape);
         m_allShapes.append(shape);

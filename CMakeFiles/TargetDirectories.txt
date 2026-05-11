@@ -1,5 +1,0 @@
-/home/liza/GraphicEditor/CMakeFiles/GraphicEditor.dir
-/home/liza/GraphicEditor/CMakeFiles/edit_cache.dir
-/home/liza/GraphicEditor/CMakeFiles/rebuild_cache.dir
-/home/liza/GraphicEditor/CMakeFiles/GraphicEditor_autogen_timestamp_deps.dir
-/home/liza/GraphicEditor/CMakeFiles/GraphicEditor_autogen.dir
