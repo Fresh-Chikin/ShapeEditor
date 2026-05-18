@@ -155,6 +155,45 @@ ShapeEditor_autogen/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor_autogen.dir/build.make CMakeFiles/ShapeEditor_autogen.dir/build
 .PHONY : ShapeEditor_autogen/fast
 
+#=============================================================================
+# Target rules for targets named ShapeLib
+
+# Build rule for target.
+ShapeLib: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 ShapeLib
+.PHONY : ShapeLib
+
+# fast build rule for target.
+ShapeLib/fast:
+	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib.dir/build.make libshapes/CMakeFiles/ShapeLib.dir/build
+.PHONY : ShapeLib/fast
+
+#=============================================================================
+# Target rules for targets named ShapeLib_autogen_timestamp_deps
+
+# Build rule for target.
+ShapeLib_autogen_timestamp_deps: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 ShapeLib_autogen_timestamp_deps
+.PHONY : ShapeLib_autogen_timestamp_deps
+
+# fast build rule for target.
+ShapeLib_autogen_timestamp_deps/fast:
+	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/build.make libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/build
+.PHONY : ShapeLib_autogen_timestamp_deps/fast
+
+#=============================================================================
+# Target rules for targets named ShapeLib_autogen
+
+# Build rule for target.
+ShapeLib_autogen: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 ShapeLib_autogen
+.PHONY : ShapeLib_autogen
+
+# fast build rule for target.
+ShapeLib_autogen/fast:
+	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib_autogen.dir/build.make libshapes/CMakeFiles/ShapeLib_autogen.dir/build
+.PHONY : ShapeLib_autogen/fast
+
 ShapeEditor_autogen/mocs_compilation.o: ShapeEditor_autogen/mocs_compilation.cpp.o
 .PHONY : ShapeEditor_autogen/mocs_compilation.o
 
@@ -178,102 +217,6 @@ ShapeEditor_autogen/mocs_compilation.s: ShapeEditor_autogen/mocs_compilation.cpp
 ShapeEditor_autogen/mocs_compilation.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.s
 .PHONY : ShapeEditor_autogen/mocs_compilation.cpp.s
-
-circleshape.o: circleshape.cpp.o
-.PHONY : circleshape.o
-
-# target to build an object file
-circleshape.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/circleshape.cpp.o
-.PHONY : circleshape.cpp.o
-
-circleshape.i: circleshape.cpp.i
-.PHONY : circleshape.i
-
-# target to preprocess a source file
-circleshape.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/circleshape.cpp.i
-.PHONY : circleshape.cpp.i
-
-circleshape.s: circleshape.cpp.s
-.PHONY : circleshape.s
-
-# target to generate assembly for a file
-circleshape.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/circleshape.cpp.s
-.PHONY : circleshape.cpp.s
-
-createdialog.o: createdialog.cpp.o
-.PHONY : createdialog.o
-
-# target to build an object file
-createdialog.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/createdialog.cpp.o
-.PHONY : createdialog.cpp.o
-
-createdialog.i: createdialog.cpp.i
-.PHONY : createdialog.i
-
-# target to preprocess a source file
-createdialog.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/createdialog.cpp.i
-.PHONY : createdialog.cpp.i
-
-createdialog.s: createdialog.cpp.s
-.PHONY : createdialog.s
-
-# target to generate assembly for a file
-createdialog.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/createdialog.cpp.s
-.PHONY : createdialog.cpp.s
-
-customshape.o: customshape.cpp.o
-.PHONY : customshape.o
-
-# target to build an object file
-customshape.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/customshape.cpp.o
-.PHONY : customshape.cpp.o
-
-customshape.i: customshape.cpp.i
-.PHONY : customshape.i
-
-# target to preprocess a source file
-customshape.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/customshape.cpp.i
-.PHONY : customshape.cpp.i
-
-customshape.s: customshape.cpp.s
-.PHONY : customshape.s
-
-# target to generate assembly for a file
-customshape.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/customshape.cpp.s
-.PHONY : customshape.cpp.s
-
-groupshape.o: groupshape.cpp.o
-.PHONY : groupshape.o
-
-# target to build an object file
-groupshape.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/groupshape.cpp.o
-.PHONY : groupshape.cpp.o
-
-groupshape.i: groupshape.cpp.i
-.PHONY : groupshape.i
-
-# target to preprocess a source file
-groupshape.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/groupshape.cpp.i
-.PHONY : groupshape.cpp.i
-
-groupshape.s: groupshape.cpp.s
-.PHONY : groupshape.s
-
-# target to generate assembly for a file
-groupshape.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/groupshape.cpp.s
-.PHONY : groupshape.cpp.s
 
 main.o: main.cpp.o
 .PHONY : main.o
@@ -323,78 +266,6 @@ mainwindow.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/mainwindow.cpp.s
 .PHONY : mainwindow.cpp.s
 
-polygonshape.o: polygonshape.cpp.o
-.PHONY : polygonshape.o
-
-# target to build an object file
-polygonshape.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/polygonshape.cpp.o
-.PHONY : polygonshape.cpp.o
-
-polygonshape.i: polygonshape.cpp.i
-.PHONY : polygonshape.i
-
-# target to preprocess a source file
-polygonshape.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/polygonshape.cpp.i
-.PHONY : polygonshape.cpp.i
-
-polygonshape.s: polygonshape.cpp.s
-.PHONY : polygonshape.s
-
-# target to generate assembly for a file
-polygonshape.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/polygonshape.cpp.s
-.PHONY : polygonshape.cpp.s
-
-polylineshape.o: polylineshape.cpp.o
-.PHONY : polylineshape.o
-
-# target to build an object file
-polylineshape.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/polylineshape.cpp.o
-.PHONY : polylineshape.cpp.o
-
-polylineshape.i: polylineshape.cpp.i
-.PHONY : polylineshape.i
-
-# target to preprocess a source file
-polylineshape.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/polylineshape.cpp.i
-.PHONY : polylineshape.cpp.i
-
-polylineshape.s: polylineshape.cpp.s
-.PHONY : polylineshape.s
-
-# target to generate assembly for a file
-polylineshape.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/polylineshape.cpp.s
-.PHONY : polylineshape.cpp.s
-
-shape.o: shape.cpp.o
-.PHONY : shape.o
-
-# target to build an object file
-shape.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/shape.cpp.o
-.PHONY : shape.cpp.o
-
-shape.i: shape.cpp.i
-.PHONY : shape.i
-
-# target to preprocess a source file
-shape.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/shape.cpp.i
-.PHONY : shape.cpp.i
-
-shape.s: shape.cpp.s
-.PHONY : shape.s
-
-# target to generate assembly for a file
-shape.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/shape.cpp.s
-.PHONY : shape.cpp.s
-
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -405,37 +276,19 @@ help:
 	@echo "... rebuild_cache"
 	@echo "... ShapeEditor_autogen"
 	@echo "... ShapeEditor_autogen_timestamp_deps"
+	@echo "... ShapeLib_autogen"
+	@echo "... ShapeLib_autogen_timestamp_deps"
 	@echo "... ShapeEditor"
+	@echo "... ShapeLib"
 	@echo "... ShapeEditor_autogen/mocs_compilation.o"
 	@echo "... ShapeEditor_autogen/mocs_compilation.i"
 	@echo "... ShapeEditor_autogen/mocs_compilation.s"
-	@echo "... circleshape.o"
-	@echo "... circleshape.i"
-	@echo "... circleshape.s"
-	@echo "... createdialog.o"
-	@echo "... createdialog.i"
-	@echo "... createdialog.s"
-	@echo "... customshape.o"
-	@echo "... customshape.i"
-	@echo "... customshape.s"
-	@echo "... groupshape.o"
-	@echo "... groupshape.i"
-	@echo "... groupshape.s"
 	@echo "... main.o"
 	@echo "... main.i"
 	@echo "... main.s"
 	@echo "... mainwindow.o"
 	@echo "... mainwindow.i"
 	@echo "... mainwindow.s"
-	@echo "... polygonshape.o"
-	@echo "... polygonshape.i"
-	@echo "... polygonshape.s"
-	@echo "... polylineshape.o"
-	@echo "... polylineshape.i"
-	@echo "... polylineshape.s"
-	@echo "... shape.o"
-	@echo "... shape.i"
-	@echo "... shape.s"
 .PHONY : help
 
 

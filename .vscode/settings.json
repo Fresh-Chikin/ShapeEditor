@@ -4,10 +4,7 @@
         "**/*.o": true,             // скрыть все .o файлы
             // скрыть папку CMakeFiles
         "**/Makefile": true,        // скрыть Makefile
-        "**/polylineshape.h": true,
-        "**/polylineshape.cpp": true,
-        "**/customshape.h": true,
-        "**/customshape.cpp": true,
+        
         
         "**/*.user": true
     }

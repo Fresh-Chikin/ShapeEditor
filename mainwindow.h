@@ -15,11 +15,18 @@
 #include <QTreeWidget>
 #include <QTextStream> 
 #include <functional>
-
+#include <QJsonObject>
 #include "groupshape.h" 
 #include "shape.h"
 #include "polylineshape.h"
 #include "customshape.h"
+
+// Определяем типы указателей на функции из плагина
+typedef Shape* (*CreateShapeFunc)(const QString&, const QPointF&, const QJsonObject&);
+typedef void (*DestroyShapeFunc)(Shape*);
+
+extern CreateShapeFunc g_createShape;
+extern DestroyShapeFunc g_destroyShape;
 
 
 class QToolBar;
@@ -78,11 +85,11 @@ QVector<Shape*> m_allShapes;          // все фигуры на сцене
     QTreeWidget *m_layersTree;
     bool m_updatingList;                  // флаг для предотвращения рекурсии
 QMap<QString, QAction*> m_menuActions;
-GroupShape* findParentGroup(Shape *shape) const;
+Shape* findParentGroup(Shape *shape) const;
 void startRubberBand(const QPoint &pos, Qt::KeyboardModifiers modifiers);
 void updateRubberBand(const QPoint &pos);
 void finishRubberBand(Qt::KeyboardModifiers modifiers);
-void handleGroupSelection(GroupShape *group, const QPointF &scenePos, Qt::KeyboardModifiers modifiers);
+void handleGroupSelection(Shape *group, const QPointF &scenePos, Qt::KeyboardModifiers modifiers);
 void handleShapeSelection(Shape *shape, const QPointF &scenePos, Qt::KeyboardModifiers modifiers);
 void clearSelection();
 void updateCurrentFromSelection();
@@ -130,8 +137,8 @@ bool m_isResizingSide;
 
     // Для рисования ломаной
     bool m_drawingPolyline;
-    PolylineShape *m_tempPolyline;
-    QGraphicsLineItem *m_tempLine;
+    QVector<QPointF> m_tempPolylinePoints;   // временные точки для рисования ломаной
+    QGraphicsLineItem *m_tempLine;           // временная пунктирная линия
 
     // Виджеты панели свойств
     QSpinBox *m_anchorXSpin;
