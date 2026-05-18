@@ -1,0 +1,138 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1
+					],
+					"jsonFile" : "directory-.-Debug-f5ebdc15457944623624.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.10"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2
+					]
+				},
+				{
+					"build" : "libshapes",
+					"jsonFile" : "directory-libshapes-Debug-fbcb8b1873ce796ee419.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.10"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 1,
+					"source" : "libshapes",
+					"targetIndexes" : 
+					[
+						3,
+						4,
+						5
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"childIndexes" : 
+					[
+						1
+					],
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "ShapeEditor",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2
+					]
+				},
+				{
+					"directoryIndexes" : 
+					[
+						1
+					],
+					"name" : "ShapeLib",
+					"parentIndex" : 0,
+					"targetIndexes" : 
+					[
+						3,
+						4,
+						5
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "ShapeEditor::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ShapeEditor-Debug-60dde07873ab2c6e7cd6.json",
+					"name" : "ShapeEditor",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ShapeEditor_autogen::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ShapeEditor_autogen-Debug-e6691a7d6eefb4f75974.json",
+					"name" : "ShapeEditor_autogen",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ShapeEditor_autogen_timestamp_deps::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ShapeEditor_autogen_timestamp_deps-Debug-ea5960e6ddb36b9be0a0.json",
+					"name" : "ShapeEditor_autogen_timestamp_deps",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ShapeLib::@c351f1281284e503a268",
+					"jsonFile" : "target-ShapeLib-Debug-546be896e74ceafe373b.json",
+					"name" : "ShapeLib",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ShapeLib_autogen::@c351f1281284e503a268",
+					"jsonFile" : "target-ShapeLib_autogen-Debug-af3a4bb5e1a066b008b7.json",
+					"name" : "ShapeLib_autogen",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "ShapeLib_autogen_timestamp_deps::@c351f1281284e503a268",
+					"jsonFile" : "target-ShapeLib_autogen_timestamp_deps-Debug-5bd80c68ebe83910b12b.json",
+					"name" : "ShapeLib_autogen_timestamp_deps",
+					"projectIndex" : 1
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/liza/ShapeEditor/build",
+		"source" : "/home/liza/ShapeEditor"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 6
+	}
+}

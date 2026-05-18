@@ -130,6 +130,19 @@ ShapeEditor/fast:
 .PHONY : ShapeEditor/fast
 
 #=============================================================================
+# Target rules for targets named libshapes
+
+# Build rule for target.
+libshapes: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 libshapes
+.PHONY : libshapes
+
+# fast build rule for target.
+libshapes/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/libshapes.dir/build.make CMakeFiles/libshapes.dir/build
+.PHONY : libshapes/fast
+
+#=============================================================================
 # Target rules for targets named ShapeEditor_autogen_timestamp_deps
 
 # Build rule for target.
@@ -154,6 +167,32 @@ ShapeEditor_autogen: cmake_check_build_system
 ShapeEditor_autogen/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor_autogen.dir/build.make CMakeFiles/ShapeEditor_autogen.dir/build
 .PHONY : ShapeEditor_autogen/fast
+
+#=============================================================================
+# Target rules for targets named libshapes_autogen_timestamp_deps
+
+# Build rule for target.
+libshapes_autogen_timestamp_deps: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 libshapes_autogen_timestamp_deps
+.PHONY : libshapes_autogen_timestamp_deps
+
+# fast build rule for target.
+libshapes_autogen_timestamp_deps/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/libshapes_autogen_timestamp_deps.dir/build.make CMakeFiles/libshapes_autogen_timestamp_deps.dir/build
+.PHONY : libshapes_autogen_timestamp_deps/fast
+
+#=============================================================================
+# Target rules for targets named libshapes_autogen
+
+# Build rule for target.
+libshapes_autogen: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 libshapes_autogen
+.PHONY : libshapes_autogen
+
+# fast build rule for target.
+libshapes_autogen/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/libshapes_autogen.dir/build.make CMakeFiles/libshapes_autogen.dir/build
+.PHONY : libshapes_autogen/fast
 
 #=============================================================================
 # Target rules for targets named ShapeLib
@@ -218,6 +257,30 @@ ShapeEditor_autogen/mocs_compilation.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.s
 .PHONY : ShapeEditor_autogen/mocs_compilation.cpp.s
 
+libshapes_autogen/mocs_compilation.o: libshapes_autogen/mocs_compilation.cpp.o
+.PHONY : libshapes_autogen/mocs_compilation.o
+
+# target to build an object file
+libshapes_autogen/mocs_compilation.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/libshapes.dir/build.make CMakeFiles/libshapes.dir/libshapes_autogen/mocs_compilation.cpp.o
+.PHONY : libshapes_autogen/mocs_compilation.cpp.o
+
+libshapes_autogen/mocs_compilation.i: libshapes_autogen/mocs_compilation.cpp.i
+.PHONY : libshapes_autogen/mocs_compilation.i
+
+# target to preprocess a source file
+libshapes_autogen/mocs_compilation.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/libshapes.dir/build.make CMakeFiles/libshapes.dir/libshapes_autogen/mocs_compilation.cpp.i
+.PHONY : libshapes_autogen/mocs_compilation.cpp.i
+
+libshapes_autogen/mocs_compilation.s: libshapes_autogen/mocs_compilation.cpp.s
+.PHONY : libshapes_autogen/mocs_compilation.s
+
+# target to generate assembly for a file
+libshapes_autogen/mocs_compilation.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/libshapes.dir/build.make CMakeFiles/libshapes.dir/libshapes_autogen/mocs_compilation.cpp.s
+.PHONY : libshapes_autogen/mocs_compilation.cpp.s
+
 main.o: main.cpp.o
 .PHONY : main.o
 
@@ -266,6 +329,30 @@ mainwindow.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/mainwindow.cpp.s
 .PHONY : mainwindow.cpp.s
 
+pluginloader.o: pluginloader.cpp.o
+.PHONY : pluginloader.o
+
+# target to build an object file
+pluginloader.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/pluginloader.cpp.o
+.PHONY : pluginloader.cpp.o
+
+pluginloader.i: pluginloader.cpp.i
+.PHONY : pluginloader.i
+
+# target to preprocess a source file
+pluginloader.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/pluginloader.cpp.i
+.PHONY : pluginloader.cpp.i
+
+pluginloader.s: pluginloader.cpp.s
+.PHONY : pluginloader.s
+
+# target to generate assembly for a file
+pluginloader.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/pluginloader.cpp.s
+.PHONY : pluginloader.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -278,17 +365,26 @@ help:
 	@echo "... ShapeEditor_autogen_timestamp_deps"
 	@echo "... ShapeLib_autogen"
 	@echo "... ShapeLib_autogen_timestamp_deps"
+	@echo "... libshapes_autogen"
+	@echo "... libshapes_autogen_timestamp_deps"
 	@echo "... ShapeEditor"
 	@echo "... ShapeLib"
+	@echo "... libshapes"
 	@echo "... ShapeEditor_autogen/mocs_compilation.o"
 	@echo "... ShapeEditor_autogen/mocs_compilation.i"
 	@echo "... ShapeEditor_autogen/mocs_compilation.s"
+	@echo "... libshapes_autogen/mocs_compilation.o"
+	@echo "... libshapes_autogen/mocs_compilation.i"
+	@echo "... libshapes_autogen/mocs_compilation.s"
 	@echo "... main.o"
 	@echo "... main.i"
 	@echo "... main.s"
 	@echo "... mainwindow.o"
 	@echo "... mainwindow.i"
 	@echo "... mainwindow.s"
+	@echo "... pluginloader.o"
+	@echo "... pluginloader.i"
+	@echo "... pluginloader.s"
 .PHONY : help
 
 

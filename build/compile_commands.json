@@ -1,0 +1,80 @@
+[
+{
+  "directory": "/home/liza/ShapeEditor/build",
+  "command": "/usr/bin/g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/liza/ShapeEditor/build/ShapeEditor_autogen/include -I/home/liza/ShapeEditor/libshapes -isystem /usr/include/x86_64-linux-gnu/qt5 -isystem /usr/include/x86_64-linux-gnu/qt5/QtWidgets -isystem /usr/include/x86_64-linux-gnu/qt5/QtGui -isystem /usr/include/x86_64-linux-gnu/qt5/QtCore -isystem /usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -g -std=gnu++17 -fPIC -o CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o -c /home/liza/ShapeEditor/build/ShapeEditor_autogen/mocs_compilation.cpp",
+  "file": "/home/liza/ShapeEditor/build/ShapeEditor_autogen/mocs_compilation.cpp",
+  "output": "CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o"
+},
+{
+  "directory": "/home/liza/ShapeEditor/build",
+  "command": "/usr/bin/g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/liza/ShapeEditor/build/ShapeEditor_autogen/include -I/home/liza/ShapeEditor/libshapes -isystem /usr/include/x86_64-linux-gnu/qt5 -isystem /usr/include/x86_64-linux-gnu/qt5/QtWidgets -isystem /usr/include/x86_64-linux-gnu/qt5/QtGui -isystem /usr/include/x86_64-linux-gnu/qt5/QtCore -isystem /usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -g -std=gnu++17 -fPIC -o CMakeFiles/ShapeEditor.dir/main.cpp.o -c /home/liza/ShapeEditor/main.cpp",
+  "file": "/home/liza/ShapeEditor/main.cpp",
+  "output": "CMakeFiles/ShapeEditor.dir/main.cpp.o"
+},
+{
+  "directory": "/home/liza/ShapeEditor/build",
+  "command": "/usr/bin/g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/liza/ShapeEditor/build/ShapeEditor_autogen/include -I/home/liza/ShapeEditor/libshapes -isystem /usr/include/x86_64-linux-gnu/qt5 -isystem /usr/include/x86_64-linux-gnu/qt5/QtWidgets -isystem /usr/include/x86_64-linux-gnu/qt5/QtGui -isystem /usr/include/x86_64-linux-gnu/qt5/QtCore -isystem /usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -g -std=gnu++17 -fPIC -o CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o -c /home/liza/ShapeEditor/mainwindow.cpp",
+  "file": "/home/liza/ShapeEditor/mainwindow.cpp",
+  "output": "CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o"
+},
+{
+  "directory": "/home/liza/ShapeEditor/build",
+  "command": "/usr/bin/g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/liza/ShapeEditor/build/ShapeEditor_autogen/include -I/home/liza/ShapeEditor/libshapes -isystem /usr/include/x86_64-linux-gnu/qt5 -isystem /usr/include/x86_64-linux-gnu/qt5/QtWidgets -isystem /usr/include/x86_64-linux-gnu/qt5/QtGui -isystem /usr/include/x86_64-linux-gnu/qt5/QtCore -isystem /usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -g -std=gnu++17 -fPIC -o CMakeFiles/ShapeEditor.dir/pluginloader.cpp.o -c /home/liza/ShapeEditor/pluginloader.cpp",
+  "file": "/home/liza/ShapeEditor/pluginloader.cpp",
+  "output": "CMakeFiles/ShapeEditor.dir/pluginloader.cpp.o"
+},
+{
+  "directory": "/home/liza/ShapeEditor/build",
+  "command": "/usr/bin/g++ -Dlibshapes_EXPORTS -I/home/liza/ShapeEditor/build/libshapes_autogen/include -g -std=gnu++17 -fPIC -o CMakeFiles/libshapes.dir/libshapes_autogen/mocs_compilation.cpp.o -c /home/liza/ShapeEditor/build/libshapes_autogen/mocs_compilation.cpp",
+  "file": "/home/liza/ShapeEditor/build/libshapes_autogen/mocs_compilation.cpp",
+  "output": "CMakeFiles/libshapes.dir/libshapes_autogen/mocs_compilation.cpp.o"
+},
+{
+  "directory": "/home/liza/ShapeEditor/build/libshapes",
+  "command": "/usr/bin/g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -DSHAPELIB_LIBRARY -DShapeLib_EXPORTS -I/home/liza/ShapeEditor/build/libshapes/ShapeLib_autogen/include -isystem /usr/include/x86_64-linux-gnu/qt5 -isystem /usr/include/x86_64-linux-gnu/qt5/QtCore -isystem /usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -isystem /usr/include/x86_64-linux-gnu/qt5/QtWidgets -isystem /usr/include/x86_64-linux-gnu/qt5/QtGui -g -std=gnu++17 -fPIC -fPIC -o CMakeFiles/ShapeLib.dir/ShapeLib_autogen/mocs_compilation.cpp.o -c /home/liza/ShapeEditor/build/libshapes/ShapeLib_autogen/mocs_compilation.cpp",
+  "file": "/home/liza/ShapeEditor/build/libshapes/ShapeLib_autogen/mocs_compilation.cpp",
+  "output": "libshapes/CMakeFiles/ShapeLib.dir/ShapeLib_autogen/mocs_compilation.cpp.o"
+},
+{
+  "directory": "/home/liza/ShapeEditor/build/libshapes",
+  "command": "/usr/bin/g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -DSHAPELIB_LIBRARY -DShapeLib_EXPORTS -I/home/liza/ShapeEditor/build/libshapes/ShapeLib_autogen/include -isystem /usr/include/x86_64-linux-gnu/qt5 -isystem /usr/include/x86_64-linux-gnu/qt5/QtCore -isystem /usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -isystem /usr/include/x86_64-linux-gnu/qt5/QtWidgets -isystem /usr/include/x86_64-linux-gnu/qt5/QtGui -g -std=gnu++17 -fPIC -fPIC -o CMakeFiles/ShapeLib.dir/shape.cpp.o -c /home/liza/ShapeEditor/libshapes/shape.cpp",
+  "file": "/home/liza/ShapeEditor/libshapes/shape.cpp",
+  "output": "libshapes/CMakeFiles/ShapeLib.dir/shape.cpp.o"
+},
+{
+  "directory": "/home/liza/ShapeEditor/build/libshapes",
+  "command": "/usr/bin/g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -DSHAPELIB_LIBRARY -DShapeLib_EXPORTS -I/home/liza/ShapeEditor/build/libshapes/ShapeLib_autogen/include -isystem /usr/include/x86_64-linux-gnu/qt5 -isystem /usr/include/x86_64-linux-gnu/qt5/QtCore -isystem /usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -isystem /usr/include/x86_64-linux-gnu/qt5/QtWidgets -isystem /usr/include/x86_64-linux-gnu/qt5/QtGui -g -std=gnu++17 -fPIC -fPIC -o CMakeFiles/ShapeLib.dir/polygonshape.cpp.o -c /home/liza/ShapeEditor/libshapes/polygonshape.cpp",
+  "file": "/home/liza/ShapeEditor/libshapes/polygonshape.cpp",
+  "output": "libshapes/CMakeFiles/ShapeLib.dir/polygonshape.cpp.o"
+},
+{
+  "directory": "/home/liza/ShapeEditor/build/libshapes",
+  "command": "/usr/bin/g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -DSHAPELIB_LIBRARY -DShapeLib_EXPORTS -I/home/liza/ShapeEditor/build/libshapes/ShapeLib_autogen/include -isystem /usr/include/x86_64-linux-gnu/qt5 -isystem /usr/include/x86_64-linux-gnu/qt5/QtCore -isystem /usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -isystem /usr/include/x86_64-linux-gnu/qt5/QtWidgets -isystem /usr/include/x86_64-linux-gnu/qt5/QtGui -g -std=gnu++17 -fPIC -fPIC -o CMakeFiles/ShapeLib.dir/circleshape.cpp.o -c /home/liza/ShapeEditor/libshapes/circleshape.cpp",
+  "file": "/home/liza/ShapeEditor/libshapes/circleshape.cpp",
+  "output": "libshapes/CMakeFiles/ShapeLib.dir/circleshape.cpp.o"
+},
+{
+  "directory": "/home/liza/ShapeEditor/build/libshapes",
+  "command": "/usr/bin/g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -DSHAPELIB_LIBRARY -DShapeLib_EXPORTS -I/home/liza/ShapeEditor/build/libshapes/ShapeLib_autogen/include -isystem /usr/include/x86_64-linux-gnu/qt5 -isystem /usr/include/x86_64-linux-gnu/qt5/QtCore -isystem /usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -isystem /usr/include/x86_64-linux-gnu/qt5/QtWidgets -isystem /usr/include/x86_64-linux-gnu/qt5/QtGui -g -std=gnu++17 -fPIC -fPIC -o CMakeFiles/ShapeLib.dir/groupshape.cpp.o -c /home/liza/ShapeEditor/libshapes/groupshape.cpp",
+  "file": "/home/liza/ShapeEditor/libshapes/groupshape.cpp",
+  "output": "libshapes/CMakeFiles/ShapeLib.dir/groupshape.cpp.o"
+},
+{
+  "directory": "/home/liza/ShapeEditor/build/libshapes",
+  "command": "/usr/bin/g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -DSHAPELIB_LIBRARY -DShapeLib_EXPORTS -I/home/liza/ShapeEditor/build/libshapes/ShapeLib_autogen/include -isystem /usr/include/x86_64-linux-gnu/qt5 -isystem /usr/include/x86_64-linux-gnu/qt5/QtCore -isystem /usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -isystem /usr/include/x86_64-linux-gnu/qt5/QtWidgets -isystem /usr/include/x86_64-linux-gnu/qt5/QtGui -g -std=gnu++17 -fPIC -fPIC -o CMakeFiles/ShapeLib.dir/factory.cpp.o -c /home/liza/ShapeEditor/libshapes/factory.cpp",
+  "file": "/home/liza/ShapeEditor/libshapes/factory.cpp",
+  "output": "libshapes/CMakeFiles/ShapeLib.dir/factory.cpp.o"
+},
+{
+  "directory": "/home/liza/ShapeEditor/build/libshapes",
+  "command": "/usr/bin/g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -DSHAPELIB_LIBRARY -DShapeLib_EXPORTS -I/home/liza/ShapeEditor/build/libshapes/ShapeLib_autogen/include -isystem /usr/include/x86_64-linux-gnu/qt5 -isystem /usr/include/x86_64-linux-gnu/qt5/QtCore -isystem /usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -isystem /usr/include/x86_64-linux-gnu/qt5/QtWidgets -isystem /usr/include/x86_64-linux-gnu/qt5/QtGui -g -std=gnu++17 -fPIC -fPIC -o CMakeFiles/ShapeLib.dir/polylineshape.cpp.o -c /home/liza/ShapeEditor/libshapes/polylineshape.cpp",
+  "file": "/home/liza/ShapeEditor/libshapes/polylineshape.cpp",
+  "output": "libshapes/CMakeFiles/ShapeLib.dir/polylineshape.cpp.o"
+},
+{
+  "directory": "/home/liza/ShapeEditor/build/libshapes",
+  "command": "/usr/bin/g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -DSHAPELIB_LIBRARY -DShapeLib_EXPORTS -I/home/liza/ShapeEditor/build/libshapes/ShapeLib_autogen/include -isystem /usr/include/x86_64-linux-gnu/qt5 -isystem /usr/include/x86_64-linux-gnu/qt5/QtCore -isystem /usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -isystem /usr/include/x86_64-linux-gnu/qt5/QtWidgets -isystem /usr/include/x86_64-linux-gnu/qt5/QtGui -g -std=gnu++17 -fPIC -fPIC -o CMakeFiles/ShapeLib.dir/customshape.cpp.o -c /home/liza/ShapeEditor/libshapes/customshape.cpp",
+  "file": "/home/liza/ShapeEditor/libshapes/customshape.cpp",
+  "output": "libshapes/CMakeFiles/ShapeLib.dir/customshape.cpp.o"
+}
+]

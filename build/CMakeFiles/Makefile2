@@ -64,6 +64,7 @@ CMAKE_BINARY_DIR = /home/liza/ShapeEditor/build
 
 # The main recursive "all" target.
 all: CMakeFiles/ShapeEditor.dir/all
+all: CMakeFiles/libshapes.dir/all
 all: libshapes/all
 .PHONY : all
 
@@ -73,8 +74,11 @@ preinstall: libshapes/preinstall
 
 # The main recursive "clean" target.
 clean: CMakeFiles/ShapeEditor.dir/clean
+clean: CMakeFiles/libshapes.dir/clean
 clean: CMakeFiles/ShapeEditor_autogen_timestamp_deps.dir/clean
 clean: CMakeFiles/ShapeEditor_autogen.dir/clean
+clean: CMakeFiles/libshapes_autogen_timestamp_deps.dir/clean
+clean: CMakeFiles/libshapes_autogen.dir/clean
 clean: libshapes/clean
 .PHONY : clean
 
@@ -104,12 +108,12 @@ CMakeFiles/ShapeEditor.dir/all: CMakeFiles/ShapeEditor_autogen_timestamp_deps.di
 CMakeFiles/ShapeEditor.dir/all: CMakeFiles/ShapeEditor_autogen.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=1,2,3,4,5 "Built target ShapeEditor"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=1,2,3,4,5,6 "Built target ShapeEditor"
 .PHONY : CMakeFiles/ShapeEditor.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/ShapeEditor.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/liza/ShapeEditor/build/CMakeFiles 17
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/liza/ShapeEditor/build/CMakeFiles 18
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/ShapeEditor.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/liza/ShapeEditor/build/CMakeFiles 0
 .PHONY : CMakeFiles/ShapeEditor.dir/rule
@@ -122,6 +126,32 @@ ShapeEditor: CMakeFiles/ShapeEditor.dir/rule
 CMakeFiles/ShapeEditor.dir/clean:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor.dir/build.make CMakeFiles/ShapeEditor.dir/clean
 .PHONY : CMakeFiles/ShapeEditor.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/libshapes.dir
+
+# All Build rule for target.
+CMakeFiles/libshapes.dir/all: CMakeFiles/libshapes_autogen.dir/all
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/libshapes.dir/build.make CMakeFiles/libshapes.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/libshapes.dir/build.make CMakeFiles/libshapes.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=19,20 "Built target libshapes"
+.PHONY : CMakeFiles/libshapes.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/libshapes.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/liza/ShapeEditor/build/CMakeFiles 3
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/libshapes.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/liza/ShapeEditor/build/CMakeFiles 0
+.PHONY : CMakeFiles/libshapes.dir/rule
+
+# Convenience name for target.
+libshapes: CMakeFiles/libshapes.dir/rule
+.PHONY : libshapes
+
+# clean rule for target.
+CMakeFiles/libshapes.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/libshapes.dir/build.make CMakeFiles/libshapes.dir/clean
+.PHONY : CMakeFiles/libshapes.dir/clean
 
 #=============================================================================
 # Target rules for target CMakeFiles/ShapeEditor_autogen_timestamp_deps.dir
@@ -156,7 +186,7 @@ CMakeFiles/ShapeEditor_autogen_timestamp_deps.dir/clean:
 CMakeFiles/ShapeEditor_autogen.dir/all: CMakeFiles/ShapeEditor_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor_autogen.dir/build.make CMakeFiles/ShapeEditor_autogen.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor_autogen.dir/build.make CMakeFiles/ShapeEditor_autogen.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=6 "Built target ShapeEditor_autogen"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=7 "Built target ShapeEditor_autogen"
 .PHONY : CMakeFiles/ShapeEditor_autogen.dir/all
 
 # Build rule for subdir invocation for target.
@@ -176,6 +206,58 @@ CMakeFiles/ShapeEditor_autogen.dir/clean:
 .PHONY : CMakeFiles/ShapeEditor_autogen.dir/clean
 
 #=============================================================================
+# Target rules for target CMakeFiles/libshapes_autogen_timestamp_deps.dir
+
+# All Build rule for target.
+CMakeFiles/libshapes_autogen_timestamp_deps.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/libshapes_autogen_timestamp_deps.dir/build.make CMakeFiles/libshapes_autogen_timestamp_deps.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/libshapes_autogen_timestamp_deps.dir/build.make CMakeFiles/libshapes_autogen_timestamp_deps.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num= "Built target libshapes_autogen_timestamp_deps"
+.PHONY : CMakeFiles/libshapes_autogen_timestamp_deps.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/libshapes_autogen_timestamp_deps.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/liza/ShapeEditor/build/CMakeFiles 0
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/libshapes_autogen_timestamp_deps.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/liza/ShapeEditor/build/CMakeFiles 0
+.PHONY : CMakeFiles/libshapes_autogen_timestamp_deps.dir/rule
+
+# Convenience name for target.
+libshapes_autogen_timestamp_deps: CMakeFiles/libshapes_autogen_timestamp_deps.dir/rule
+.PHONY : libshapes_autogen_timestamp_deps
+
+# clean rule for target.
+CMakeFiles/libshapes_autogen_timestamp_deps.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/libshapes_autogen_timestamp_deps.dir/build.make CMakeFiles/libshapes_autogen_timestamp_deps.dir/clean
+.PHONY : CMakeFiles/libshapes_autogen_timestamp_deps.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/libshapes_autogen.dir
+
+# All Build rule for target.
+CMakeFiles/libshapes_autogen.dir/all: CMakeFiles/libshapes_autogen_timestamp_deps.dir/all
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/libshapes_autogen.dir/build.make CMakeFiles/libshapes_autogen.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/libshapes_autogen.dir/build.make CMakeFiles/libshapes_autogen.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=21 "Built target libshapes_autogen"
+.PHONY : CMakeFiles/libshapes_autogen.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/libshapes_autogen.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/liza/ShapeEditor/build/CMakeFiles 1
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/libshapes_autogen.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/liza/ShapeEditor/build/CMakeFiles 0
+.PHONY : CMakeFiles/libshapes_autogen.dir/rule
+
+# Convenience name for target.
+libshapes_autogen: CMakeFiles/libshapes_autogen.dir/rule
+.PHONY : libshapes_autogen
+
+# clean rule for target.
+CMakeFiles/libshapes_autogen.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/libshapes_autogen.dir/build.make CMakeFiles/libshapes_autogen.dir/clean
+.PHONY : CMakeFiles/libshapes_autogen.dir/clean
+
+#=============================================================================
 # Target rules for target libshapes/CMakeFiles/ShapeLib.dir
 
 # All Build rule for target.
@@ -183,7 +265,7 @@ libshapes/CMakeFiles/ShapeLib.dir/all: libshapes/CMakeFiles/ShapeLib_autogen_tim
 libshapes/CMakeFiles/ShapeLib.dir/all: libshapes/CMakeFiles/ShapeLib_autogen.dir/all
 	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib.dir/build.make libshapes/CMakeFiles/ShapeLib.dir/depend
 	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib.dir/build.make libshapes/CMakeFiles/ShapeLib.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=7,8,9,10,11,12,13,14,15,16 "Built target ShapeLib"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=8,9,10,11,12,13,14,15,16,17 "Built target ShapeLib"
 .PHONY : libshapes/CMakeFiles/ShapeLib.dir/all
 
 # Build rule for subdir invocation for target.
@@ -235,7 +317,7 @@ libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/clean:
 libshapes/CMakeFiles/ShapeLib_autogen.dir/all: libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib_autogen.dir/build.make libshapes/CMakeFiles/ShapeLib_autogen.dir/depend
 	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib_autogen.dir/build.make libshapes/CMakeFiles/ShapeLib_autogen.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=17 "Built target ShapeLib_autogen"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=18 "Built target ShapeLib_autogen"
 .PHONY : libshapes/CMakeFiles/ShapeLib_autogen.dir/all
 
 # Build rule for subdir invocation for target.

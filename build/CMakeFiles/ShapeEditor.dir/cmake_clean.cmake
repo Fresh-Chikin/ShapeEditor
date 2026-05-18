@@ -8,6 +8,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/ShapeEditor.dir/main.cpp.o.d"
   "CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o"
   "CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o.d"
+  "CMakeFiles/ShapeEditor.dir/pluginloader.cpp.o"
+  "CMakeFiles/ShapeEditor.dir/pluginloader.cpp.o.d"
   "ShapeEditor"
   "ShapeEditor.pdb"
   "ShapeEditor_autogen/mocs_compilation.cpp"

@@ -1,0 +1,79 @@
+[
+    {
+        "anchorPoint": [
+            578.5,
+            342.5
+        ],
+        "children": [
+            {
+                "anchorPoint": [
+                    197,
+                    219
+                ],
+                "centerOffset": [
+                    0,
+                    0
+                ],
+                "edgeColors": [
+                    "#613583"
+                ],
+                "edgeWidths": [
+                    12
+                ],
+                "fill": true,
+                "fillColor": "#dc8add",
+                "height": 271.293,
+                "id": 2,
+                "name": "Эллипс",
+                "relativeFocus1": [
+                    64.0312,
+                    0
+                ],
+                "relativeFocus2": [
+                    -64.0312,
+                    0
+                ],
+                "rotationAngle": 51.3402,
+                "type": "CircleShape",
+                "width": 300
+            },
+            {
+                "anchorPoint": [
+                    960,
+                    466
+                ],
+                "centerOffset": [
+                    0,
+                    0
+                ],
+                "edgeColors": [
+                    "#613583"
+                ],
+                "edgeWidths": [
+                    12
+                ],
+                "fill": true,
+                "fillColor": "#dc8add",
+                "height": 271.29319932501073,
+                "id": 1,
+                "name": "Эллипс",
+                "relativeFocus1": [
+                    64.03124237432849,
+                    0
+                ],
+                "relativeFocus2": [
+                    -64.03124237432849,
+                    0
+                ],
+                "rotationAngle": 51.34019174590991,
+                "type": "CircleShape",
+                "width": 300
+            }
+        ],
+        "fill": false,
+        "fillColor": "#ffffff",
+        "id": 16,
+        "name": "эллипсы",
+        "type": "GroupShape"
+    }
+]

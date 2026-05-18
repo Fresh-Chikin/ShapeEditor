@@ -98,7 +98,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_resizeSide(Shape::HandleNone), m_isResizingSide(false)
     , m_rubberBandActive(false)
 , m_rubberBandRect(nullptr)
-, m_updatingList(false)
+, m_updatingList(false), m_pluginLoaded(false)
 {
     setupUi();
     createToolBars();
@@ -136,6 +136,48 @@ setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
 
 MainWindow::~MainWindow() {}
 
+void MainWindow::rebuildShapeMenu()
+{
+    if (!m_pluginLoaded) return;
+
+    // Очищаем старые пункты 
+    m_shapeMenu->clear();
+
+    // Добавляем стандартные фигуры
+    auto addShapeAction = [this](const QString &name, const QJsonObject &params = QJsonObject()) {
+        QAction *action = m_shapeMenu->addAction(name);
+        connect(action, &QAction::triggered, [this, name, params]() {
+            QPointF center = m_scene->sceneRect().center();
+            Shape *shape = createShape(name, center, params);
+            if (shape) addShape(shape);
+        });
+    };
+
+    addShapeAction("Прямоугольник");
+    addShapeAction("Треугольник");
+    addShapeAction("Эллипс");
+    addShapeAction("Пятиугольник");
+    addShapeAction("Трапеция");
+
+    // Правильный многоугольник требует дополнительных параметров
+    QAction *regularPolyAction = m_shapeMenu->addAction("Правильный многоугольник...");
+    connect(regularPolyAction, &QAction::triggered, this, &MainWindow::createRegularPolygon);
+
+    m_shapeMenu->addSeparator();
+}
+
+void MainWindow::loadPlugin()
+{
+    QString fileName = QFileDialog::getOpenFileName(this, "Выберите библиотеку фигур", "", "Shared libraries (*.so)");
+    if (fileName.isEmpty()) return;
+    if (m_plugin.load(fileName)) {
+        m_pluginLoaded = true;
+        QMessageBox::information(this, "Плагин", "Плагин успешно загружен");
+    } else {
+        QMessageBox::critical(this, "Ошибка", "Не удалось загрузить плагин");
+    }
+}
+
 void MainWindow::setupUi()
 {
     resize(1024, 768);
@@ -154,111 +196,96 @@ void MainWindow::createToolBars()
     m_shapeMenuButton->setMenu(m_shapeMenu);
     shapeBar->addWidget(m_shapeMenuButton);
 
-    // Добавляем стандартные фигуры в меню и в фабрику
-    auto addStandardShape = [this](const QString &name, std::function<Shape *(const QPointF &)> creator)
-    {
-        QAction *action = m_shapeMenu->addAction(name);
-        connect(action, &QAction::triggered, this, &MainWindow::createShapeFromMenu);
-        m_shapeCreators[name] = creator;
+    // Добавляем стандартные фигуры в меню
+    auto addShapeAction = [this](const QString &text, const QString &type, const QJsonObject &params) {
+        QAction *action = m_shapeMenu->addAction(text);
+        connect(action, &QAction::triggered, [this, type, params]() {
+            QPointF center = m_scene->sceneRect().center();
+            Shape *shape = createShape(type, center, params); // глобальная функция из библиотеки
+            if (shape) addShape(shape);
+        });
     };
 
     // Прямоугольник
-    addStandardShape("Прямоугольник", [](const QPointF &c) {
-        QJsonObject params;
-        QJsonArray points;
-        QVector<QPointF> verts = {QPointF(-60,-40), QPointF(60,-40), QPointF(60,40), QPointF(-60,40)};
-        for (const auto &p : verts) points.append(QJsonArray({p.x(), p.y()}));
-        params["points"] = points;
-        return createShape("PolygonShape", c, params);
-    });
+    QJsonObject rectParams;
+    QJsonArray rectPoints;
+    for (const auto &p : {QPointF(-60,-40), QPointF(60,-40), QPointF(60,40), QPointF(-60,40)})
+        rectPoints.append(QJsonArray({p.x(), p.y()}));
+    rectParams["points"] = rectPoints;
+    addShapeAction("Прямоугольник", "PolygonShape", rectParams);
 
     // Треугольник
-    addStandardShape("Треугольник", [](const QPointF &c) {
-        QJsonObject params;
-        QJsonArray points;
-        QVector<QPointF> verts = {QPointF(0,-52), QPointF(60,26), QPointF(-60,26)};
-        for (const auto &p : verts) points.append(QJsonArray({p.x(), p.y()}));
-        params["points"] = points;
-        return createShape("PolygonShape", c, params);
-    });
+    QJsonObject triParams;
+    QJsonArray triPoints;
+    for (const auto &p : {QPointF(0,-52), QPointF(60,26), QPointF(-60,26)})
+        triPoints.append(QJsonArray({p.x(), p.y()}));
+    triParams["points"] = triPoints;
+    addShapeAction("Треугольник", "PolygonShape", triParams);
 
     // Эллипс
-    addStandardShape("Эллипс", [](const QPointF &c) {
-        QJsonObject params;
-        params["width"] = 100;
-        params["height"] = 60;
-        return createShape("CircleShape", c, params);
-    });
+    QJsonObject ellipseParams;
+    ellipseParams["width"] = 100;
+    ellipseParams["height"] = 60;
+    addShapeAction("Эллипс", "CircleShape", ellipseParams);
 
     // Пятиугольник
-    addStandardShape("Пятиугольник", [](const QPointF &c) {
-        QJsonObject params;
-        QJsonArray points;
-        QVector<QPointF> verts;
-        for (int i = 0; i < 5; ++i) {
-            qreal angle = i * 2 * M_PI / 5 - M_PI / 2;
-            verts.append(QPointF(70 * cos(angle), 70 * sin(angle)));
-        }
-        for (const auto &p : verts) points.append(QJsonArray({p.x(), p.y()}));
-        params["points"] = points;
-        return createShape("PolygonShape", c, params);
-    });
+    QJsonArray pentPoints;
+    for (int i = 0; i < 5; ++i) {
+        double angle = i * 2 * M_PI / 5 - M_PI / 2;
+        pentPoints.append(QJsonArray({70 * cos(angle), 70 * sin(angle)}));
+    }
+    QJsonObject pentParams;
+    pentParams["points"] = pentPoints;
+    addShapeAction("Пятиугольник", "PolygonShape", pentParams);
 
     // Трапеция
-    addStandardShape("Трапеция", [](const QPointF &c) {
-        QJsonObject params;
-        QJsonArray points;
-        QVector<QPointF> verts = {QPointF(-40,-40), QPointF(40,-40), QPointF(60,40), QPointF(-60,40)};
-        for (const auto &p : verts) points.append(QJsonArray({p.x(), p.y()}));
-        params["points"] = points;
-        return createShape("PolygonShape", c, params);
-    });
+    QJsonArray trapPoints;
+    for (const auto &p : {QPointF(-40,-40), QPointF(40,-40), QPointF(60,40), QPointF(-60,40)})
+        trapPoints.append(QJsonArray({p.x(), p.y()}));
+    QJsonObject trapParams;
+    trapParams["points"] = trapPoints;
+    addShapeAction("Трапеция", "PolygonShape", trapParams);
 
+    // Правильный многоугольник
     QAction *regularPolyAction = m_shapeMenu->addAction("Правильный многоугольник...");
-    m_shapeMenu->addSeparator();
     connect(regularPolyAction, &QAction::triggered, this, &MainWindow::createRegularPolygon);
 
-    // Кнопка "Ломаная" (без изменений)
+    // Кнопка "Ломаная"
     QPushButton *polylineBtn = new QPushButton("Ломаная");
-polylineBtn->setCheckable(true);
-shapeBar->addWidget(polylineBtn);
-connect(polylineBtn, &QPushButton::toggled, [this](bool checked) {
-    m_drawingPolyline = checked;
-    if (!checked && !m_tempPolylinePoints.isEmpty()) {
-        // Выход из режима без сохранения – удаляем накопленные точки
-        m_tempPolylinePoints.clear();
-        if (m_tempLine) {
-            m_scene->removeItem(m_tempLine);
-            delete m_tempLine;
-            m_tempLine = nullptr;
+    polylineBtn->setCheckable(true);
+    shapeBar->addWidget(polylineBtn);
+    connect(polylineBtn, &QPushButton::toggled, [this](bool checked) {
+        m_drawingPolyline = checked;
+        if (!checked && !m_tempPolylinePoints.isEmpty()) {
+            m_tempPolylinePoints.clear();
+            if (m_tempLine) {
+                m_scene->removeItem(m_tempLine);
+                delete m_tempLine;
+                m_tempLine = nullptr;
+            }
         }
-    }
-});
+    });
 
     shapeBar->addSeparator();
 
-    // Кнопка "Сгруппировать"
+    // Остальные кнопки (группировка, объединение, удаление, свойства, сохранение/загрузка)
     QPushButton *groupBtn = new QPushButton("Сгруппировать");
     shapeBar->addWidget(groupBtn);
     connect(groupBtn, &QPushButton::clicked, this, &MainWindow::groupSelectedShapes);
 
-    // Кнопка "Разгруппировать"
     QPushButton *ungroupBtn = new QPushButton("Разгруппировать");
     shapeBar->addWidget(ungroupBtn);
     connect(ungroupBtn, &QPushButton::clicked, this, &MainWindow::ungroupSelectedShape);
 
-    // Кнопка "Объединить"
     QPushButton *mergeBtn = new QPushButton("Объединить");
     shapeBar->addWidget(mergeBtn);
     connect(mergeBtn, &QPushButton::clicked, this, &MainWindow::mergeSelectedShapes);
 
-    // Кнопка удаления
     QAction *deleteAction = new QAction("Удалить", this);
     deleteAction->setShortcut(QKeySequence::Delete);
     connect(deleteAction, &QAction::triggered, this, &MainWindow::deleteSelectedShape);
     shapeBar->addAction(deleteAction);
 
-    // Кнопка показа свойств
     QAction *propAction = new QAction("Свойства", this);
     propAction->setShortcut(Qt::Key_F1);
     connect(propAction, &QAction::triggered, this, &MainWindow::showProperties);
@@ -283,15 +310,22 @@ connect(polylineBtn, &QPushButton::toggled, [this](bool checked) {
     shapeBar->addAction(loadShapesAct);
 }
 
-
 void MainWindow::createShapeFromMenu()
 {
     QAction *action = qobject_cast<QAction*>(sender());
     if (!action) return;
-    QString name = action->text();
-    if (!m_shapeCreators.contains(name)) return;
+
+    // Извлекаем данные, сохранённые в action
+    QVariant data = action->data();
+    if (!data.isValid()) return;
+
+    QVariantMap map = data.toMap();
+    QString type = map["type"].toString();
+    QJsonObject params = QJsonDocument::fromVariant(map["params"]).object();
+
     QPointF center = m_scene->sceneRect().center();
-    Shape *newShape = m_shapeCreators[name](center);  // вызываем сохранённую лямбду
+
+    Shape *newShape = createShape(type, center, params);
     if (newShape) {
         addShape(newShape);
     }
@@ -1054,14 +1088,7 @@ void MainWindow::deleteSelectedShape()
                 m_allShapes.append(m_currentShape);
             }
 
-            // Обновляем прототип группы в меню, если она там есть
-            QString groupName = parentGroup->getName();
-            if (m_shapeCreators.contains(groupName)) {
-                Shape *newPrototype = parentGroup->clone(parentGroup->anchorPoint());
-                m_shapeCreators[groupName] = [newPrototype](const QPointF &c) {
-                    return newPrototype->clone(c);
-                };
-            }
+            
 
             // Сбрасываем выделение со всех объектов
             clearSelection();
@@ -1117,28 +1144,23 @@ void MainWindow::deleteSelectedShape()
 
 void MainWindow::addShapeToMenu(Shape *shape)
 {
-    QString name;
-    if (CustomShape *cs = dynamic_cast<CustomShape*>(shape))
-        name = cs->getName();
-    else if (GroupShape *gs = dynamic_cast<GroupShape*>(shape))
-        name = gs->getName();
-    else if (PolygonShape *ps = dynamic_cast<PolygonShape*>(shape))
-        name = ps->getName();
-    else
-        return;
+    if (!shape || !m_pluginLoaded) return;
 
-    // Создаём клон для сохранения в меню (прототип)
-    Shape *prototype = shape->clone(shape->anchorPoint());
+    // Получаем JSON-представление фигуры
+    QJsonObject json = shape->toJson();
+    QString name = json["name"].toString();
+    if (name.isEmpty()) return;
 
+    // Добавляем пункт в меню
     QAction *action = m_shapeMenu->addAction(name);
-    connect(action, &QAction::triggered, this, &MainWindow::createShapeFromMenu);
-
-    // Сохраняем прототип в фабрику
-    m_shapeCreators[name] = [prototype](const QPointF &c) -> Shape* {
-        return prototype->clone(c);
-    };
+    connect(action, &QAction::triggered, [this, json]() {
+        // Создаём фигуру через плагин (центр временно (0,0), будет восстановлен из JSON)
+        Shape *newShape = createShape(json["type"].toString(), QPointF(), json);
+        if (newShape) {
+            addShape(newShape);
+        }
+    });
 }
-
 void MainWindow::mergeSelectedShapes()
 
 {
@@ -1274,14 +1296,7 @@ void MainWindow::groupSelectedShapes()
                 m_scene->removeItem(shape);      // убираем со сцены как отдельные объекты
                 m_allShapes.removeOne(shape);    // удаляем из общего массива
             }
-            // Обновляем прототип группы в меню
-            QString name = existingGroup->getName();
-            if (m_shapeCreators.contains(name)) {
-                Shape *newPrototype = existingGroup->clone(existingGroup->anchorPoint());
-                m_shapeCreators[name] = [newPrototype](const QPointF &c) -> Shape* {
-                    return newPrototype->clone(c);
-                };
-            }
+            
             // Выделяем обновлённую группу
             clearSelection();
             m_selectedShapes.append(existingGroup);
@@ -1385,6 +1400,7 @@ void MainWindow::createRegularPolygon()
     if (!ok) return;
 
     QPointF center = m_scene->sceneRect().center();
+        // Строим вершины
     QVector<QPointF> verts;
     for (int i = 0; i < sides; ++i) {
         double angle = 2 * M_PI * i / sides - M_PI / 2;
@@ -1392,9 +1408,7 @@ void MainWindow::createRegularPolygon()
     }
 
     QJsonArray pointsArray;
-    for (const QPointF &p : verts) {
-        pointsArray.append(QJsonArray({p.x(), p.y()}));
-    }
+    for (const QPointF &p : verts) pointsArray.append(QJsonArray({p.x(), p.y()}));
     QJsonObject params;
     params["points"] = pointsArray;
 

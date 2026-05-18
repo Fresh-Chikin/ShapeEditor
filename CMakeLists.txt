@@ -8,12 +8,49 @@ set(CMAKE_BUILD_TYPE Debug)
 
 find_package(Qt5 REQUIRED COMPONENTS Widgets)
 
-add_subdirectory(libshapes)
+add_subdirectory(libshapes)          # библиотека собирается, но не линкуется
 
 add_executable(ShapeEditor
     main.cpp
     mainwindow.h mainwindow.cpp
+    pluginloader.cpp
 )
 
-target_include_directories(ShapeEditor PRIVATE libshapes)
-target_link_libraries(ShapeEditor Qt5::Widgets ShapeLib)
+add_library(libshapes SHARED
+    shape.cpp
+    polygonshape.cpp
+    circleshape.cpp
+    groupshape.cpp
+    factory.cpp
+    polylineshape.cpp
+    customshape.cpp
+)
+
+target_link_libraries(ShapeEditor Qt5::Widgets dl)
+target_link_libraries(ShapeEditor Qt5::Widgets)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+target_include_directories(ShapeEditor PRIVATE libshapes)   
+   
+target_link_libraries(ShapeEditor ShapeLib)

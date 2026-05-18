@@ -12,6 +12,7 @@ set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/liza/ShapeEditor/build/ShapeEditor_autogen/mocs_compilation.cpp" "CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o" "gcc" "CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o.d"
   "/home/liza/ShapeEditor/main.cpp" "CMakeFiles/ShapeEditor.dir/main.cpp.o" "gcc" "CMakeFiles/ShapeEditor.dir/main.cpp.o.d"
   "/home/liza/ShapeEditor/mainwindow.cpp" "CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o" "gcc" "CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o.d"
+  "/home/liza/ShapeEditor/pluginloader.cpp" "CMakeFiles/ShapeEditor.dir/pluginloader.cpp.o" "gcc" "CMakeFiles/ShapeEditor.dir/pluginloader.cpp.o.d"
   )
 
 # Targets to which this target links which contain Fortran sources.

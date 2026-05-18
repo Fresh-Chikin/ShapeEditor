@@ -1,6 +1,6 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
-
+#include "pluginloader.h"
 #include "circleshape.h"
 #include "polygonshape.h"
 #include "groupshape.h"
@@ -113,7 +113,7 @@ QGraphicsRectItem *m_rubberBandRect; // сам прямоугольник
     QWidget *m_propertiesPanel;
     QToolButton *m_shapeMenuButton;
     QMenu *m_shapeMenu;
-    QMap<QString, std::function<Shape*(const QPointF&)>> m_shapeCreators; // фабрика фигур по имени
+    
 
     Shape *m_currentShape;
     QVector<Shape*> m_selectedShapes;
@@ -140,6 +140,12 @@ bool m_isResizingSide;
     QLabel *m_centerCoordsLabel;
     QCheckBox *m_fillCheck;
     QPushButton *m_fillColorBtn;
+
+    PluginLoader m_plugin;
+    bool m_pluginLoaded;
+
+    void loadPlugin(); 
+    void rebuildShapeMenu();
 };
 
 #endif // MAINWINDOW_H
