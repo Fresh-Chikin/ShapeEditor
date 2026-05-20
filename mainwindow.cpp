@@ -43,9 +43,31 @@
 #endif
 #include <cmath>
 #include "shapelib.h" 
-#include "shape.h"
+#include "shape_interface.h"
+#include <QPluginLoader>
+#include <QCoreApplication>
 
 
+void MainWindow::loadShapePlugin()
+{
+    QString pluginPath = QCoreApplication::applicationDirPath() + "/libShapeLib.so";
+    QPluginLoader loader(pluginPath);
+    QObject *pluginObj = loader.instance();
+    if (!pluginObj) {
+        qWarning() << "Cannot load plugin:" << loader.errorString();
+        QMessageBox::warning(this, "Ошибка", "Не удалось загрузить библиотеку фигур.\n" + loader.errorString());
+        return;
+    }
+    m_factory = qobject_cast<ShapeFactoryInterface*>(pluginObj);
+    if (!m_factory) {
+        qWarning() << "Plugin does not implement ShapeFactoryInterface";
+        QMessageBox::warning(this, "Ошибка", "Библиотека не реализует нужный интерфейс.");
+        return;
+    }
+    qDebug() << "Loaded shapes plugin, supported types:" << m_factory->supportedTypes();
+    QMessageBox::information(this, "Успех", "Библиотека фигур загружена.");
+    initShapeMenu(); // заполнить меню фигурами из плагина
+}
 
 // Вспомогательная функция для построения выпуклой оболочки
 static QVector<QPointF> convexHull(QVector<QPointF> points)
@@ -95,7 +117,7 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), m_scene(new QGraphicsScene(this)), m_view(new QGraphicsView(m_scene, this)), 
     m_currentShape(nullptr), m_isDragging(false), m_isResizing(false), m_isDraggingAnchor(false), 
     m_activeVertex(-1), m_drawingPolyline(false), m_tempLine(nullptr), 
-    m_resizeSide(Shape::HandleNone), m_isResizingSide(false)
+    m_resizeSide(ShapeInterface::HandleNone), m_isResizingSide(false)
     , m_rubberBandActive(false)
 , m_rubberBandRect(nullptr)
 , m_updatingList(false)
@@ -132,9 +154,34 @@ setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
 
 
     showFullScreen();
+    initShapeMenu();
 }
 
 MainWindow::~MainWindow() {}
+
+void MainWindow::initShapeMenu()
+{
+    if (!m_shapeMenu) return;
+    m_shapeMenu->clear();
+    if (!m_factory) {
+        QAction *action = m_shapeMenu->addAction("Библиотека не загружена");
+        action->setEnabled(false);
+        return;
+    }
+    QStringList types = m_factory->supportedTypes();
+    for (const QString &type : types) {
+        QAction *action = m_shapeMenu->addAction(type);
+        connect(action, &QAction::triggered, [this, type]() {
+            if (!m_factory) return;
+            QPointF center = m_scene->sceneRect().center();
+            ShapeInterface *shape = m_factory->createShape(type, center);
+            if (shape) addShape(shape);
+        });
+    }
+    m_shapeMenu->addSeparator();
+    QAction *regularPolyAction = m_shapeMenu->addAction("Правильный многоугольник...");
+    connect(regularPolyAction, &QAction::triggered, this, &MainWindow::createRegularPolygon);
+}
 
 void MainWindow::setupUi()
 {
@@ -159,7 +206,8 @@ void MainWindow::createToolBars()
         QAction *action = m_shapeMenu->addAction(name);
         connect(action, &QAction::triggered, [this, type, params]() {
             QPointF center = m_scene->sceneRect().center();
-            Shape *shape = g_createShape(type, center, params);
+            
+            ShapeInterface *shape = m_factory->createShape(type, center, params);
             if (shape) addShape(shape);
         });
     };
@@ -266,29 +314,27 @@ void MainWindow::createToolBars()
     QAction *loadShapesAct = new QAction("Загрузить фигуры", this);
     connect(loadShapesAct, &QAction::triggered, this, &MainWindow::loadShapesFromFile);
     shapeBar->addAction(loadShapesAct);
+
+    QPushButton *loadLibBtn = new QPushButton("Загрузить библиотеку");
+shapeBar->addWidget(loadLibBtn);
+connect(loadLibBtn, &QPushButton::clicked, this, &MainWindow::loadLibrary);
+}
+
+void MainWindow::loadLibrary()
+{
+    loadShapePlugin();
 }
 
 void MainWindow::createShapeFromMenu()
 {
     QAction *action = qobject_cast<QAction*>(sender());
     if (!action) return;
-
-    // Извлекаем данные, сохранённые в action при создании меню
-    QVariant data = action->data();
-    if (!data.isValid()) return;
-
-    QVariantMap map = data.toMap();
-    QString type = map["type"].toString();
-    QJsonObject params = QJsonDocument::fromVariant(map["params"]).object();
-
+    QString name = action->text();
+    if (!m_shapeCreators.contains(name)) return;
     QPointF center = m_scene->sceneRect().center();
-
-    Shape *newShape = g_createShape(type, center, params);
-    if (newShape) {
-        addShape(newShape);
-    }
+    ShapeInterface *shape = m_shapeCreators[name](center);
+    if (shape) addShape(shape);
 }
-
 
 void MainWindow::createDockWindows()
 {
@@ -348,17 +394,18 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
             }
 
             QList<QGraphicsItem*> items = m_scene->items(scenePos);
-            Shape *clickedShape = nullptr;
-            Shape *parentGroup = nullptr;
+            ShapeInterface *clickedShape = nullptr;
+            ShapeInterface *parentGroup = nullptr;
 
             // Сначала ищем самую верхнюю фигуру, которая не является группой
             for (QGraphicsItem *item : items) {
-                Shape *shape = static_cast<Shape*>(item); 
+                ShapeInterface *shape = dynamic_cast<ShapeInterface*>(item);
                 if (shape && shape->shapeType() != ST_GROUP) {
                     clickedShape = shape;
                     // Проверяем, является ли эта фигура дочерней для какой-либо группы
                     for (QGraphicsItem *it : items) {
-                        Shape *g = static_cast<Shape*>(it);
+                        ShapeInterface *g = dynamic_cast<ShapeInterface*>(it);
+                        
                         if (g && g->shapeType() == ST_GROUP && g->contains(shape)) {
                             parentGroup = g;
                             break;
@@ -370,7 +417,8 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
 
             if (!clickedShape) {
                 for (QGraphicsItem *item : items) {
-                    Shape *g = static_cast<Shape*>(item);
+                    
+                    ShapeInterface *g = dynamic_cast<ShapeInterface*>(item);
                     if (g && g->shapeType() == ST_GROUP) {
                         clickedShape = g;
                         break;
@@ -478,12 +526,13 @@ void MainWindow::mouseDoubleClickEvent(QMouseEvent *event)
 
     QPointF scenePos = m_view->mapToScene(event->pos());
     QList<QGraphicsItem*> items = m_scene->items(scenePos);
-    Shape *clickedShape = nullptr;
-    Shape *group = nullptr;  
+    ShapeInterface *clickedShape = nullptr;
+    ShapeInterface *group = nullptr;  
 
     // Ищем группу среди объектов под курсором
     for (QGraphicsItem *item : items) {
-        Shape *shape = static_cast<Shape*>(item);
+        ShapeInterface *shape = dynamic_cast<ShapeInterface*>(item);
+        
         if (shape && shape->shapeType() == ST_GROUP) {
             group = shape;
             break;
@@ -492,7 +541,7 @@ void MainWindow::mouseDoubleClickEvent(QMouseEvent *event)
 
     if (group) {
         // Если нашли группу, ищем дочернюю фигуру в этой точке
-        Shape *child = group->childAt(scenePos);
+        ShapeInterface *child = group->childAt(scenePos);
         if (child) {
             clearSelection();
             m_selectedShapes.append(child);
@@ -505,7 +554,7 @@ void MainWindow::mouseDoubleClickEvent(QMouseEvent *event)
     } else {
         // Если не группа, ищем любую фигуру
         for (QGraphicsItem *item : items) {
-            clickedShape = static_cast<Shape*>(item);
+            clickedShape = dynamic_cast<ShapeInterface*>(item);
             if (clickedShape) break;
         }
         if (clickedShape) {
@@ -571,7 +620,8 @@ void MainWindow::finishPolylineAndAskName()
     params["points"] = pointsArray;
     params["name"] = name;
 
-    Shape *newShape = g_createShape("PolygonShape", center, params);
+    
+    ShapeInterface *newShape = m_factory->createShape("polygon", center, params);
     if (newShape) {
         if (!name.isEmpty()) newShape->setName(name);
         addShape(newShape);
@@ -581,21 +631,19 @@ void MainWindow::finishPolylineAndAskName()
     m_tempPolylinePoints.clear();
 }
 
-void MainWindow::addShape(Shape *shape)
+void MainWindow::addShape(ShapeInterface *shape)
 {
     m_scene->addItem(shape);
     shape->setSelected(true);
-    if (m_currentShape)
-        m_currentShape->setSelected(false);
+    if (m_currentShape) m_currentShape->setSelected(false);
     m_currentShape = shape;
-    for (Shape *s : m_selectedShapes)
-        s->setSelected(false);
+    for (ShapeInterface *s : m_selectedShapes) s->setSelected(false);
     m_selectedShapes.clear();
     m_selectedShapes.append(shape);
-    m_allShapes.append(shape);   
+    m_allShapes.append(shape);
     m_propertiesDock->show();
     updatePropertiesPanel();
-    updateLayersList();          
+    updateLayersList();
 }
 
 void MainWindow::showProperties()
@@ -654,14 +702,14 @@ void MainWindow::updatePropertiesPanel()
     QVBoxLayout *fillLayout = new QVBoxLayout;
 
     QCheckBox *fillCheck = new QCheckBox("Включить заливку");
-    fillCheck->setChecked(m_currentShape->fill);
+    fillCheck->setChecked(m_currentShape->fill());
     fillLayout->addWidget(fillCheck);
 
     QHBoxLayout *colorLayout = new QHBoxLayout;
     colorLayout->addWidget(new QLabel("Цвет:"));
     QPushButton *fillColorBtn = new QPushButton;
     fillColorBtn->setFixedSize(60, 25);
-    fillColorBtn->setStyleSheet(QString("background-color: %1").arg(m_currentShape->fillColor.name()));
+    fillColorBtn->setStyleSheet(QString("background-color: %1").arg(m_currentShape->fillColor().name()));
     QObject::connect(fillColorBtn, &QPushButton::clicked, [fillColorBtn]() {
         QColor c = QColorDialog::getColor(fillColorBtn->palette().color(QPalette::Button), nullptr, "Цвет заливки");
         if (c.isValid()) {
@@ -694,7 +742,7 @@ void MainWindow::updatePropertiesPanel()
     QDoubleSpinBox *focusX = new QDoubleSpinBox;
     QDoubleSpinBox *focusY = new QDoubleSpinBox;
 
-    if (m_currentShape->shapeType() == ST_CIRCLE) {
+    if (m_currentShape->shapeType() == SHAPE_TYPE_CIRCLE) {
         // -------------------- Эллипс --------------------
         QGroupBox *ellipseBox = new QGroupBox("Параметры эллипса");
         QFormLayout *ellipseLayout = new QFormLayout;
@@ -711,12 +759,12 @@ void MainWindow::updatePropertiesPanel()
 
         ellipseWidthSpin = new QSpinBox;
         ellipseWidthSpin->setRange(1, 100);
-        ellipseWidthSpin->setValue(m_currentShape->edgeWidths[0]);
+        ellipseWidthSpin->setValue(m_currentShape->edgeWidth(0));
         ellipseLayout->addRow("Толщина линии:", ellipseWidthSpin);
 
         ellipseColorBtn = new QPushButton;
         ellipseColorBtn->setFixedSize(60, 25);
-        ellipseColorBtn->setStyleSheet(QString("background-color: %1").arg(m_currentShape->edgeColors[0].name()));
+        ellipseColorBtn->setStyleSheet(QString("background-color: %1").arg(m_currentShape->edgeColor(0).name()));
         connect(ellipseColorBtn, &QPushButton::clicked, [ellipseColorBtn]() {
             QColor c = QColorDialog::getColor(ellipseColorBtn->palette().color(QPalette::Button), nullptr, "Цвет линии");
             if (c.isValid()) {
@@ -748,7 +796,7 @@ void MainWindow::updatePropertiesPanel()
         QPushButton *applyFocusBtn = new QPushButton("Применить фокусы");
         applyFocusBtn->setStyleSheet("QPushButton { background-color: lightblue; }");
         connect(applyFocusBtn, &QPushButton::clicked, [this, widthSpin, heightSpin, rotationSpin, focusX, focusY]() {
-            if (m_currentShape->shapeType() != ST_CIRCLE) return;
+            if (m_currentShape->shapeType() != SHAPE_TYPE_CIRCLE) return;
             m_currentShape->setRelativeWorldFocus1(QPointF(focusX->value(), focusY->value()));
             widthSpin->setValue(m_currentShape->width());
             heightSpin->setValue(m_currentShape->height());
@@ -777,12 +825,12 @@ void MainWindow::updatePropertiesPanel()
 
             QSpinBox *widthSpin = new QSpinBox;
             widthSpin->setRange(1, 100);
-            widthSpin->setValue(m_currentShape->edgeWidths[i]);
+            widthSpin->setValue(m_currentShape->edgeWidth(i));
             sideLayout->addRow("Толщина:", widthSpin);
 
             QPushButton *colorBtn = new QPushButton;
             colorBtn->setFixedSize(60, 25);
-            colorBtn->setStyleSheet(QString("background-color: %1").arg(m_currentShape->edgeColors[i].name()));
+            colorBtn->setStyleSheet(QString("background-color: %1").arg(m_currentShape->edgeColor(i).name()));
             QObject::connect(colorBtn, &QPushButton::clicked, [colorBtn]() {
                 QColor c = QColorDialog::getColor(colorBtn->palette().color(QPalette::Button), nullptr, "Цвет стороны");
                 if (c.isValid()) {
@@ -844,36 +892,36 @@ void MainWindow::updatePropertiesPanel()
         }
 
         // Заливка
-        bool fillChanged = fillCheck->isChecked() != m_currentShape->fill;
+        bool fillChanged = fillCheck->isChecked() != m_currentShape->fill();
         QColor newFillColor = fillColorBtn->palette().color(QPalette::Button);
-        bool fillColorChanged = newFillColor != m_currentShape->fillColor;
+        bool fillColorChanged = newFillColor != m_currentShape->fillColor();
         if (fillChanged || fillColorChanged) {
-            m_currentShape->fill = fillCheck->isChecked();
-            m_currentShape->fillColor = newFillColor;
+            m_currentShape->setFill(fillCheck->isChecked());
+            m_currentShape->setFillColor(newFillColor);
             m_currentShape->update();
         }
 
         // Параметры в зависимости от типа
-        if (m_currentShape->shapeType() == ST_CIRCLE) {
+        if (m_currentShape->shapeType() == SHAPE_TYPE_CIRCLE) {
             m_currentShape->setRotationAngle(rotationSpin->value());
             m_currentShape->setWidth(widthSpin->value());
             m_currentShape->setHeight(heightSpin->value());
             m_currentShape->setLineWidth(ellipseWidthSpin->value());
             if (ellipseColorBtn) {
                 QColor newColor = ellipseColorBtn->palette().color(QPalette::Button);
-                m_currentShape->edgeColors[0] = newColor;
+                m_currentShape->setEdgeColor(0, newColor);
             }
             m_currentShape->setRelativeWorldFocus1(QPointF(focusX->value(), focusY->value()));
             m_currentShape->update();
             m_view->viewport()->update();
         } else {
             for (const auto &sw : sideWidgets) {
-                if (sw.widthSpin->value() != m_currentShape->edgeWidths[sw.index]) {
+                if (sw.widthSpin->value() != m_currentShape->edgeWidth(sw.index)) {
                     m_currentShape->setEdgeWidth(sw.index, sw.widthSpin->value());
                 }
                 QColor newColor = sw.colorBtn->palette().color(QPalette::Button);
-                if (newColor != m_currentShape->edgeColors[sw.index]) {
-                    m_currentShape->edgeColors[sw.index] = newColor;
+                if (newColor != m_currentShape->edgeColor(sw.index)) {
+                    m_currentShape->setEdgeColor(sw.index, newColor);
                 }
                 qreal newLen = sw.lengthSpin->value();
                 qreal oldLen = m_currentShape->sideLength(sw.index);
@@ -939,9 +987,9 @@ void MainWindow::deleteSelectedShape()
     if (!m_currentShape) return;
 
     // Проверяем, находится ли фигура внутри группы
-    Shape *parentGroup = nullptr;
+    ShapeInterface *parentGroup = nullptr;
     for (QGraphicsItem *item : m_scene->items()) {
-        Shape *shape = static_cast<Shape*>(item);
+        ShapeInterface *shape = dynamic_cast<ShapeInterface*>(item);
         if (shape && shape->shapeType() == ST_GROUP && shape->contains(m_currentShape)) {
             parentGroup = shape;
             break;
@@ -966,7 +1014,7 @@ void MainWindow::deleteSelectedShape()
 
             QString groupName = parentGroup->getName();
             if (m_shapeCreators.contains(groupName)) {
-                Shape *newPrototype = parentGroup->clone(parentGroup->anchorPoint());
+                ShapeInterface *newPrototype = parentGroup->clone(parentGroup->anchorPoint());
                 m_shapeCreators[groupName] = [newPrototype](const QPointF &c) {
                     return newPrototype->clone(c);
                 };
@@ -1015,19 +1063,15 @@ void MainWindow::deleteSelectedShape()
     updateLayersList();
 }
 
-void MainWindow::addShapeToMenu(Shape *shape)
+void MainWindow::addShapeToMenu(ShapeInterface *shape)
 {
     if (!shape) return;
     QString name = shape->getName();
     if (name.isEmpty()) return;
-
-    // Создаём клон для сохранения в меню (прототип)
-    Shape *prototype = shape->clone(shape->anchorPoint());
-
+    ShapeInterface *prototype = shape->clone();
     QAction *action = m_shapeMenu->addAction(name);
     connect(action, &QAction::triggered, this, &MainWindow::createShapeFromMenu);
-
-    m_shapeCreators[name] = [prototype](const QPointF &c) -> Shape* {
+    m_shapeCreators[name] = [prototype](const QPointF &c) -> ShapeInterface* {
         return prototype->clone(c);
     };
 }
@@ -1041,7 +1085,8 @@ void MainWindow::mergeSelectedShapes()
     }
 
     QVector<QPointF> allPoints;
-    for (Shape *shape : m_selectedShapes) {
+    
+    for (ShapeInterface *shape : m_selectedShapes) {
         if (shape->shapeType() == ST_CIRCLE) {
             QPointF center = shape->center();
             qreal rx = shape->width() / 2.0;
@@ -1080,11 +1125,11 @@ void MainWindow::mergeSelectedShapes()
     params["points"] = pointsArray;
     params["name"] = name;
 
-    Shape *newShape = g_createShape("PolygonShape", center, params);
+    ShapeInterface *newShape = m_factory->createShape("polygon", center, params);
     if (!newShape) return;
     newShape->setName(name);
 
-    for (Shape *shape : m_selectedShapes) {
+    for (ShapeInterface *shape : m_selectedShapes) {
         m_scene->removeItem(shape);
         delete shape;
     }
@@ -1102,9 +1147,9 @@ void MainWindow::ungroupSelectedShape()
         return;
     }
 
-    QVector<Shape*> children = m_currentShape->takeChildren();
+    QVector<ShapeInterface*> children = m_currentShape->takeChildren();
 
-    for (Shape *child : children) {
+    for (ShapeInterface *child : children) {
         m_scene->addItem(child);
         if (!m_allShapes.contains(child))
             m_allShapes.append(child);
@@ -1115,7 +1160,7 @@ void MainWindow::ungroupSelectedShape()
     m_scene->removeItem(m_currentShape);
     delete m_currentShape;
 
-    for (Shape *s : m_selectedShapes)
+    for (ShapeInterface *s : m_selectedShapes)
         s->setSelected(false);
     m_selectedShapes.clear();
     m_currentShape = nullptr;
@@ -1132,10 +1177,10 @@ void MainWindow::groupSelectedShapes()
     }
 
     // Проверяем, есть ли среди выделенных группа
-    Shape *existingGroup = nullptr;
-    QVector<Shape*> otherShapes;
-    for (Shape *shape : m_selectedShapes) {
-        if (shape->shapeType() == ST_GROUP) {
+    ShapeInterface *existingGroup = nullptr;
+    QVector<ShapeInterface*> otherShapes;
+    for (ShapeInterface *shape : m_selectedShapes) {
+        if (shape->shapeType() == SHAPE_TYPE_GROUP) {  // используем строковое сравнение
             existingGroup = shape;
         } else {
             otherShapes.append(shape);
@@ -1153,7 +1198,7 @@ void MainWindow::groupSelectedShapes()
         msgBox.exec();
 
         if (msgBox.clickedButton() == addBtn) {
-            for (Shape *shape : otherShapes) {
+            for (ShapeInterface *shape : otherShapes) {
                 existingGroup->addChild(shape);
                 m_scene->removeItem(shape);
                 m_allShapes.removeOne(shape);
@@ -1161,9 +1206,11 @@ void MainWindow::groupSelectedShapes()
             // Обновляем прототип группы в меню, если используется
             QString name = existingGroup->getName();
             if (m_shapeCreators.contains(name)) {
-                Shape *newPrototype = existingGroup->clone(existingGroup->anchorPoint());
-                m_shapeCreators[name] = [newPrototype](const QPointF &c) -> Shape* {
-                    return newPrototype->clone(c);
+                ShapeInterface *newPrototype = existingGroup->clone();
+                m_shapeCreators[name] = [newPrototype](const QPointF &c) -> ShapeInterface* {
+                    ShapeInterface *cloned = newPrototype->clone();
+                    cloned->setAnchorPoint(c);
+                    return cloned;
                 };
             }
             clearSelection();
@@ -1192,28 +1239,32 @@ void MainWindow::createNewGroupFromSelected()
     if (m_selectedShapes.size() < 2) return;
 
     QPointF center(0,0);
-    for (Shape *shape : m_selectedShapes)
+    for (ShapeInterface *shape : m_selectedShapes)
         center += shape->boundingRect().center();
     center /= m_selectedShapes.size();
 
     QString name = QInputDialog::getText(this, "Имя группы", "Введите название новой группы:");
     if (name.isEmpty()) return;
 
-    QVector<Shape*> selected = m_selectedShapes;
-    for (Shape *shape : selected) {
+    QVector<ShapeInterface*> selected = m_selectedShapes;
+    for (ShapeInterface *shape : selected) {
         m_scene->removeItem(shape);
         m_allShapes.removeOne(shape);
     }
 
     QJsonArray childrenArray;
-    for (Shape *shape : selected) {
+    for (ShapeInterface *shape : selected) {
         childrenArray.append(shape->toJson());
     }
     QJsonObject params;
     params["name"] = name;
     params["children"] = childrenArray;
 
-    Shape *group = g_createShape("GroupShape", center, params);
+    if (!m_factory) {
+        QMessageBox::warning(this, "Ошибка", "Библиотека фигур не загружена.");
+        return;
+    }
+    ShapeInterface *group = m_factory->createShape(SHAPE_TYPE_GROUP, center, params);
     if (!group) return;
 
     m_scene->addItem(group);
@@ -1236,30 +1287,31 @@ void MainWindow::createGroupFromSelection()
     }
 
     QPointF center(0,0);
-    for (Shape *shape : m_selectedShapes)
+    for (ShapeInterface *shape : m_selectedShapes)
         center += shape->boundingRect().center();
     center /= m_selectedShapes.size();
 
     QString name = QInputDialog::getText(this, "Имя группы", "Введите название новой группы:");
     if (name.isEmpty()) return;
 
-    QVector<Shape*> selected = m_selectedShapes; // копия
+    QVector<ShapeInterface*> selected = m_selectedShapes; // копия
 
-    for (Shape *shape : selected) {
+    for (ShapeInterface *shape : selected) {
         m_scene->removeItem(shape);
         m_allShapes.removeOne(shape);
     }
 
     // Создаём JSON для группы
     QJsonArray childrenArray;
-    for (Shape *shape : selected) {
+    for (ShapeInterface *shape : selected) {
         childrenArray.append(shape->toJson());
     }
     QJsonObject params;
     params["name"] = name;
     params["children"] = childrenArray;
 
-    Shape *group = g_createShape("GroupShape", center, params);
+    ShapeInterface *group = m_factory->createShape("GroupShape", center, params);
+    
     if (!group) return;
 
     m_scene->addItem(group);
@@ -1297,8 +1349,9 @@ void MainWindow::createRegularPolygon()
     QJsonObject params;
     params["points"] = pointsArray;
 
-    Shape *shape = g_createShape("PolygonShape", center, params);
-    if (shape) addShape(shape);
+    ShapeInterface *newShape = m_factory->createShape("polygon", center, params);
+    
+    if (newShape) addShape(newShape);
 }
 
 // Начать резиновое выделение
@@ -1337,17 +1390,16 @@ void MainWindow::finishRubberBand(Qt::KeyboardModifiers modifiers)
         QRectF rect = m_rubberBandRect->rect();
         m_rubberBandRect->hide();
         QList<QGraphicsItem*> items = m_scene->items(rect, Qt::IntersectsItemBoundingRect);
-        QVector<Shape*> shapesInRect;
+        QVector<ShapeInterface*> shapesInRect;
         for (QGraphicsItem *item : items) {
-            // Все элементы на сцене — Shape (или наследники), поэтому static_cast безопасен
-            Shape *shape = static_cast<Shape*>(item);
+            ShapeInterface *shape = dynamic_cast<ShapeInterface*>(item);
             if (shape) shapesInRect.append(shape);
         }
 
         if (!(modifiers & Qt::ShiftModifier)) {
             clearSelection();
         }
-        for (Shape *shape : shapesInRect) {
+        for (ShapeInterface *shape : shapesInRect) {
             if (!m_selectedShapes.contains(shape)) {
                 m_selectedShapes.append(shape);
                 shape->setSelected(true);
@@ -1368,7 +1420,7 @@ void MainWindow::finishRubberBand(Qt::KeyboardModifiers modifiers)
 }
 
 // Обработка выбора группы
-void MainWindow::handleGroupSelection(Shape *group, const QPointF &scenePos, Qt::KeyboardModifiers modifiers)
+void MainWindow::handleGroupSelection(ShapeInterface *group, const QPointF &scenePos, Qt::KeyboardModifiers modifiers)
 {
     if (modifiers & Qt::ShiftModifier) {
         if (m_selectedShapes.contains(group)) {
@@ -1396,8 +1448,8 @@ void MainWindow::handleGroupSelection(Shape *group, const QPointF &scenePos, Qt:
         m_isDraggingAnchor = true;
         m_lastMousePos = scenePos;
     } else {
-        Shape::Handle side = group->hitTestHandle(scenePos);
-        if (side != Shape::HandleNone) {
+        ShapeInterface::Handle side = group->hitTestHandle(scenePos);
+        if (side != ShapeInterface::HandleNone) {
             m_resizeSide = side;
             m_isResizingSide = true;
             m_resizeStartPos = scenePos;
@@ -1407,8 +1459,9 @@ void MainWindow::handleGroupSelection(Shape *group, const QPointF &scenePos, Qt:
         }
     }
 }
+
 // Обработка выбора обычной фигуры (не группы)
-void MainWindow::handleShapeSelection(Shape *shape, const QPointF &scenePos, Qt::KeyboardModifiers modifiers)
+void MainWindow::handleShapeSelection(ShapeInterface *shape, const QPointF &scenePos, Qt::KeyboardModifiers modifiers)
 {
     if (modifiers & Qt::ShiftModifier) {
         if (m_selectedShapes.contains(shape)) {
@@ -1436,8 +1489,8 @@ void MainWindow::handleShapeSelection(Shape *shape, const QPointF &scenePos, Qt:
         m_isDraggingAnchor = true;
         m_lastMousePos = scenePos;
     } else {
-        Shape::Handle side = shape->hitTestHandle(scenePos);
-        if (side != Shape::HandleNone) {
+        ShapeInterface::Handle side = shape->hitTestHandle(scenePos);
+        if (side != ShapeInterface::HandleNone) {
             m_resizeSide = side;
             m_isResizingSide = true;
             m_resizeStartPos = scenePos;
@@ -1452,7 +1505,7 @@ void MainWindow::handleShapeSelection(Shape *shape, const QPointF &scenePos, Qt:
 
 void MainWindow::clearSelection()
 {
-    for (Shape *s : m_selectedShapes)
+    for (ShapeInterface *s : m_selectedShapes)
         s->setSelected(false);
     m_selectedShapes.clear();
     if (m_currentShape) {
@@ -1488,7 +1541,7 @@ void MainWindow::finishTransform()
     m_isDragging = false;
     m_isDraggingAnchor = false;
     m_isResizingSide = false;
-    m_resizeSide = Shape::HandleNone;
+    m_resizeSide = ShapeInterface::HandleNone;
     m_activeVertex = -1;
     if (m_propertiesDock->isVisible())
         updatePropertiesPanel();
@@ -1497,7 +1550,7 @@ void MainWindow::finishTransform()
 // Обновление курсора при наведении на хендлы
 void MainWindow::updateCursor(const QPointF &scenePos)
 {
-    Shape::Handle h = m_currentShape->hitTestHandle(scenePos);
+    ShapeInterface::Handle h = m_currentShape->hitTestHandle(scenePos);
     switch (h) {
     case Shape::HandleTopLeft:
     case Shape::HandleBottomRight:
@@ -1521,7 +1574,6 @@ void MainWindow::updateCursor(const QPointF &scenePos)
     }
 }
 
-// Обработка операций перемещения/масштабирования в MouseMove
 void MainWindow::handleMoveOperations(QMouseEvent *me, const QPointF &scenePos)
 {
     if (m_isResizing && m_currentShape && m_activeVertex >= 0) {
@@ -1529,7 +1581,7 @@ void MainWindow::handleMoveOperations(QMouseEvent *me, const QPointF &scenePos)
     } else if (m_isDraggingAnchor && m_currentShape) {
         m_currentShape->moveAnchor(scenePos);
         m_lastMousePos = scenePos;
-    } else if (m_isResizingSide && m_currentShape && m_resizeSide != Shape::HandleNone) {
+    } else if (m_isResizingSide && m_currentShape && m_resizeSide != ShapeInterface::HandleNone) {
         bool keepAspect = me->modifiers() & Qt::ShiftModifier;
         m_currentShape->scaleBySide(m_resizeSide, m_resizeStartPos, scenePos, keepAspect);
     } else if (m_isDragging && m_currentShape) {
@@ -1545,7 +1597,8 @@ void MainWindow::contextMenuEvent(QContextMenuEvent *event)
 {
     QPointF scenePos = m_view->mapToScene(event->pos());
     QGraphicsItem *item = m_scene->itemAt(scenePos, m_view->transform());
-    Shape *clickedShape = static_cast<Shape*>(item);  
+    ShapeInterface *clickedShape = dynamic_cast<ShapeInterface*>(item);
+    
     if (!clickedShape) return;
 
     QMenu menu(this);
@@ -1644,13 +1697,13 @@ void MainWindow::updateLayersList()
 {
     m_updatingList = true;
     m_layersTree->clear();
-    for (Shape *shape : m_allShapes) {
+    for (ShapeInterface *shape : m_allShapes) {
         createTreeItem(shape, nullptr);
     }
     m_updatingList = false;
 }
 
-QTreeWidgetItem* MainWindow::createTreeItem(Shape *shape, QTreeWidgetItem *parent)
+QTreeWidgetItem* MainWindow::createTreeItem(ShapeInterface *shape, QTreeWidgetItem *parent)
 {
     if (!shape) return nullptr;
     QString text = QString("%1: %2").arg(shape->id()).arg(shape->getName());
@@ -1664,9 +1717,10 @@ QTreeWidgetItem* MainWindow::createTreeItem(Shape *shape, QTreeWidgetItem *paren
     item->setCheckState(0, shape->isSelected() ? Qt::Checked : Qt::Unchecked);
     item->setData(0, Qt::UserRole, QVariant::fromValue(shape));
 
-    if (shape->shapeType() == ST_GROUP) {
-        GroupShape *group = static_cast<GroupShape*>(shape); // безопасно после проверки
-        for (Shape *child : group->children()) {
+    // Проверяем, является ли фигура группой (по строковому типу)
+    if (shape->shapeType() == SHAPE_TYPE_GROUP) {
+        QList<ShapeInterface*> children = shape->children();
+        for (ShapeInterface *child : children) {
             createTreeItem(child, item);
         }
         item->setExpanded(true);
@@ -1701,7 +1755,7 @@ void MainWindow::onLayersItemChanged(QTreeWidgetItem *item, int column)
 
     if (checked) {
         if (!(QApplication::keyboardModifiers() & Qt::ShiftModifier)) {
-            for (Shape *s : m_selectedShapes) s->setSelected(false);
+            for (ShapeInterface *s : m_selectedShapes) s->setSelected(false);
             m_selectedShapes.clear();
         }
         if (!m_selectedShapes.contains(shape)) {
@@ -1760,7 +1814,7 @@ void MainWindow::saveScene()
         fileName += ".json";
 
     QJsonArray shapesArray;
-    for (Shape *shape : m_allShapes) {
+    for (ShapeInterface *shape : m_allShapes) {
         shapesArray.append(shape->toJson());
     }
     QJsonDocument doc(shapesArray);
@@ -1785,7 +1839,7 @@ void MainWindow::loadScene()
     }
 
     // Очищаем текущую сцену
-    for (Shape *shape : m_allShapes) {
+    for (ShapeInterface *shape : m_allShapes) {
         m_scene->removeItem(shape);
         delete shape;
     }
@@ -1798,7 +1852,8 @@ void MainWindow::loadScene()
         QJsonObject obj = val.toObject();
         QString type = obj["type"].toString();
         // Создаём фигуру через фабрику (центр временно (0,0), будет восстановлен из JSON)
-        Shape *shape = g_createShape(type, QPointF(), obj);
+        
+        ShapeInterface *shape = m_factory->createShape(type, QPointF(), obj);
         if (!shape) continue;
         
         m_scene->addItem(shape);
@@ -1822,12 +1877,13 @@ static void skipComments(QTextStream &in)
     }
 }
 
-Shape* MainWindow::findParentGroup(Shape *shape) const
+ShapeInterface* MainWindow::findParentGroup(ShapeInterface *shape) const
 {
     if (!shape) return nullptr;
     QList<QGraphicsItem*> allItems = m_scene->items();
     for (QGraphicsItem *item : allItems) {
-        Shape *s = static_cast<Shape*>(item);
+        ShapeInterface *s = dynamic_cast<ShapeInterface*>(item);
+        
         if (s && s->shapeType() == ST_GROUP) {
             if (s->contains(shape))
                 return s;  
@@ -1848,7 +1904,7 @@ void MainWindow::saveSelectedShapes()
         fileName += ".json";
 
     QJsonArray shapesArray;
-    for (Shape *shape : m_selectedShapes) {
+    for (ShapeInterface *shape : m_selectedShapes) {
         shapesArray.append(shape->toJson());
     }
     QJsonDocument doc(shapesArray);
@@ -1877,7 +1933,8 @@ void MainWindow::loadShapesFromFile()
         QJsonObject obj = val.toObject();
         QString type = obj["type"].toString();
         QPointF center(0, 0); // центр будет восстановлен из JSON внутри fromJson
-        Shape *shape = g_createShape(type, center, obj);
+        
+        ShapeInterface *shape = m_factory->createShape(type, center, obj);
         if (!shape) continue;
         
         m_scene->addItem(shape);

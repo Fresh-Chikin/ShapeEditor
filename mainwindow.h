@@ -13,21 +13,11 @@
 #include <QMenu>
 #include <QToolButton>
 #include <QTreeWidget>
-#include <QTextStream> 
+#include <QTextStream>
 #include <functional>
 #include <QJsonObject>
-#include "groupshape.h" 
-#include "shape.h"
-#include "polylineshape.h"
-#include "customshape.h"
 
-// Определяем типы указателей на функции из плагина
-typedef Shape* (*CreateShapeFunc)(const QString&, const QPointF&, const QJsonObject&);
-typedef void (*DestroyShapeFunc)(Shape*);
-
-extern CreateShapeFunc g_createShape;
-extern DestroyShapeFunc g_destroyShape;
-
+#include "shape_interface.h"
 
 class QToolBar;
 class QDockWidget;
@@ -46,15 +36,12 @@ protected:
     void mouseDoubleClickEvent(QMouseEvent *event) override;
     void contextMenuEvent(QContextMenuEvent *event) override;
 
- QTreeWidgetItem* createTreeItem(Shape *shape, QTreeWidgetItem *parent);
-
-
 private slots:
-    
+    void loadLibrary();                    
     void saveSelectedShapes();
     void loadShapesFromFile();
-    void saveScene();                     // добавить
-    void loadScene();                     // добавить
+    void saveScene();
+    void loadScene();
     void onLayersItemChanged(QTreeWidgetItem *item, int column);
     void onLayersItemDoubleClicked(QTreeWidgetItem *item, int column);
     void createShapeFromMenu();
@@ -63,90 +50,79 @@ private slots:
     void deleteSelectedShape();
     void applyAnchorPoint();
     void mergeSelectedShapes();
-    void addShapeToMenu(Shape *shape);
+    void addShapeToMenu(ShapeInterface *shape);
     void createRegularPolygon();
     void bringToFront();
-void sendToBack();
-void bringForward();
-void sendBackward();
-
+    void sendToBack();
+    void bringForward();
+    void sendBackward();
     void groupSelectedShapes();
     void createGroupFromSelection();
     void ungroupSelectedShape();
     void createNewGroupFromSelected();
 
-   
-    
-
 private:
-
-QVector<Shape*> m_allShapes;          // все фигуры на сцене
-    QDockWidget *m_layersDock;
-    QTreeWidget *m_layersTree;
-    bool m_updatingList;                  // флаг для предотвращения рекурсии
-QMap<QString, QAction*> m_menuActions;
-Shape* findParentGroup(Shape *shape) const;
-void startRubberBand(const QPoint &pos, Qt::KeyboardModifiers modifiers);
-void updateRubberBand(const QPoint &pos);
-void finishRubberBand(Qt::KeyboardModifiers modifiers);
-void handleGroupSelection(Shape *group, const QPointF &scenePos, Qt::KeyboardModifiers modifiers);
-void handleShapeSelection(Shape *shape, const QPointF &scenePos, Qt::KeyboardModifiers modifiers);
-void clearSelection();
-void updateCurrentFromSelection();
-void finishTransform();
-void updateCursor(const QPointF &scenePos);
-void handleMoveOperations(QMouseEvent *me, const QPointF &scenePos);
-void handlePolylinePress(const QPointF &scenePos);
-void handlePolylineMove(const QPointF &scenePos);
-
-    void updateLayersList();              // обновить список слоёв
-    void syncSelectionFromScene();        // синхронизировать чекбоксы по выделению
-    
-
     void setupUi();
     void createToolBars();
     void createDockWindows();
-    void addShape(Shape *shape);
+    void addShape(ShapeInterface *shape);
     void updatePropertyValues();
-    void finishPolylineAndAskName(); // завершает рисование ломаной и запрашивает имя
-    
-bool m_rubberBandActive;           // активен ли режим резинового выделения
-QPointF m_rubberBandStart;         // начальная точка прямоугольника
-QGraphicsRectItem *m_rubberBandRect; // сам прямоугольник
+    void finishPolylineAndAskName();
+    void startRubberBand(const QPoint &pos, Qt::KeyboardModifiers modifiers);
+    void updateRubberBand(const QPoint &pos);
+    void finishRubberBand(Qt::KeyboardModifiers modifiers);
+    void handleGroupSelection(ShapeInterface *group, const QPointF &scenePos, Qt::KeyboardModifiers modifiers);
+    void handleShapeSelection(ShapeInterface *shape, const QPointF &scenePos, Qt::KeyboardModifiers modifiers);
+    void clearSelection();
+    void updateCurrentFromSelection();
+    void finishTransform();
+    void updateCursor(const QPointF &scenePos);
+    void handleMoveOperations(QMouseEvent *me, const QPointF &scenePos);
+    void updateLayersList();
+    void syncSelectionFromScene();
+    ShapeInterface* findParentGroup(ShapeInterface *shape) const;
+    QTreeWidgetItem* createTreeItem(ShapeInterface *shape, QTreeWidgetItem *parent);
 
     QGraphicsScene *m_scene;
     QGraphicsView *m_view;
     QDockWidget *m_propertiesDock;
     QWidget *m_propertiesPanel;
+    QDockWidget *m_layersDock;
+    QTreeWidget *m_layersTree;
     QToolButton *m_shapeMenuButton;
     QMenu *m_shapeMenu;
-    QMap<QString, std::function<Shape*(const QPointF&)>> m_shapeCreators; // фабрика фигур по имени
 
-    Shape *m_currentShape;
-    QVector<Shape*> m_selectedShapes;
+    ShapeInterface *m_currentShape;
+    QVector<ShapeInterface*> m_selectedShapes;
+    QVector<ShapeInterface*> m_allShapes;
 
-    bool m_isDragging;
-    bool m_isResizing;
-    bool m_isDraggingAnchor;
+    bool m_isDragging, m_isResizing, m_isDraggingAnchor, m_isResizingSide;
     int m_activeVertex;
-    QPointF m_lastMousePos;
-    QPointF m_resizeStartPos;
+    QPointF m_lastMousePos, m_resizeStartPos;
+    ShapeInterface::Handle m_resizeSide;
 
-    Shape::Handle m_resizeSide;
-bool m_isResizingSide;
-
-    // Для рисования ломаной
     bool m_drawingPolyline;
-    QVector<QPointF> m_tempPolylinePoints;   // временные точки для рисования ломаной
-    QGraphicsLineItem *m_tempLine;           // временная пунктирная линия
+    QVector<QPointF> m_tempPolylinePoints;
+    QGraphicsLineItem *m_tempLine;
 
-    // Виджеты панели свойств
-    QSpinBox *m_anchorXSpin;
-    QSpinBox *m_anchorYSpin;
-    QLabel *m_anchorCoordsLabel;
-    QLabel *m_centerCoordsLabel;
+    bool m_rubberBandActive;
+    QPointF m_rubberBandStart;
+    QGraphicsRectItem *m_rubberBandRect;
+
+    bool m_updatingList;
+
+    // Виджеты панели свойств (сохраним указатели)
+    QSpinBox *m_anchorXSpin, *m_anchorYSpin;
+    QLabel *m_anchorCoordsLabel, *m_centerCoordsLabel;
     QCheckBox *m_fillCheck;
     QPushButton *m_fillColorBtn;
+
+    // Фабрика и загрузка плагина
+    ShapeFactoryInterface *m_factory = nullptr;
+    void loadShapePlugin();          // загружает плагин
+    void initShapeMenu();            // заполняет меню после загрузки плагина
+
+    QMap<QString, std::function<ShapeInterface*(const QPointF&)>> m_shapeCreators;
 };
 
 #endif // MAINWINDOW_H

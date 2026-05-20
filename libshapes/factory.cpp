@@ -6,6 +6,8 @@
 #include "customshape.h"
 #include <QDebug>
 
+static Shape* (*g_createShapeFunc)(const QString&, const QPointF&, const QJsonObject&) = nullptr;
+
 extern "C" {
 
 SHAPELIB_EXPORT Shape* createShape(const QString &type, const QPointF &center, const QJsonObject &params)
@@ -82,13 +84,14 @@ SHAPELIB_EXPORT const char* pluginVersion()
     return "1.0";
 }
 
-} 
-
-static Shape* (*g_createShapeFunc)(const QString&, const QPointF&, const QJsonObject&) = nullptr;
-
-extern "C" SHAPELIB_EXPORT void setCreateShapeFunc(Shape* (*func)(const QString&, const QPointF&, const QJsonObject&))
+SHAPELIB_EXPORT void setCreateShapeFunc(Shape* (*func)(const QString&, const QPointF&, const QJsonObject&))
 {
     g_createShapeFunc = func;
 }
+} 
+
+
+
+
 
 // В createShape для "GroupShape":

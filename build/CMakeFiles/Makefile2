@@ -64,36 +64,17 @@ CMAKE_BINARY_DIR = /home/liza/ShapeEditor/build
 
 # The main recursive "all" target.
 all: CMakeFiles/ShapeEditor.dir/all
-all: libshapes/all
 .PHONY : all
 
 # The main recursive "preinstall" target.
-preinstall: libshapes/preinstall
+preinstall:
 .PHONY : preinstall
 
 # The main recursive "clean" target.
 clean: CMakeFiles/ShapeEditor.dir/clean
 clean: CMakeFiles/ShapeEditor_autogen_timestamp_deps.dir/clean
 clean: CMakeFiles/ShapeEditor_autogen.dir/clean
-clean: libshapes/clean
 .PHONY : clean
-
-#=============================================================================
-# Directory level rules for directory libshapes
-
-# Recursive "all" directory target.
-libshapes/all: libshapes/CMakeFiles/ShapeLib.dir/all
-.PHONY : libshapes/all
-
-# Recursive "preinstall" directory target.
-libshapes/preinstall:
-.PHONY : libshapes/preinstall
-
-# Recursive "clean" directory target.
-libshapes/clean: libshapes/CMakeFiles/ShapeLib.dir/clean
-libshapes/clean: libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/clean
-libshapes/clean: libshapes/CMakeFiles/ShapeLib_autogen.dir/clean
-.PHONY : libshapes/clean
 
 #=============================================================================
 # Target rules for target CMakeFiles/ShapeEditor.dir
@@ -173,85 +154,6 @@ ShapeEditor_autogen: CMakeFiles/ShapeEditor_autogen.dir/rule
 CMakeFiles/ShapeEditor_autogen.dir/clean:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor_autogen.dir/build.make CMakeFiles/ShapeEditor_autogen.dir/clean
 .PHONY : CMakeFiles/ShapeEditor_autogen.dir/clean
-
-#=============================================================================
-# Target rules for target libshapes/CMakeFiles/ShapeLib.dir
-
-# All Build rule for target.
-libshapes/CMakeFiles/ShapeLib.dir/all: libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/all
-libshapes/CMakeFiles/ShapeLib.dir/all: libshapes/CMakeFiles/ShapeLib_autogen.dir/all
-	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib.dir/build.make libshapes/CMakeFiles/ShapeLib.dir/depend
-	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib.dir/build.make libshapes/CMakeFiles/ShapeLib.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=7,8,9,10,11,12,13,14,15,16 "Built target ShapeLib"
-.PHONY : libshapes/CMakeFiles/ShapeLib.dir/all
-
-# Build rule for subdir invocation for target.
-libshapes/CMakeFiles/ShapeLib.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/liza/ShapeEditor/build/CMakeFiles 11
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 libshapes/CMakeFiles/ShapeLib.dir/all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/liza/ShapeEditor/build/CMakeFiles 0
-.PHONY : libshapes/CMakeFiles/ShapeLib.dir/rule
-
-# Convenience name for target.
-ShapeLib: libshapes/CMakeFiles/ShapeLib.dir/rule
-.PHONY : ShapeLib
-
-# clean rule for target.
-libshapes/CMakeFiles/ShapeLib.dir/clean:
-	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib.dir/build.make libshapes/CMakeFiles/ShapeLib.dir/clean
-.PHONY : libshapes/CMakeFiles/ShapeLib.dir/clean
-
-#=============================================================================
-# Target rules for target libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir
-
-# All Build rule for target.
-libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/all:
-	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/build.make libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/depend
-	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/build.make libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num= "Built target ShapeLib_autogen_timestamp_deps"
-.PHONY : libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/all
-
-# Build rule for subdir invocation for target.
-libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/liza/ShapeEditor/build/CMakeFiles 0
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/liza/ShapeEditor/build/CMakeFiles 0
-.PHONY : libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/rule
-
-# Convenience name for target.
-ShapeLib_autogen_timestamp_deps: libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/rule
-.PHONY : ShapeLib_autogen_timestamp_deps
-
-# clean rule for target.
-libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/clean:
-	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/build.make libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/clean
-.PHONY : libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/clean
-
-#=============================================================================
-# Target rules for target libshapes/CMakeFiles/ShapeLib_autogen.dir
-
-# All Build rule for target.
-libshapes/CMakeFiles/ShapeLib_autogen.dir/all: libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/all
-	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib_autogen.dir/build.make libshapes/CMakeFiles/ShapeLib_autogen.dir/depend
-	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib_autogen.dir/build.make libshapes/CMakeFiles/ShapeLib_autogen.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=17 "Built target ShapeLib_autogen"
-.PHONY : libshapes/CMakeFiles/ShapeLib_autogen.dir/all
-
-# Build rule for subdir invocation for target.
-libshapes/CMakeFiles/ShapeLib_autogen.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/liza/ShapeEditor/build/CMakeFiles 1
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 libshapes/CMakeFiles/ShapeLib_autogen.dir/all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/liza/ShapeEditor/build/CMakeFiles 0
-.PHONY : libshapes/CMakeFiles/ShapeLib_autogen.dir/rule
-
-# Convenience name for target.
-ShapeLib_autogen: libshapes/CMakeFiles/ShapeLib_autogen.dir/rule
-.PHONY : ShapeLib_autogen
-
-# clean rule for target.
-libshapes/CMakeFiles/ShapeLib_autogen.dir/clean:
-	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib_autogen.dir/build.make libshapes/CMakeFiles/ShapeLib_autogen.dir/clean
-.PHONY : libshapes/CMakeFiles/ShapeLib_autogen.dir/clean
 
 #=============================================================================
 # Special targets to cleanup operation of make.

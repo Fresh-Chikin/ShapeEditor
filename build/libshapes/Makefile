@@ -230,30 +230,6 @@ customshape.cpp.s:
 	cd /home/liza/ShapeEditor/build && $(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib.dir/build.make libshapes/CMakeFiles/ShapeLib.dir/customshape.cpp.s
 .PHONY : customshape.cpp.s
 
-factory.o: factory.cpp.o
-.PHONY : factory.o
-
-# target to build an object file
-factory.cpp.o:
-	cd /home/liza/ShapeEditor/build && $(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib.dir/build.make libshapes/CMakeFiles/ShapeLib.dir/factory.cpp.o
-.PHONY : factory.cpp.o
-
-factory.i: factory.cpp.i
-.PHONY : factory.i
-
-# target to preprocess a source file
-factory.cpp.i:
-	cd /home/liza/ShapeEditor/build && $(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib.dir/build.make libshapes/CMakeFiles/ShapeLib.dir/factory.cpp.i
-.PHONY : factory.cpp.i
-
-factory.s: factory.cpp.s
-.PHONY : factory.s
-
-# target to generate assembly for a file
-factory.cpp.s:
-	cd /home/liza/ShapeEditor/build && $(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib.dir/build.make libshapes/CMakeFiles/ShapeLib.dir/factory.cpp.s
-.PHONY : factory.cpp.s
-
 groupshape.o: groupshape.cpp.o
 .PHONY : groupshape.o
 
@@ -350,6 +326,30 @@ shape.cpp.s:
 	cd /home/liza/ShapeEditor/build && $(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib.dir/build.make libshapes/CMakeFiles/ShapeLib.dir/shape.cpp.s
 .PHONY : shape.cpp.s
 
+shapesplugin.o: shapesplugin.cpp.o
+.PHONY : shapesplugin.o
+
+# target to build an object file
+shapesplugin.cpp.o:
+	cd /home/liza/ShapeEditor/build && $(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib.dir/build.make libshapes/CMakeFiles/ShapeLib.dir/shapesplugin.cpp.o
+.PHONY : shapesplugin.cpp.o
+
+shapesplugin.i: shapesplugin.cpp.i
+.PHONY : shapesplugin.i
+
+# target to preprocess a source file
+shapesplugin.cpp.i:
+	cd /home/liza/ShapeEditor/build && $(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib.dir/build.make libshapes/CMakeFiles/ShapeLib.dir/shapesplugin.cpp.i
+.PHONY : shapesplugin.cpp.i
+
+shapesplugin.s: shapesplugin.cpp.s
+.PHONY : shapesplugin.s
+
+# target to generate assembly for a file
+shapesplugin.cpp.s:
+	cd /home/liza/ShapeEditor/build && $(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib.dir/build.make libshapes/CMakeFiles/ShapeLib.dir/shapesplugin.cpp.s
+.PHONY : shapesplugin.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -370,9 +370,6 @@ help:
 	@echo "... customshape.o"
 	@echo "... customshape.i"
 	@echo "... customshape.s"
-	@echo "... factory.o"
-	@echo "... factory.i"
-	@echo "... factory.s"
 	@echo "... groupshape.o"
 	@echo "... groupshape.i"
 	@echo "... groupshape.s"
@@ -385,6 +382,9 @@ help:
 	@echo "... shape.o"
 	@echo "... shape.i"
 	@echo "... shape.s"
+	@echo "... shapesplugin.o"
+	@echo "... shapesplugin.i"
+	@echo "... shapesplugin.s"
 .PHONY : help
 
 

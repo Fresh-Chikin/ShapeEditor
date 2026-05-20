@@ -12,11 +12,11 @@ set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/liza/ShapeEditor/libshapes/build/ShapeLib_autogen/mocs_compilation.cpp" "CMakeFiles/ShapeLib.dir/ShapeLib_autogen/mocs_compilation.cpp.o" "gcc" "CMakeFiles/ShapeLib.dir/ShapeLib_autogen/mocs_compilation.cpp.o.d"
   "/home/liza/ShapeEditor/libshapes/circleshape.cpp" "CMakeFiles/ShapeLib.dir/circleshape.cpp.o" "gcc" "CMakeFiles/ShapeLib.dir/circleshape.cpp.o.d"
   "/home/liza/ShapeEditor/libshapes/customshape.cpp" "CMakeFiles/ShapeLib.dir/customshape.cpp.o" "gcc" "CMakeFiles/ShapeLib.dir/customshape.cpp.o.d"
-  "/home/liza/ShapeEditor/libshapes/factory.cpp" "CMakeFiles/ShapeLib.dir/factory.cpp.o" "gcc" "CMakeFiles/ShapeLib.dir/factory.cpp.o.d"
   "/home/liza/ShapeEditor/libshapes/groupshape.cpp" "CMakeFiles/ShapeLib.dir/groupshape.cpp.o" "gcc" "CMakeFiles/ShapeLib.dir/groupshape.cpp.o.d"
   "/home/liza/ShapeEditor/libshapes/polygonshape.cpp" "CMakeFiles/ShapeLib.dir/polygonshape.cpp.o" "gcc" "CMakeFiles/ShapeLib.dir/polygonshape.cpp.o.d"
   "/home/liza/ShapeEditor/libshapes/polylineshape.cpp" "CMakeFiles/ShapeLib.dir/polylineshape.cpp.o" "gcc" "CMakeFiles/ShapeLib.dir/polylineshape.cpp.o.d"
   "/home/liza/ShapeEditor/libshapes/shape.cpp" "CMakeFiles/ShapeLib.dir/shape.cpp.o" "gcc" "CMakeFiles/ShapeLib.dir/shape.cpp.o.d"
+  "/home/liza/ShapeEditor/libshapes/shapesplugin.cpp" "CMakeFiles/ShapeLib.dir/shapesplugin.cpp.o" "gcc" "CMakeFiles/ShapeLib.dir/shapesplugin.cpp.o.d"
   )
 
 # Targets to which this target links which contain Fortran sources.

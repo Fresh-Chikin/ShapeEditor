@@ -173,19 +173,19 @@ CMakeFiles/ShapeLib.dir/customshape.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ShapeLib.dir/customshape.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/liza/ShapeEditor/libshapes/customshape.cpp -o CMakeFiles/ShapeLib.dir/customshape.cpp.s
 
-CMakeFiles/ShapeLib.dir/factory.cpp.o: CMakeFiles/ShapeLib.dir/flags.make
-CMakeFiles/ShapeLib.dir/factory.cpp.o: /home/liza/ShapeEditor/libshapes/factory.cpp
-CMakeFiles/ShapeLib.dir/factory.cpp.o: CMakeFiles/ShapeLib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/liza/ShapeEditor/libshapes/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/ShapeLib.dir/factory.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ShapeLib.dir/factory.cpp.o -MF CMakeFiles/ShapeLib.dir/factory.cpp.o.d -o CMakeFiles/ShapeLib.dir/factory.cpp.o -c /home/liza/ShapeEditor/libshapes/factory.cpp
+CMakeFiles/ShapeLib.dir/shapesplugin.cpp.o: CMakeFiles/ShapeLib.dir/flags.make
+CMakeFiles/ShapeLib.dir/shapesplugin.cpp.o: /home/liza/ShapeEditor/libshapes/shapesplugin.cpp
+CMakeFiles/ShapeLib.dir/shapesplugin.cpp.o: CMakeFiles/ShapeLib.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/liza/ShapeEditor/libshapes/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/ShapeLib.dir/shapesplugin.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ShapeLib.dir/shapesplugin.cpp.o -MF CMakeFiles/ShapeLib.dir/shapesplugin.cpp.o.d -o CMakeFiles/ShapeLib.dir/shapesplugin.cpp.o -c /home/liza/ShapeEditor/libshapes/shapesplugin.cpp
 
-CMakeFiles/ShapeLib.dir/factory.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ShapeLib.dir/factory.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/liza/ShapeEditor/libshapes/factory.cpp > CMakeFiles/ShapeLib.dir/factory.cpp.i
+CMakeFiles/ShapeLib.dir/shapesplugin.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ShapeLib.dir/shapesplugin.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/liza/ShapeEditor/libshapes/shapesplugin.cpp > CMakeFiles/ShapeLib.dir/shapesplugin.cpp.i
 
-CMakeFiles/ShapeLib.dir/factory.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ShapeLib.dir/factory.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/liza/ShapeEditor/libshapes/factory.cpp -o CMakeFiles/ShapeLib.dir/factory.cpp.s
+CMakeFiles/ShapeLib.dir/shapesplugin.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ShapeLib.dir/shapesplugin.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/liza/ShapeEditor/libshapes/shapesplugin.cpp -o CMakeFiles/ShapeLib.dir/shapesplugin.cpp.s
 
 # Object files for target ShapeLib
 ShapeLib_OBJECTS = \
@@ -196,29 +196,29 @@ ShapeLib_OBJECTS = \
 "CMakeFiles/ShapeLib.dir/groupshape.cpp.o" \
 "CMakeFiles/ShapeLib.dir/polylineshape.cpp.o" \
 "CMakeFiles/ShapeLib.dir/customshape.cpp.o" \
-"CMakeFiles/ShapeLib.dir/factory.cpp.o"
+"CMakeFiles/ShapeLib.dir/shapesplugin.cpp.o"
 
 # External object files for target ShapeLib
 ShapeLib_EXTERNAL_OBJECTS =
 
-libShapeLib.so: CMakeFiles/ShapeLib.dir/ShapeLib_autogen/mocs_compilation.cpp.o
-libShapeLib.so: CMakeFiles/ShapeLib.dir/shape.cpp.o
-libShapeLib.so: CMakeFiles/ShapeLib.dir/polygonshape.cpp.o
-libShapeLib.so: CMakeFiles/ShapeLib.dir/circleshape.cpp.o
-libShapeLib.so: CMakeFiles/ShapeLib.dir/groupshape.cpp.o
-libShapeLib.so: CMakeFiles/ShapeLib.dir/polylineshape.cpp.o
-libShapeLib.so: CMakeFiles/ShapeLib.dir/customshape.cpp.o
-libShapeLib.so: CMakeFiles/ShapeLib.dir/factory.cpp.o
-libShapeLib.so: CMakeFiles/ShapeLib.dir/build.make
-libShapeLib.so: /usr/lib/x86_64-linux-gnu/libQt5Widgets.so.5.15.13
-libShapeLib.so: /usr/lib/x86_64-linux-gnu/libQt5Gui.so.5.15.13
-libShapeLib.so: /usr/lib/x86_64-linux-gnu/libQt5Core.so.5.15.13
-libShapeLib.so: CMakeFiles/ShapeLib.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/liza/ShapeEditor/libshapes/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Linking CXX shared library libShapeLib.so"
+ShapeLib.so: CMakeFiles/ShapeLib.dir/ShapeLib_autogen/mocs_compilation.cpp.o
+ShapeLib.so: CMakeFiles/ShapeLib.dir/shape.cpp.o
+ShapeLib.so: CMakeFiles/ShapeLib.dir/polygonshape.cpp.o
+ShapeLib.so: CMakeFiles/ShapeLib.dir/circleshape.cpp.o
+ShapeLib.so: CMakeFiles/ShapeLib.dir/groupshape.cpp.o
+ShapeLib.so: CMakeFiles/ShapeLib.dir/polylineshape.cpp.o
+ShapeLib.so: CMakeFiles/ShapeLib.dir/customshape.cpp.o
+ShapeLib.so: CMakeFiles/ShapeLib.dir/shapesplugin.cpp.o
+ShapeLib.so: CMakeFiles/ShapeLib.dir/build.make
+ShapeLib.so: /usr/lib/x86_64-linux-gnu/libQt5Widgets.so.5.15.13
+ShapeLib.so: /usr/lib/x86_64-linux-gnu/libQt5Gui.so.5.15.13
+ShapeLib.so: /usr/lib/x86_64-linux-gnu/libQt5Core.so.5.15.13
+ShapeLib.so: CMakeFiles/ShapeLib.dir/link.txt
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/liza/ShapeEditor/libshapes/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Linking CXX shared library ShapeLib.so"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/ShapeLib.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
-CMakeFiles/ShapeLib.dir/build: libShapeLib.so
+CMakeFiles/ShapeLib.dir/build: ShapeLib.so
 .PHONY : CMakeFiles/ShapeLib.dir/build
 
 CMakeFiles/ShapeLib.dir/clean:

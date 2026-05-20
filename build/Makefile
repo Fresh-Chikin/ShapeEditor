@@ -155,45 +155,6 @@ ShapeEditor_autogen/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/ShapeEditor_autogen.dir/build.make CMakeFiles/ShapeEditor_autogen.dir/build
 .PHONY : ShapeEditor_autogen/fast
 
-#=============================================================================
-# Target rules for targets named ShapeLib
-
-# Build rule for target.
-ShapeLib: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 ShapeLib
-.PHONY : ShapeLib
-
-# fast build rule for target.
-ShapeLib/fast:
-	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib.dir/build.make libshapes/CMakeFiles/ShapeLib.dir/build
-.PHONY : ShapeLib/fast
-
-#=============================================================================
-# Target rules for targets named ShapeLib_autogen_timestamp_deps
-
-# Build rule for target.
-ShapeLib_autogen_timestamp_deps: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 ShapeLib_autogen_timestamp_deps
-.PHONY : ShapeLib_autogen_timestamp_deps
-
-# fast build rule for target.
-ShapeLib_autogen_timestamp_deps/fast:
-	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/build.make libshapes/CMakeFiles/ShapeLib_autogen_timestamp_deps.dir/build
-.PHONY : ShapeLib_autogen_timestamp_deps/fast
-
-#=============================================================================
-# Target rules for targets named ShapeLib_autogen
-
-# Build rule for target.
-ShapeLib_autogen: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 ShapeLib_autogen
-.PHONY : ShapeLib_autogen
-
-# fast build rule for target.
-ShapeLib_autogen/fast:
-	$(MAKE) $(MAKESILENT) -f libshapes/CMakeFiles/ShapeLib_autogen.dir/build.make libshapes/CMakeFiles/ShapeLib_autogen.dir/build
-.PHONY : ShapeLib_autogen/fast
-
 ShapeEditor_autogen/mocs_compilation.o: ShapeEditor_autogen/mocs_compilation.cpp.o
 .PHONY : ShapeEditor_autogen/mocs_compilation.o
 
@@ -276,10 +237,7 @@ help:
 	@echo "... rebuild_cache"
 	@echo "... ShapeEditor_autogen"
 	@echo "... ShapeEditor_autogen_timestamp_deps"
-	@echo "... ShapeLib_autogen"
-	@echo "... ShapeLib_autogen_timestamp_deps"
 	@echo "... ShapeEditor"
-	@echo "... ShapeLib"
 	@echo "... ShapeEditor_autogen/mocs_compilation.o"
 	@echo "... ShapeEditor_autogen/mocs_compilation.i"
 	@echo "... ShapeEditor_autogen/mocs_compilation.s"

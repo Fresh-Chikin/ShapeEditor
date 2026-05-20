@@ -79,43 +79,43 @@ CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o: CMakeFile
 CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o: ShapeEditor_autogen/mocs_compilation.cpp
 CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o: CMakeFiles/ShapeEditor.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o -MF CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o.d -o CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o -c /home/liza/ShapeEditor/build/ShapeEditor_autogen/mocs_compilation.cpp
+	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o -MF CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o.d -o CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o -c /home/liza/ShapeEditor/build/ShapeEditor_autogen/mocs_compilation.cpp
 
 CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/liza/ShapeEditor/build/ShapeEditor_autogen/mocs_compilation.cpp > CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.i
+	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/liza/ShapeEditor/build/ShapeEditor_autogen/mocs_compilation.cpp > CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.i
 
 CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/liza/ShapeEditor/build/ShapeEditor_autogen/mocs_compilation.cpp -o CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.s
+	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/liza/ShapeEditor/build/ShapeEditor_autogen/mocs_compilation.cpp -o CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.s
 
 CMakeFiles/ShapeEditor.dir/main.cpp.o: CMakeFiles/ShapeEditor.dir/flags.make
 CMakeFiles/ShapeEditor.dir/main.cpp.o: /home/liza/ShapeEditor/main.cpp
 CMakeFiles/ShapeEditor.dir/main.cpp.o: CMakeFiles/ShapeEditor.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/ShapeEditor.dir/main.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ShapeEditor.dir/main.cpp.o -MF CMakeFiles/ShapeEditor.dir/main.cpp.o.d -o CMakeFiles/ShapeEditor.dir/main.cpp.o -c /home/liza/ShapeEditor/main.cpp
+	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ShapeEditor.dir/main.cpp.o -MF CMakeFiles/ShapeEditor.dir/main.cpp.o.d -o CMakeFiles/ShapeEditor.dir/main.cpp.o -c /home/liza/ShapeEditor/main.cpp
 
 CMakeFiles/ShapeEditor.dir/main.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ShapeEditor.dir/main.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/liza/ShapeEditor/main.cpp > CMakeFiles/ShapeEditor.dir/main.cpp.i
+	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/liza/ShapeEditor/main.cpp > CMakeFiles/ShapeEditor.dir/main.cpp.i
 
 CMakeFiles/ShapeEditor.dir/main.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ShapeEditor.dir/main.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/liza/ShapeEditor/main.cpp -o CMakeFiles/ShapeEditor.dir/main.cpp.s
+	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/liza/ShapeEditor/main.cpp -o CMakeFiles/ShapeEditor.dir/main.cpp.s
 
 CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o: CMakeFiles/ShapeEditor.dir/flags.make
 CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o: /home/liza/ShapeEditor/mainwindow.cpp
 CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o: CMakeFiles/ShapeEditor.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o -MF CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o.d -o CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o -c /home/liza/ShapeEditor/mainwindow.cpp
+	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o -MF CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o.d -o CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o -c /home/liza/ShapeEditor/mainwindow.cpp
 
 CMakeFiles/ShapeEditor.dir/mainwindow.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ShapeEditor.dir/mainwindow.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/liza/ShapeEditor/mainwindow.cpp > CMakeFiles/ShapeEditor.dir/mainwindow.cpp.i
+	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/liza/ShapeEditor/mainwindow.cpp > CMakeFiles/ShapeEditor.dir/mainwindow.cpp.i
 
 CMakeFiles/ShapeEditor.dir/mainwindow.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ShapeEditor.dir/mainwindow.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/liza/ShapeEditor/mainwindow.cpp -o CMakeFiles/ShapeEditor.dir/mainwindow.cpp.s
+	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/liza/ShapeEditor/mainwindow.cpp -o CMakeFiles/ShapeEditor.dir/mainwindow.cpp.s
 
 # Object files for target ShapeEditor
 ShapeEditor_OBJECTS = \
@@ -136,6 +136,8 @@ ShapeEditor: /usr/lib/x86_64-linux-gnu/libQt5Core.so.5.15.13
 ShapeEditor: CMakeFiles/ShapeEditor.dir/link.txt
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Linking CXX executable ShapeEditor"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/ShapeEditor.dir/link.txt --verbose=$(VERBOSE)
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold "Copying plugin library to output directory"
+	/usr/bin/cmake -E copy_if_different /home/liza/ShapeEditor/build/../ShapeLib/libShapeLib.so /home/liza/ShapeEditor/build/libShapeLib.so
 
 # Rule to build all files generated by this target.
 CMakeFiles/ShapeEditor.dir/build: ShapeEditor

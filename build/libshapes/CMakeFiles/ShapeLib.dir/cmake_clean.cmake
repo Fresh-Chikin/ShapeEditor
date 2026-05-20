@@ -1,6 +1,6 @@
 file(REMOVE_RECURSE
-  "../libShapeLib.pdb"
-  "../libShapeLib.so"
+  "../ShapeLib.pdb"
+  "../ShapeLib.so"
   "CMakeFiles/ShapeLib_autogen.dir/AutogenUsed.txt"
   "CMakeFiles/ShapeLib_autogen.dir/ParseCache.txt"
   "ShapeLib_autogen"
@@ -10,8 +10,6 @@ file(REMOVE_RECURSE
   "CMakeFiles/ShapeLib.dir/circleshape.cpp.o.d"
   "CMakeFiles/ShapeLib.dir/customshape.cpp.o"
   "CMakeFiles/ShapeLib.dir/customshape.cpp.o.d"
-  "CMakeFiles/ShapeLib.dir/factory.cpp.o"
-  "CMakeFiles/ShapeLib.dir/factory.cpp.o.d"
   "CMakeFiles/ShapeLib.dir/groupshape.cpp.o"
   "CMakeFiles/ShapeLib.dir/groupshape.cpp.o.d"
   "CMakeFiles/ShapeLib.dir/polygonshape.cpp.o"
@@ -20,6 +18,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/ShapeLib.dir/polylineshape.cpp.o.d"
   "CMakeFiles/ShapeLib.dir/shape.cpp.o"
   "CMakeFiles/ShapeLib.dir/shape.cpp.o.d"
+  "CMakeFiles/ShapeLib.dir/shapesplugin.cpp.o"
+  "CMakeFiles/ShapeLib.dir/shapesplugin.cpp.o.d"
   "ShapeLib_autogen/mocs_compilation.cpp"
   "ShapeLib_autogen/timestamp"
 )

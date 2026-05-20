@@ -8,8 +8,6 @@ file(REMOVE_RECURSE
   "CMakeFiles/ShapeLib.dir/circleshape.cpp.o.d"
   "CMakeFiles/ShapeLib.dir/customshape.cpp.o"
   "CMakeFiles/ShapeLib.dir/customshape.cpp.o.d"
-  "CMakeFiles/ShapeLib.dir/factory.cpp.o"
-  "CMakeFiles/ShapeLib.dir/factory.cpp.o.d"
   "CMakeFiles/ShapeLib.dir/groupshape.cpp.o"
   "CMakeFiles/ShapeLib.dir/groupshape.cpp.o.d"
   "CMakeFiles/ShapeLib.dir/polygonshape.cpp.o"
@@ -18,10 +16,12 @@ file(REMOVE_RECURSE
   "CMakeFiles/ShapeLib.dir/polylineshape.cpp.o.d"
   "CMakeFiles/ShapeLib.dir/shape.cpp.o"
   "CMakeFiles/ShapeLib.dir/shape.cpp.o.d"
+  "CMakeFiles/ShapeLib.dir/shapesplugin.cpp.o"
+  "CMakeFiles/ShapeLib.dir/shapesplugin.cpp.o.d"
+  "ShapeLib.pdb"
+  "ShapeLib.so"
   "ShapeLib_autogen/mocs_compilation.cpp"
   "ShapeLib_autogen/timestamp"
-  "libShapeLib.pdb"
-  "libShapeLib.so"
 )
 
 # Per-language clean rules from dependency scanning.

@@ -57,15 +57,21 @@
 			null
 		],
 		[
-			"/home/liza/ShapeEditor/libshapes/shapelib.h",
+			"/home/liza/ShapeEditor/libshapes/shape_interface.h",
 			"Mu",
-			"EWIEGA46WW/moc_shapelib.cpp",
+			"EWIEGA46WW/moc_shape_interface.cpp",
 			null
 		],
 		[
 			"/home/liza/ShapeEditor/libshapes/shapelib_global.h",
 			"Mu",
 			"EWIEGA46WW/moc_shapelib_global.cpp",
+			null
+		],
+		[
+			"/home/liza/ShapeEditor/libshapes/shapesplugin.h",
+			"Mu",
+			"EWIEGA46WW/moc_shapesplugin.cpp",
 			null
 		]
 	],
@@ -107,7 +113,7 @@
 	"MOC_PATH_PREFIX" : false,
 	"MOC_PREDEFS_CMD" : 
 	[
-		"/usr/bin/c++",
+		"/usr/bin/g++",
 		"-std=gnu++17",
 		"-dM",
 		"-E",
@@ -129,11 +135,11 @@
 	[
 		[ "/home/liza/ShapeEditor/libshapes/circleshape.cpp", "Mu", null ],
 		[ "/home/liza/ShapeEditor/libshapes/customshape.cpp", "Mu", null ],
-		[ "/home/liza/ShapeEditor/libshapes/factory.cpp", "Mu", null ],
 		[ "/home/liza/ShapeEditor/libshapes/groupshape.cpp", "Mu", null ],
 		[ "/home/liza/ShapeEditor/libshapes/polygonshape.cpp", "Mu", null ],
 		[ "/home/liza/ShapeEditor/libshapes/polylineshape.cpp", "Mu", null ],
-		[ "/home/liza/ShapeEditor/libshapes/shape.cpp", "Mu", null ]
+		[ "/home/liza/ShapeEditor/libshapes/shape.cpp", "Mu", null ],
+		[ "/home/liza/ShapeEditor/libshapes/shapesplugin.cpp", "Mu", null ]
 	],
 	"VERBOSITY" : 0
 }

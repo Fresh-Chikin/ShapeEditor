@@ -1,0 +1,20 @@
+[
+{
+  "directory": "/home/liza/ShapeEditor/build",
+  "command": "/usr/bin/g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/liza/ShapeEditor/build/ShapeEditor_autogen/include -I/home/liza/ShapeEditor/../common -isystem /usr/include/x86_64-linux-gnu/qt5 -isystem /usr/include/x86_64-linux-gnu/qt5/QtWidgets -isystem /usr/include/x86_64-linux-gnu/qt5/QtGui -isystem /usr/include/x86_64-linux-gnu/qt5/QtCore -isystem /usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -g -std=gnu++17 -fPIC -o CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o -c /home/liza/ShapeEditor/build/ShapeEditor_autogen/mocs_compilation.cpp",
+  "file": "/home/liza/ShapeEditor/build/ShapeEditor_autogen/mocs_compilation.cpp",
+  "output": "CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o"
+},
+{
+  "directory": "/home/liza/ShapeEditor/build",
+  "command": "/usr/bin/g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/liza/ShapeEditor/build/ShapeEditor_autogen/include -I/home/liza/ShapeEditor/../common -isystem /usr/include/x86_64-linux-gnu/qt5 -isystem /usr/include/x86_64-linux-gnu/qt5/QtWidgets -isystem /usr/include/x86_64-linux-gnu/qt5/QtGui -isystem /usr/include/x86_64-linux-gnu/qt5/QtCore -isystem /usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -g -std=gnu++17 -fPIC -o CMakeFiles/ShapeEditor.dir/main.cpp.o -c /home/liza/ShapeEditor/main.cpp",
+  "file": "/home/liza/ShapeEditor/main.cpp",
+  "output": "CMakeFiles/ShapeEditor.dir/main.cpp.o"
+},
+{
+  "directory": "/home/liza/ShapeEditor/build",
+  "command": "/usr/bin/g++ -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -I/home/liza/ShapeEditor/build/ShapeEditor_autogen/include -I/home/liza/ShapeEditor/../common -isystem /usr/include/x86_64-linux-gnu/qt5 -isystem /usr/include/x86_64-linux-gnu/qt5/QtWidgets -isystem /usr/include/x86_64-linux-gnu/qt5/QtGui -isystem /usr/include/x86_64-linux-gnu/qt5/QtCore -isystem /usr/lib/x86_64-linux-gnu/qt5/mkspecs/linux-g++ -g -std=gnu++17 -fPIC -o CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o -c /home/liza/ShapeEditor/mainwindow.cpp",
+  "file": "/home/liza/ShapeEditor/mainwindow.cpp",
+  "output": "CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o"
+}
+]
