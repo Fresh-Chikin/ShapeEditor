@@ -25,6 +25,49 @@ enum Handle {
     explicit Shape(QGraphicsItem *parent = nullptr);
     virtual ~Shape();
 
+    // Ellipse interface
+    virtual bool isEllipse() const { return false; }
+    virtual qreal ellipseWidth() const { return 0; }
+    virtual void setEllipseWidth(qreal) {}
+    virtual qreal ellipseHeight() const { return 0; }
+    virtual void setEllipseHeight(qreal) {}
+    virtual qreal ellipseRotation() const { return 0; }
+    virtual void setEllipseRotation(qreal) {}
+    virtual QPointF ellipseRelativeFocus1() const { return QPointF(); }
+    virtual void setEllipseRelativeFocus1(const QPointF&) {}
+    // Добавим методы для работы с фокусами, которые используются в панели свойств
+    virtual QPointF relativeWorldFocus1() const { return QPointF(); }
+    virtual void setRelativeWorldFocus1(const QPointF&) {}
+
+    // Group interface
+    virtual bool isGroup() const { return false; }
+    virtual QVector<Shape*> children() const { return {}; }
+    virtual void addChild(Shape*) {}
+    virtual void removeChild(Shape*) {}
+    virtual QVector<Shape*> takeChildren() { return {}; } // забирает детей, очищая список
+    virtual bool containsChild(Shape* child) const { return children().contains(child); }
+
+    // Родительская группа (если фигура в группе)
+    Shape* parentGroup() const { return m_parentGroup; }
+    void setParentGroup(Shape* pg) { m_parentGroup = pg; }
+
+    // Polyline interface
+    virtual bool isPolyline() const { return false; }
+    virtual void addPoint(const QPointF&) {}
+    virtual void closePolyline() {}
+
+    // Polygon approximation (для объединения фигур)
+    virtual QVector<QPointF> approximatePolygon(int numPoints) const { return m_points; }
+
+    // Инициализация многоугольника (для фабрики)
+    virtual void setPolygon(const QPointF& center, const QVector<QPointF>& localVerts) {
+        m_anchorPoint = center;
+        m_points.clear();
+        for (const QPointF& v : localVerts)
+            m_points.append(center + v);
+        updateRelativePoints();
+    }
+
 // Вместо старых save/load (можно оставить для совместимости, но не использовать)
 virtual QJsonObject toJson() const = 0;
 virtual void fromJson(const QJsonObject &json) = 0;
@@ -92,6 +135,8 @@ virtual void setVertexAngle(int index, qreal newAngle) { Q_UNUSED(index); Q_UNUS
     // Доступ к точкам
     const QVector<QPointF>& points() const { return m_points; }
     const QVector<QPointF>& relativePoints() const { return m_relativePoints; }
+
+    Shape* m_parentGroup = nullptr; 
 
 protected:
 
