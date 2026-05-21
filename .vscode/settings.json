@@ -1,11 +1,5 @@
 {
     "files.exclude": {
-        "**/build": true,           // скрыть папку build
-        "**/*.o": true,             // скрыть все .o файлы
-            // скрыть папку CMakeFiles
-        "**/Makefile": true,        // скрыть Makefile
-       
         
-        "**/*.user": true
     }
 }

@@ -38,6 +38,8 @@ enum Handle {
     // Добавим методы для работы с фокусами, которые используются в панели свойств
     virtual QPointF relativeWorldFocus1() const { return QPointF(); }
     virtual void setRelativeWorldFocus1(const QPointF&) {}
+    virtual QPointF relativeWorldFocus2() const { return QPointF(); }
+    virtual void setRelativeWorldFocus2(const QPointF&) {}
 
     // Group interface
     virtual bool isGroup() const { return false; }
@@ -46,6 +48,7 @@ enum Handle {
     virtual void removeChild(Shape*) {}
     virtual QVector<Shape*> takeChildren() { return {}; } // забирает детей, очищая список
     virtual bool containsChild(Shape* child) const { return children().contains(child); }
+    virtual Shape* childAt(const QPointF &point) const { Q_UNUSED(point); return nullptr; }
 
     // Родительская группа (если фигура в группе)
     Shape* parentGroup() const { return m_parentGroup; }
@@ -56,8 +59,12 @@ enum Handle {
     virtual void addPoint(const QPointF&) {}
     virtual void closePolyline() {}
 
+
+
     // Polygon approximation (для объединения фигур)
     virtual QVector<QPointF> approximatePolygon(int numPoints) const { return m_points; }
+
+  
 
     // Инициализация многоугольника (для фабрики)
     virtual void setPolygon(const QPointF& center, const QVector<QPointF>& localVerts) {
@@ -68,7 +75,7 @@ enum Handle {
         updateRelativePoints();
     }
 
-// Вместо старых save/load (можно оставить для совместимости, но не использовать)
+// Вместо старых save/load 
 virtual QJsonObject toJson() const = 0;
 virtual void fromJson(const QJsonObject &json) = 0;
 
@@ -138,6 +145,7 @@ virtual void setVertexAngle(int index, qreal newAngle) { Q_UNUSED(index); Q_UNUS
 
     Shape* m_parentGroup = nullptr; 
 
+   
 protected:
 
     static int nextId; 

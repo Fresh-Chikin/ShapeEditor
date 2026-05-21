@@ -15,11 +15,10 @@
 #include <QTreeWidget>
 #include <QTextStream> 
 #include <functional>
+#include <QLibrary>
 
-#include "groupshape.h" 
 #include "shape.h"
-#include "polylineshape.h"
-#include "customshape.h"
+
 
 
 class QToolBar;
@@ -73,16 +72,25 @@ void sendBackward();
 
 private:
 
+    
+    typedef Shape* (*CreateShapeFunc)(const QString&);
+    typedef void (*DestroyShapeFunc)(Shape*);
+    CreateShapeFunc m_createShapeFunc = nullptr;
+    DestroyShapeFunc m_destroyShapeFunc = nullptr;
+    bool m_pluginLoaded = false;
+    QLibrary* m_pluginLib = nullptr;
+    void loadPlugin();
+
 QVector<Shape*> m_allShapes;          // все фигуры на сцене
     QDockWidget *m_layersDock;
     QTreeWidget *m_layersTree;
     bool m_updatingList;                  // флаг для предотвращения рекурсии
 QMap<QString, QAction*> m_menuActions;
-GroupShape* findParentGroup(Shape *shape) const;
+Shape* findParentGroup(Shape *shape) const;
 void startRubberBand(const QPoint &pos, Qt::KeyboardModifiers modifiers);
 void updateRubberBand(const QPoint &pos);
 void finishRubberBand(Qt::KeyboardModifiers modifiers);
-void handleGroupSelection(GroupShape *group, const QPointF &scenePos, Qt::KeyboardModifiers modifiers);
+void handleGroupSelection(Shape *group, const QPointF &scenePos, Qt::KeyboardModifiers modifiers);
 void handleShapeSelection(Shape *shape, const QPointF &scenePos, Qt::KeyboardModifiers modifiers);
 void clearSelection();
 void updateCurrentFromSelection();
@@ -130,7 +138,7 @@ bool m_isResizingSide;
 
     // Для рисования ломаной
     bool m_drawingPolyline;
-    PolylineShape *m_tempPolyline;
+    Shape *m_tempPolyline;
     QGraphicsLineItem *m_tempLine;
 
     // Виджеты панели свойств

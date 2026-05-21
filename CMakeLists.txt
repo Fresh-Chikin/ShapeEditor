@@ -15,15 +15,11 @@ find_package(Qt5 REQUIRED COMPONENTS Widgets)
 add_executable(ShapeEditor
     main.cpp
     mainwindow.h mainwindow.cpp
-    shape.h shape.cpp
-    polygonshape.h polygonshape.cpp
-    circleshape.h circleshape.cpp
-    customshape.h customshape.cpp
+    shape.h shape.cpp    
     createdialog.h createdialog.cpp
-    polylineshape.h polylineshape.cpp
-    groupshape.h groupshape.cpp 
+    
 )
 
-# Линкуем с Qt
+target_link_options(ShapeEditor PRIVATE "-rdynamic")
 target_link_libraries(ShapeEditor Qt5::Widgets)
 

@@ -131,52 +131,10 @@ CMakeFiles/ShapeEditor.dir/shape.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ShapeEditor.dir/shape.cpp.s"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/liza/ShapeEditor/shape.cpp -o CMakeFiles/ShapeEditor.dir/shape.cpp.s
 
-CMakeFiles/ShapeEditor.dir/polygonshape.cpp.o: CMakeFiles/ShapeEditor.dir/flags.make
-CMakeFiles/ShapeEditor.dir/polygonshape.cpp.o: /home/liza/ShapeEditor/polygonshape.cpp
-CMakeFiles/ShapeEditor.dir/polygonshape.cpp.o: CMakeFiles/ShapeEditor.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/ShapeEditor.dir/polygonshape.cpp.o"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ShapeEditor.dir/polygonshape.cpp.o -MF CMakeFiles/ShapeEditor.dir/polygonshape.cpp.o.d -o CMakeFiles/ShapeEditor.dir/polygonshape.cpp.o -c /home/liza/ShapeEditor/polygonshape.cpp
-
-CMakeFiles/ShapeEditor.dir/polygonshape.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ShapeEditor.dir/polygonshape.cpp.i"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/liza/ShapeEditor/polygonshape.cpp > CMakeFiles/ShapeEditor.dir/polygonshape.cpp.i
-
-CMakeFiles/ShapeEditor.dir/polygonshape.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ShapeEditor.dir/polygonshape.cpp.s"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/liza/ShapeEditor/polygonshape.cpp -o CMakeFiles/ShapeEditor.dir/polygonshape.cpp.s
-
-CMakeFiles/ShapeEditor.dir/circleshape.cpp.o: CMakeFiles/ShapeEditor.dir/flags.make
-CMakeFiles/ShapeEditor.dir/circleshape.cpp.o: /home/liza/ShapeEditor/circleshape.cpp
-CMakeFiles/ShapeEditor.dir/circleshape.cpp.o: CMakeFiles/ShapeEditor.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/ShapeEditor.dir/circleshape.cpp.o"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ShapeEditor.dir/circleshape.cpp.o -MF CMakeFiles/ShapeEditor.dir/circleshape.cpp.o.d -o CMakeFiles/ShapeEditor.dir/circleshape.cpp.o -c /home/liza/ShapeEditor/circleshape.cpp
-
-CMakeFiles/ShapeEditor.dir/circleshape.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ShapeEditor.dir/circleshape.cpp.i"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/liza/ShapeEditor/circleshape.cpp > CMakeFiles/ShapeEditor.dir/circleshape.cpp.i
-
-CMakeFiles/ShapeEditor.dir/circleshape.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ShapeEditor.dir/circleshape.cpp.s"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/liza/ShapeEditor/circleshape.cpp -o CMakeFiles/ShapeEditor.dir/circleshape.cpp.s
-
-CMakeFiles/ShapeEditor.dir/customshape.cpp.o: CMakeFiles/ShapeEditor.dir/flags.make
-CMakeFiles/ShapeEditor.dir/customshape.cpp.o: /home/liza/ShapeEditor/customshape.cpp
-CMakeFiles/ShapeEditor.dir/customshape.cpp.o: CMakeFiles/ShapeEditor.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/ShapeEditor.dir/customshape.cpp.o"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ShapeEditor.dir/customshape.cpp.o -MF CMakeFiles/ShapeEditor.dir/customshape.cpp.o.d -o CMakeFiles/ShapeEditor.dir/customshape.cpp.o -c /home/liza/ShapeEditor/customshape.cpp
-
-CMakeFiles/ShapeEditor.dir/customshape.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ShapeEditor.dir/customshape.cpp.i"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/liza/ShapeEditor/customshape.cpp > CMakeFiles/ShapeEditor.dir/customshape.cpp.i
-
-CMakeFiles/ShapeEditor.dir/customshape.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ShapeEditor.dir/customshape.cpp.s"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/liza/ShapeEditor/customshape.cpp -o CMakeFiles/ShapeEditor.dir/customshape.cpp.s
-
 CMakeFiles/ShapeEditor.dir/createdialog.cpp.o: CMakeFiles/ShapeEditor.dir/flags.make
 CMakeFiles/ShapeEditor.dir/createdialog.cpp.o: /home/liza/ShapeEditor/createdialog.cpp
 CMakeFiles/ShapeEditor.dir/createdialog.cpp.o: CMakeFiles/ShapeEditor.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/ShapeEditor.dir/createdialog.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/ShapeEditor.dir/createdialog.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ShapeEditor.dir/createdialog.cpp.o -MF CMakeFiles/ShapeEditor.dir/createdialog.cpp.o.d -o CMakeFiles/ShapeEditor.dir/createdialog.cpp.o -c /home/liza/ShapeEditor/createdialog.cpp
 
 CMakeFiles/ShapeEditor.dir/createdialog.cpp.i: cmake_force
@@ -187,46 +145,13 @@ CMakeFiles/ShapeEditor.dir/createdialog.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ShapeEditor.dir/createdialog.cpp.s"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/liza/ShapeEditor/createdialog.cpp -o CMakeFiles/ShapeEditor.dir/createdialog.cpp.s
 
-CMakeFiles/ShapeEditor.dir/polylineshape.cpp.o: CMakeFiles/ShapeEditor.dir/flags.make
-CMakeFiles/ShapeEditor.dir/polylineshape.cpp.o: /home/liza/ShapeEditor/polylineshape.cpp
-CMakeFiles/ShapeEditor.dir/polylineshape.cpp.o: CMakeFiles/ShapeEditor.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/ShapeEditor.dir/polylineshape.cpp.o"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ShapeEditor.dir/polylineshape.cpp.o -MF CMakeFiles/ShapeEditor.dir/polylineshape.cpp.o.d -o CMakeFiles/ShapeEditor.dir/polylineshape.cpp.o -c /home/liza/ShapeEditor/polylineshape.cpp
-
-CMakeFiles/ShapeEditor.dir/polylineshape.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ShapeEditor.dir/polylineshape.cpp.i"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/liza/ShapeEditor/polylineshape.cpp > CMakeFiles/ShapeEditor.dir/polylineshape.cpp.i
-
-CMakeFiles/ShapeEditor.dir/polylineshape.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ShapeEditor.dir/polylineshape.cpp.s"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/liza/ShapeEditor/polylineshape.cpp -o CMakeFiles/ShapeEditor.dir/polylineshape.cpp.s
-
-CMakeFiles/ShapeEditor.dir/groupshape.cpp.o: CMakeFiles/ShapeEditor.dir/flags.make
-CMakeFiles/ShapeEditor.dir/groupshape.cpp.o: /home/liza/ShapeEditor/groupshape.cpp
-CMakeFiles/ShapeEditor.dir/groupshape.cpp.o: CMakeFiles/ShapeEditor.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/ShapeEditor.dir/groupshape.cpp.o"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/ShapeEditor.dir/groupshape.cpp.o -MF CMakeFiles/ShapeEditor.dir/groupshape.cpp.o.d -o CMakeFiles/ShapeEditor.dir/groupshape.cpp.o -c /home/liza/ShapeEditor/groupshape.cpp
-
-CMakeFiles/ShapeEditor.dir/groupshape.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/ShapeEditor.dir/groupshape.cpp.i"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/liza/ShapeEditor/groupshape.cpp > CMakeFiles/ShapeEditor.dir/groupshape.cpp.i
-
-CMakeFiles/ShapeEditor.dir/groupshape.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/ShapeEditor.dir/groupshape.cpp.s"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/liza/ShapeEditor/groupshape.cpp -o CMakeFiles/ShapeEditor.dir/groupshape.cpp.s
-
 # Object files for target ShapeEditor
 ShapeEditor_OBJECTS = \
 "CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp.o" \
 "CMakeFiles/ShapeEditor.dir/main.cpp.o" \
 "CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o" \
 "CMakeFiles/ShapeEditor.dir/shape.cpp.o" \
-"CMakeFiles/ShapeEditor.dir/polygonshape.cpp.o" \
-"CMakeFiles/ShapeEditor.dir/circleshape.cpp.o" \
-"CMakeFiles/ShapeEditor.dir/customshape.cpp.o" \
-"CMakeFiles/ShapeEditor.dir/createdialog.cpp.o" \
-"CMakeFiles/ShapeEditor.dir/polylineshape.cpp.o" \
-"CMakeFiles/ShapeEditor.dir/groupshape.cpp.o"
+"CMakeFiles/ShapeEditor.dir/createdialog.cpp.o"
 
 # External object files for target ShapeEditor
 ShapeEditor_EXTERNAL_OBJECTS =
@@ -235,18 +160,13 @@ ShapeEditor: CMakeFiles/ShapeEditor.dir/ShapeEditor_autogen/mocs_compilation.cpp
 ShapeEditor: CMakeFiles/ShapeEditor.dir/main.cpp.o
 ShapeEditor: CMakeFiles/ShapeEditor.dir/mainwindow.cpp.o
 ShapeEditor: CMakeFiles/ShapeEditor.dir/shape.cpp.o
-ShapeEditor: CMakeFiles/ShapeEditor.dir/polygonshape.cpp.o
-ShapeEditor: CMakeFiles/ShapeEditor.dir/circleshape.cpp.o
-ShapeEditor: CMakeFiles/ShapeEditor.dir/customshape.cpp.o
 ShapeEditor: CMakeFiles/ShapeEditor.dir/createdialog.cpp.o
-ShapeEditor: CMakeFiles/ShapeEditor.dir/polylineshape.cpp.o
-ShapeEditor: CMakeFiles/ShapeEditor.dir/groupshape.cpp.o
 ShapeEditor: CMakeFiles/ShapeEditor.dir/build.make
 ShapeEditor: /usr/lib/x86_64-linux-gnu/libQt5Widgets.so.5.15.13
 ShapeEditor: /usr/lib/x86_64-linux-gnu/libQt5Gui.so.5.15.13
 ShapeEditor: /usr/lib/x86_64-linux-gnu/libQt5Core.so.5.15.13
 ShapeEditor: CMakeFiles/ShapeEditor.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Linking CXX executable ShapeEditor"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/liza/ShapeEditor/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Linking CXX executable ShapeEditor"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/ShapeEditor.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
