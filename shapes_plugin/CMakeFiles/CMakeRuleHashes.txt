@@ -1,0 +1,4 @@
+# Hashes of file build rules.
+c1e0af66811725cc703b678afe7bf959 CMakeFiles/ShapeEditor_autogen
+c1e0af66811725cc703b678afe7bf959 CMakeFiles/ShapeEditor_autogen_timestamp_deps
+1c4a0aa3cf889e2ea23f4e6ccd8968f0 ShapeEditor_autogen/timestamp

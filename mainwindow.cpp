@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include <QToolBar>
+#include "shape.h"
 #include <QDockWidget>
 #include <QPushButton>
 #include <QVBoxLayout>
@@ -46,7 +47,7 @@
 #endif
 #include <cmath>
 
-#include "shape.h"
+
 
 // Вспомогательная функция для построения выпуклой оболочки
 static QVector<QPointF> convexHull(QVector<QPointF> points)
@@ -210,13 +211,13 @@ void MainWindow::loadPlugin()
 
     m_pluginLoaded = true;
 
-    // Включаем кнопки создания фигур (меню)
+    // Включаем кнопки создания фигур
     for (QAction* action : m_shapeMenu->actions()) {
         if (!action->isSeparator())
             action->setEnabled(true);
     }
 
-    // Включаем кнопки на панели инструментов: Ломаная, Сгруппировать, Разгруппировать, Объединить
+    // Включаем кнопки на панели инструментов
     QList<QPushButton*> buttons = findChildren<QPushButton*>();
     for (QPushButton* btn : buttons) {
         QString text = btn->text();
@@ -279,7 +280,7 @@ void MainWindow::createToolBars()
         if (s) {
             s->setEllipseWidth(100);
             s->setEllipseHeight(60);
-            s->moveAnchor(c);  // центр в точке клика
+            s->moveBy(c.x(), c.y());  
         }
         return s;
     };

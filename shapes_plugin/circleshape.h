@@ -27,6 +27,7 @@ public:
     qreal height() const { return m_height; }
     void setWidth(qreal w);
     void setHeight(qreal h);
+    void setEdgeWidth(int index, int width) override;
 
     QPointF center() const override;
     QPointF centerOffset() const { return m_centerOffset; }

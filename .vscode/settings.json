@@ -1,5 +1,6 @@
 {
     "files.exclude": {
-        
+        "shape.h": true,
+        "shape.cpp": true
     }
 }

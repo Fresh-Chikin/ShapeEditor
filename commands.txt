@@ -1,0 +1,20 @@
+пересборка библиотеки:
+
+cd /home/liza/ShapeEditor/shapes_plugin
+rm -rf build
+mkdir build && cd build
+cmake .. -DCMAKE_BUILD_TYPE=Debug
+cmake --build .
+
+
+cp libshapes_plugin.so /home/liza/ShapeEditor/build/
+
+
+пересборка приложения:
+
+cd /home/liza/ShapeEditor
+rm -rf build
+mkdir build && cd build
+cmake .. -DCMAKE_BUILD_TYPE=Debug
+cmake --build .
+./ShapeEditor
